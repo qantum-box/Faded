@@ -1,0 +1,55 @@
+/* ==========================================================================
+   "Top menu reveal: VHS hover" (theme settings -> "Main").
+   Hides View / Friends / Games / Help until hovering the Faded wordmark,
+   then reveals them with a retro VHS RGB fade-in settling to crisp white.
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic) {
+    --faded-menu-vhs: 1;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic) .TopBar > .TitleBar > .RootMenuBar {
+    position: relative;
+    z-index: 40;
+    pointer-events: none !important;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .TopBar > .TitleBar > .RootMenuBar {
+    pointer-events: auto !important;
+    -webkit-app-region: no-drag !important;
+    cursor: pointer;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic) .RootMenuBar .RootMenuButton:first-child {
+    pointer-events: auto !important;
+    -webkit-app-region: no-drag !important;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic) .RootMenuBar .RootMenuButton:not(:first-child) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none !important;
+    -webkit-app-region: drag !important;
+    transform: translateX(-6px);
+    transition: opacity 220ms ease, transform 240ms ease, visibility 0s linear 220ms;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:not(:first-child) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto !important;
+    -webkit-app-region: no-drag !important;
+    transform: translateX(0);
+    transition: opacity 220ms ease, transform 240ms ease, visibility 0s linear 0s;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:not(:first-child) > div {
+    color: var(--faded-ink) !important;
+    animation: faded-vhs-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:nth-child(2 of .RootMenuButton) > div { animation-delay: 0ms; }
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:nth-child(3 of .RootMenuButton) > div { animation-delay: 40ms; }
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:nth-child(4 of .RootMenuButton) > div { animation-delay: 80ms; }
+html:root:not(.faded-menu-always):not(.faded-menu-classic).faded-rootmenu-open .RootMenuBar .RootMenuButton:nth-child(5 of .RootMenuButton) > div { animation-delay: 120ms; }

@@ -1,0 +1,6 @@
+/* System accent color: Windows accent (theme settings -> "Colors").
+   Feeds --faded-user-accent for Flat (Minimalist) mode; Gradient mode ignores static user accents. */
+
+html:root:root {
+    --faded-user-accent: rgb(var(--SystemAccentColorLight1-RGB, 139, 127, 240));
+}

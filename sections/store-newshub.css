@@ -1,0 +1,871 @@
+/* ==========================================================================
+   sections/store-newshub.css — Steam News Hub (https://store.steampowered.com/news*)
+   Attached ONLY to ^https://store\.steampowered\.com/news.* in skin.json.
+   Inspired exclusively by Faded Library:
+     - Two-pane smoked-glass layout (floating Library-style left sidebar +
+       borderless atmospheric right feed with .PartnerEvent smoked cards)
+     - Concentric minimal radii (20px sidebar -> 10px rows; 16px cards -> 10px covers)
+     - Zero live backdrop-filter: blur() on scrolling surfaces, zero root :has(),
+       zero raw white/black overlays (all translucent fills derived from --faded-ink)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette Tokens & Seamless Atmospheric Canvas (matches TopBar at y=0)
+   -------------------------------------------------------------------------- */
+
+html.faded-newshub,
+body.events_hub.v6 {
+    --nh-ink: var(--faded-ink, #FFF6EC);
+    --nh-bg-deep: var(--faded-bg-deep, #050608);
+    --nh-glass: var(--gd-glass, #0c0d13);
+    --nh-accent: var(--gd-accent, var(--faded-profile-accent, var(--faded-live-accent, var(--faded-bg-base))));
+    --nh-accent-2: var(--gd-accent-2, var(--faded-profile-accent-2, var(--faded-live-play-fill-to, var(--nh-accent))));
+    --nh-accent-mid: var(--gd-accent-mid, var(--faded-profile-accent-mid, color-mix(in oklab, var(--nh-accent) 50%, var(--nh-accent-2))));
+    --nh-accent-bright: color-mix(in oklab, var(--nh-accent) 72%, var(--nh-ink));
+    --nh-sidebar-tint-1: color-mix(in oklab, var(--nh-accent) 14%, transparent);
+    --nh-sidebar-tint-2: color-mix(in oklab, var(--nh-accent-2) 10%, transparent);
+    --nh-font: var(--faded-font-ui, "Inter", "Segoe UI", system-ui, sans-serif);
+    --nh-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.faded-newshub {
+    background-color: var(--nh-bg-deep) !important;
+    background-image: none !important;
+}
+
+/* Fixed GPU-composited pixel-anchored wash matching TopBar exactly at y = 0 */
+html.faded-newshub::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--nh-bg-deep);
+    background-image:
+        radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--nh-accent) 26%, transparent) 0%, transparent 72%),
+        radial-gradient(ellipse 72% max(520px, 48vh) at 88% calc(max(280px, 26vh) - var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--nh-accent-2) 16%, transparent) 0%, transparent 74%),
+        radial-gradient(ellipse 68% max(500px, 46vh) at 14% max(760px, 70vh), color-mix(in oklab, var(--nh-accent-mid) 14%, transparent) 0%, transparent 76%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--nh-accent) 15%, var(--nh-bg-deep)) 0px,
+            color-mix(in oklab, var(--nh-accent) 9%, var(--nh-bg-deep)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
+            var(--nh-bg-deep) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+html body.events_hub.v6,
+body.events_hub.v6 .responsive_page_frame,
+body.events_hub.v6 .responsive_page_content,
+body.events_hub.v6 .responsive_page_template_content,
+body.events_hub.v6 #application_root,
+body.events_hub.v6 .du-J5Y1kj8A- {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    font-family: var(--nh-font) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.88) !important;
+}
+
+/* Main two-column News Hub grid: clear opaque #0f1924 / #202227 / #0c141d slabs */
+body.events_hub.v6 .QiZCPwhEAvE-,
+body.events_hub.v6 .QiZCPwhEAvE- .yDJ1-6CIoOA-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .DhR43YJ9-wc-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .xE9Dp6pmE08-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .xE9Dp6pmE08-.SqY7DmeCIqo- {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- {
+    box-sizing: border-box;
+    column-gap: 16px;
+}
+
+/* Keep fixed Steam web header unobtrusive when inside Steam client */
+body.events_hub.v6 .hZ0IRZS-U9c-,
+body.events_hub.v6 ._63S-hd0G758- {
+    background: rgba(11, 13, 20, 0.92) !important;
+    background-image: none !important;
+    border-bottom: 1px solid rgb(from var(--nh-ink) r g b / 0.08) !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Left Sidebar — Faded Library Smoked-Glass Game List Panel
+   -------------------------------------------------------------------------- */
+
+body.events_hub.v6 ._1-sUXu7fTvU- {
+    box-sizing: border-box !important;
+    position: sticky !important;
+    top: 52px !important;
+    width: 300px !important;
+    height: calc(100vh - 64px) !important;
+    margin: 52px 0 12px 14px !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    background: linear-gradient(
+        155deg,
+        color-mix(in oklab, var(--nh-glass) 60%, var(--nh-sidebar-tint-1)) 0%,
+        color-mix(in oklab, var(--nh-glass) 70%, var(--nh-sidebar-tint-2)) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.095) !important;
+    border-top-color: color-mix(in srgb, var(--nh-accent) 28%, rgb(from var(--nh-ink) r g b / 0.17)) !important;
+    border-left-color: color-mix(in srgb, var(--nh-accent) 20%, rgb(from var(--nh-ink) r g b / 0.11)) !important;
+    box-shadow:
+        0 18px 36px -18px rgba(0, 0, 0, 0.74),
+        inset 0 1px 0 rgb(from var(--nh-ink) r g b / 0.12) !important;
+}
+
+/* Clean inner padding inside floating sidebar (positioned below .faded-url-capsule) */
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- {
+    box-sizing: border-box !important;
+    padding: 20px 14px 20px 14px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(from var(--nh-ink) r g b / 0.16) transparent;
+}
+
+/* Collapse chevron button cleanly inset inside rounded top-right sidebar corner */
+body.events_hub.v6 ._1-sUXu7fTvU- .WvKwdkLJAUg- {
+    top: 10px !important;
+    inset-inline-end: 10px !important;
+    border-radius: 8px !important;
+    transition: background-color 150ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .WvKwdkLJAUg-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.08) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .WvKwdkLJAUg- polyline,
+body.events_hub.v6 ._1-sUXu7fTvU-.Lny0vLSKJv0- polyline {
+    stroke: rgb(from var(--nh-ink) r g b / 0.68) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .WvKwdkLJAUg-:hover polyline,
+body.events_hub.v6 ._1-sUXu7fTvU-.Lny0vLSKJv0-:hover polyline {
+    stroke: rgb(from var(--nh-ink) r g b / 0.96) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .FjJKgh0dFDI- {
+    padding-inline-end: 0 !important;
+}
+
+/* Sidebar main heading: STEAM HABER MERKEZİ */
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .dMXRMeBnIbQ- {
+    font-family: var(--nh-font) !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em !important;
+    line-height: 1.24 !important;
+    color: rgb(from var(--nh-ink) r g b / 0.95) !important;
+    margin: 0 0 14px 4px !important;
+}
+
+/* Sidebar section micro-labels (Library .gd-label typography) */
+body.events_hub.v6 .FR7ZKI-8vps- {
+    margin-top: 12px !important;
+    letter-spacing: 0.06em !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- .t-DkBN8lilM-,
+body.events_hub.v6 .LJ2a4Je-OMo- .DialogLabel,
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .UpJim05UMg4- .BTbgNF3Ls1o- .AiM8sHhrdtk-,
+body.events_hub.v6 ._3h8e6e0K-2Q- .G85BTMaJ9aw- {
+    font-family: var(--nh-font) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: rgb(from var(--nh-ink) r g b / 0.48) !important;
+    margin: 16px 0 8px 4px !important;
+    padding: 0 !important;
+}
+
+/* Sidebar navigation items (HABERLERİNİZ, YAKLAŞAN, ÖNE ÇIKANLAR, RESMİ STEAM BLOGU) */
+body.events_hub.v6 .FR7ZKI-8vps- .DE-3biPKNTM- {
+    gap: 4px !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE- {
+    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    cursor: pointer;
+    transition: background-color 160ms var(--nh-ease), color 160ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.075) !important;
+    background-image: none !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE-.-lh-rCi0CMA- {
+    background: color-mix(in oklab, var(--nh-accent) 18%, rgb(from var(--nh-ink) r g b / 0.04)) !important;
+    background-image: none !important;
+    border-inline-end: 0 !important;
+    padding-inline: 12px !important;
+    box-shadow: inset 3px 0 0 var(--nh-accent) !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE- ._9SxOFYZ-a9I- {
+    font-family: var(--nh-font) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    color: rgb(from var(--nh-ink) r g b / 0.90) !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE-.-lh-rCi0CMA- ._9SxOFYZ-a9I- {
+    color: var(--nh-accent-bright) !important;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE- .LURVMdGd1ko- {
+    font-size: 11px !important;
+    color: rgb(from var(--nh-ink) r g b / 0.54) !important;
+    margin-top: 2px;
+}
+
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE-.-lh-rCi0CMA- .LURVMdGd1ko- {
+    color: color-mix(in oklab, var(--nh-accent-bright) 78%, var(--nh-ink)) !important;
+}
+
+/* Tabular count pills inside sidebar rows */
+body.events_hub.v6 .FR7ZKI-8vps- ._0sA1Zp8H8XE- .rtSzZU-QRcY-,
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .aNHqqAqPfAg- .oLxn7HICsb0- {
+    border-radius: 999px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.09) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.78) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    padding: 2px 8px !important;
+}
+
+/* Sidebar icons */
+body.events_hub.v6 .R1REIT575ow- {
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    margin-inline-end: 10px !important;
+    align-self: center;
+    opacity: 0.82;
+}
+
+/* Sidebar Search Box (Library search field style — single clean pill, no nested boxes) */
+body.events_hub.v6 .LJ2a4Je-OMo- {
+    margin: 14px 0 10px 0 !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .DialogInputLabelGroup,
+body.events_hub.v6 ._4gJW-1D-qoo- .DialogInput_Wrapper {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .DialogLabel {
+    margin: 0 0 6px 4px !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- input.DialogTextInputBase {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.065) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.095) !important;
+    box-shadow: none !important;
+    padding: 9px 12px !important;
+    color: rgb(from var(--nh-ink) r g b / 0.94) !important;
+    font-family: var(--nh-font) !important;
+    font-size: 13px !important;
+    transition: background-color 160ms var(--nh-ease), border-color 160ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- input.DialogTextInputBase:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.09) !important;
+    border-color: rgb(from var(--nh-ink) r g b / 0.14) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- input.DialogTextInputBase:focus {
+    background: rgb(from var(--nh-ink) r g b / 0.11) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 55%, rgb(from var(--nh-ink) r g b / 0.22)) !important;
+    outline: none !important;
+}
+
+/* Search autocomplete dropdown */
+body.events_hub.v6 ._4gJW-1D-qoo- .JjeIVeB00KI- {
+    background: rgba(11, 13, 20, 0.96) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.11) !important;
+    border-radius: 12px !important;
+    margin-top: 6px !important;
+    padding: 4px !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .JjeIVeB00KI- .KIFc7JoTW0c- {
+    background: transparent !important;
+    color: rgb(from var(--nh-ink) r g b / 0.48) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+    padding: 6px 8px 4px !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .JjeIVeB00KI- .g-Xc-fP6jvg- {
+    border: 0 !important;
+    border-radius: 8px !important;
+    padding: 6px 8px !important;
+    transition: background-color 140ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .JjeIVeB00KI- .g-Xc-fP6jvg-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.10) !important;
+}
+
+body.events_hub.v6 ._4gJW-1D-qoo- .JjeIVeB00KI- .g-Xc-fP6jvg- ._1Wx2O8pIAbo- {
+    border-radius: 4px !important;
+}
+
+/* Secondary sidebar buttons (HABER KÜRATÖRLERİ, İNDİRİM ETKİNLİKLERİ, SEÇENEKLER VE FİLTRELER) */
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .R57iwKqlC-4- {
+    padding-inline-end: 0 !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .aNHqqAqPfAg-,
+body.events_hub.v6 ._3h8e6e0K-2Q- ._1l9EsBTVpJQ- {
+    background: rgb(from var(--nh-ink) r g b / 0.055) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.06) !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    margin: 6px 0 !important;
+    color: rgb(from var(--nh-ink) r g b / 0.84) !important;
+    font-family: var(--nh-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    box-shadow: none !important;
+    transition: background-color 160ms var(--nh-ease), border-color 160ms var(--nh-ease), color 160ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .aNHqqAqPfAg-:hover,
+body.events_hub.v6 ._3h8e6e0K-2Q- ._1l9EsBTVpJQ-:hover {
+    background: color-mix(in oklab, var(--nh-accent) 16%, rgb(from var(--nh-ink) r g b / 0.06)) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 32%, rgb(from var(--nh-ink) r g b / 0.12)) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.98) !important;
+    box-shadow: none !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .S1RrUvN-5Ow-,
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- .CJP1VU5BCsw- {
+    background: transparent !important;
+    border-radius: 0 !important;
+}
+
+/* Filter checkboxes & sidebar footer */
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox_Container {
+    padding: 6px 10px !important;
+    margin-bottom: 4px !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.04) !important;
+    transition: background-color 140ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox_Container:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.075) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 5px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.08) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.16) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox.Active {
+    background: oklch(from var(--nh-accent) 0.54 min(c, 0.14) h) !important;
+    border-color: oklch(from var(--nh-accent) 0.54 min(c, 0.14) h) !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox svg {
+    display: block !important;
+    position: static !important;
+    width: 12px !important;
+    height: 12px !important;
+    min-width: 12px !important;
+    min-height: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+    fill: currentColor !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- .DialogCheckbox svg path {
+    fill: currentColor !important;
+    stroke: none !important;
+}
+
+body.events_hub.v6 ._1-sUXu7fTvU- ._1JOM9TMmvIE- ._9heTzVgNGBI- {
+    border-top: 1px solid rgb(from var(--nh-ink) r g b / 0.08) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.44) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Right Feed Top Hero Banner (Steam Haberleri / HABER MERKEZİ)
+      Replaces stock square #323a48 slab with soft smoked-glass Library Hero
+   -------------------------------------------------------------------------- */
+
+body.events_hub.v6 ._7wtqpIaQJlI-,
+body.events_hub.v6 ._7wtqpIaQJlI-.lxqRwnfggNE- {
+    box-sizing: border-box !important;
+    width: calc(100% - 48px) !important;
+    max-width: clamp(1152px, 58vw, 1520px) !important;
+    height: auto !important;
+    min-height: 92px !important;
+    margin: 14px auto 8px auto !important;
+    padding: 18px 22px !important;
+    border-radius: 18px !important;
+    background: linear-gradient(
+        145deg,
+        color-mix(in oklab, var(--nh-accent) 18%, rgba(12, 14, 20, 0.56)) 0%,
+        color-mix(in oklab, var(--nh-accent-2) 10%, rgba(12, 14, 20, 0.42)) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.08) !important;
+    border-top-color: color-mix(in srgb, var(--nh-accent) 26%, rgb(from var(--nh-ink) r g b / 0.14)) !important;
+    box-shadow:
+        0 14px 32px -18px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgb(from var(--nh-ink) r g b / 0.10) !important;
+}
+
+body.events_hub.v6 ._7wtqpIaQJlI- .J1LSw12RNvU- {
+    max-width: 100% !important;
+    padding: 0 !important;
+    align-items: center;
+}
+
+body.events_hub.v6 ._7wtqpIaQJlI- .i6-WbcT81F0- {
+    border-radius: 10px !important;
+    background: rgba(12, 14, 20, 0.45) !important;
+    overflow: hidden !important;
+}
+
+body.events_hub.v6 ._7wtqpIaQJlI- .Evh8j7It0bw- .oD7LStihTaw-,
+body.events_hub.v6 ._7wtqpIaQJlI-.lxqRwnfggNE- .Evh8j7It0bw- .oD7LStihTaw- {
+    font-family: var(--nh-font) !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.18 !important;
+    color: rgb(from var(--nh-ink) r g b / 0.96) !important;
+}
+
+body.events_hub.v6 ._7wtqpIaQJlI- .Evh8j7It0bw- .o1aL-5aRB7w-,
+body.events_hub.v6 ._7wtqpIaQJlI-.lxqRwnfggNE- .Evh8j7It0bw- .o1aL-5aRB7w- {
+    font-family: var(--nh-font) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.06em !important;
+    color: rgb(from var(--nh-ink) r g b / 0.58) !important;
+    margin-top: 4px;
+}
+
+/* Special Sale / Featured Promo Banners above feed */
+body.events_hub.v6 ._4O47-h0zJ1s-,
+body.events_hub.v6 .izaCQUJJRYU-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .TE8-IBbD3VQ- ._0az7EQ9Oqik- {
+    background: rgba(12, 14, 20, 0.48) !important;
+    background-image: linear-gradient(135deg, color-mix(in oklab, var(--nh-accent) 14%, transparent) 0%, transparent 65%) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.events_hub.v6 .SWQ4gmR-Kcs- {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--nh-accent) 22%, rgba(12, 14, 20, 0.65)) 0%, rgba(12, 14, 20, 0.55) 100%) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--nh-accent) 34%, transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Date Section Dividers (SALI, 1 HAFTA ÖNCE) — Library .gd-label Style
+   -------------------------------------------------------------------------- */
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- {
+    height: auto !important;
+    padding: 20px 24px 10px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    line-height: 1.4 !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw-._2QBIePCAKoY- {
+    background: linear-gradient(180deg, rgba(9, 11, 16, 0.90) 0%, rgba(9, 11, 16, 0.72) 80%, transparent 100%) !important;
+    box-shadow: none !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- .AWm6RNWZdM4- {
+    align-items: center !important;
+    gap: 12px !important;
+    font-family: var(--nh-font) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: rgb(from var(--nh-ink) r g b / 0.54) !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- .Vi2EIPmgpxw- {
+    margin: 0 !important;
+    border: 0 !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, rgb(from var(--nh-ink) r g b / 0.14), transparent 82%) !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- .QgcGWkkF5Is- {
+    border-radius: 8px !important;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    color: rgb(from var(--nh-ink) r g b / 0.68) !important;
+    background: rgb(from var(--nh-ink) r g b / 0.05) !important;
+    transition: background-color 150ms var(--nh-ease), color 150ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- .QgcGWkkF5Is-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.11) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.96) !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ-.MaaVjvZivZw- .QgcGWkkF5Is- .RdMlBc0C1Rk-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- ._1-we0jg7skM- .RdMlBc0C1Rk- {
+    border-radius: 999px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.10) !important;
+    font-variant-numeric: tabular-nums !important;
+    padding: 1px 7px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. News / Event Feed Cards — Faded Library .PartnerEvent Smoked-Glass Cards
+   -------------------------------------------------------------------------- */
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .gPGNIeRVWCQ- {
+    padding: 0 24px 14px !important;
+}
+
+/* Horizontal upcoming events strip ("PEK YAKINDA") — smoked-glass cards + accent time/bell */
+body.events_hub.v6 .HorizontalTileCtn .a5rNqLH4CAA- {
+    gap: 10px !important;
+}
+
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- {
+    margin-bottom: 0 !important;
+}
+
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .bOEXfqM27eQ-,
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ-:not(:last-child) .bOEXfqM27eQ- {
+    border-radius: 14px !important;
+    background: rgba(12, 14, 20, 0.48) !important;
+    background-image: linear-gradient(135deg, rgb(from var(--nh-ink) r g b / 0.045) 0%, transparent 62%) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.07) !important;
+    border-top-color: rgb(from var(--nh-ink) r g b / 0.11) !important;
+    box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.72) !important;
+}
+
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .bOEXfqM27eQ-:hover {
+    background: rgba(20, 23, 32, 0.64) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 28%, rgb(from var(--nh-ink) r g b / 0.12)) !important;
+}
+
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- svg,
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- svg path {
+    fill: var(--nh-accent-bright) !important;
+    color: var(--nh-accent-bright) !important;
+}
+
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .fTNya0ypDaA-,
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .EQ3XQ1YOQmQ-,
+body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .xsBu3BpyRkM- {
+    color: var(--nh-accent-bright) !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- {
+    margin-bottom: 14px !important;
+}
+
+/* Disable Steam's heavy 60px live blur background inside scrolling news cards */
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .TtzbM79RcOo- {
+    display: none !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ-,
+body.events_hub.v6 .JTFHmASEfjQ-.LnEJdWlC4Ss- .bOEXfqM27eQ- {
+    border-radius: 14px !important;
+    background: rgba(12, 14, 20, 0.48) !important;
+    background-image: linear-gradient(135deg, rgb(from var(--nh-ink) r g b / 0.045) 0%, transparent 62%) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.07) !important;
+    border-top-color: rgb(from var(--nh-ink) r g b / 0.11) !important;
+    box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.72) !important;
+    overflow: hidden !important;
+    transition:
+        background-color 180ms var(--nh-ease),
+        border-color 180ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ-:hover,
+body.events_hub.v6 .JTFHmASEfjQ-.cJRhUD4vyks-:not(.k1akHy9HHzA-):not(.LnEJdWlC4Ss-):not(.MVfZPnoopw0-) .bOEXfqM27eQ-:hover,
+body.events_hub.v6 .JTFHmASEfjQ-.cJRhUD4vyks-.LnEJdWlC4Ss- .bOEXfqM27eQ-:hover {
+    background: rgba(20, 23, 32, 0.62) !important;
+    background-image: linear-gradient(135deg, color-mix(in oklab, var(--nh-accent) 10%, rgb(from var(--nh-ink) r g b / 0.05)) 0%, transparent 65%) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 26%, rgb(from var(--nh-ink) r g b / 0.12)) !important;
+    box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.78) !important;
+}
+
+/* Concentric 10px cover thumbnails inside 16px cards */
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .lSYF-snjG-M- {
+    padding: 14px 0 14px 14px !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .lSYF-snjG-M- .iogiG-p5PHg-,
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .lSYF-snjG-M- .q8QvDCYSn5E-,
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .lSYF-snjG-M- ._1ZYmIx0m7bo-,
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .lSYF-snjG-M- .fzWS9zjHBQA- {
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    background-color: rgba(8, 10, 16, 0.55) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .o-fQFsyOEMY- .OHAAoz1G1I4- {
+    padding: 14px 18px 12px 16px !important;
+}
+
+/* Game icon + name chip inside card */
+body.events_hub.v6 .Zlty4OIYdk8- {
+    border-radius: 8px !important;
+    padding: 3px 6px 3px 3px !important;
+    transition: background-color 150ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .Zlty4OIYdk8- .go8QhZVoiDg- {
+    border-radius: 5px !important;
+}
+
+body.events_hub.v6 .Zlty4OIYdk8- .C2L2kTp8KYY- {
+    color: rgb(from var(--nh-ink) r g b / 0.78) !important;
+    font-weight: 500 !important;
+}
+
+body.events_hub.v6 .Zlty4OIYdk8-.cJRhUD4vyks-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.09) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.98) !important;
+}
+
+/* Event type pill (HABERLER, KÜÇÜK GÜNCELLEME, BÜYÜK GÜNCELLEME) in active accent */
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.ZN1vuColBC4-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.KdEmVjNtWfQ-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.mo9oCL-5zMc-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.icDmaRX1BV0-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.optYdsri3U8-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-._5zGVMek4WGM-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.LnEJdWlC4Ss-,
+body.events_hub.v6 .JTFHmASEfjQ- .ohvlfUuwWIg-.NG3wNiIIJXs-,
+body.events_hub.v6 .JTFHmASEfjQ- .EQ3XQ1YOQmQ-,
+body.events_hub.v6 .JTFHmASEfjQ- .fTNya0ypDaA- {
+    color: var(--nh-accent-bright) !important;
+    background: color-mix(in oklab, var(--nh-accent) 14%, transparent) !important;
+    padding: 2px 8px !important;
+    border-radius: 6px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .xsBu3BpyRkM-,
+body.events_hub.v6 .JTFHmASEfjQ- .HcQu8--ilOI- .Posg84PD4bE-,
+body.events_hub.v6 .JTFHmASEfjQ- .C0xcw-dBN9k- .Posg84PD4bE- {
+    color: rgb(from var(--nh-ink) r g b / 0.48) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Card title & body text */
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .SlFMYJwWSU4- {
+    font-family: var(--nh-font) !important;
+    font-size: 18.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.32 !important;
+    color: rgb(from var(--nh-ink) r g b / 0.96) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- ._9lDmRzgjqs4-,
+body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ- .O79JneSzM9g- {
+    font-family: var(--nh-font) !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    color: rgb(from var(--nh-ink) r g b / 0.68) !important;
+}
+
+/* Card footer actions (Like, Comment, Three-Dots) */
+body.events_hub.v6 .JTFHmASEfjQ- .KQCQvl8Sul0- {
+    height: auto !important;
+    margin-top: 6px !important;
+    padding: 0 4px !important;
+    gap: 6px !important;
+    align-items: center;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ- {
+    gap: 4px !important;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.045) !important;
+    font-variant-numeric: tabular-nums !important;
+    transition: background-color 150ms var(--nh-ease), color 150ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ-:hover {
+    background: rgb(from var(--nh-ink) r g b / 0.11) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ- span {
+    color: rgb(from var(--nh-ink) r g b / 0.68) !important;
+    font-weight: 500 !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ-:hover span {
+    color: rgb(from var(--nh-ink) r g b / 0.98) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ- .Ilo9d6Bcf60-,
+body.events_hub.v6 .JTFHmASEfjQ- .CakmFSjnZaQ- .bzgJpyO0RQM- {
+    fill: rgb(from var(--nh-ink) r g b / 0.62) !important;
+    width: 18px !important;
+    height: 18px !important;
+    padding-top: 0 !important;
+}
+
+/* Live / countdown pill ("CANLI | Bitiş: ...") harmonized with Faded ok palette */
+body.events_hub.v6 .JTFHmASEfjQ- .oKFVegN0DBM- {
+    background: color-mix(in oklab, var(--faded-ok, #52c48a) 14%, rgba(12, 14, 20, 0.72)) !important;
+    color: color-mix(in oklab, var(--faded-ok, #52c48a) 84%, var(--nh-ink)) !important;
+    border-radius: 6px !important;
+    padding-inline-end: 8px !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- .b6-KxfcdLaA- {
+    background-color: var(--faded-ok, #52c48a) !important;
+    color: #0b0e14 !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* Active liked icon in active accent instead of stock #06beff */
+body.events_hub.v6 .JTFHmASEfjQ- .Ba6BoHg0H10- svg.bzgJpyO0RQM- {
+    fill: var(--nh-accent-bright) !important;
+}
+
+body.events_hub.v6 .JTFHmASEfjQ- ._79iz6FtxgOc- .ozmBXi7xV-Y- svg {
+    border-radius: 6px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.08) !important;
+    fill: rgb(from var(--nh-ink) r g b / 0.72) !important;
+    padding: 3px;
+}
+
+/* Load more / pagination buttons */
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- ._1-we0jg7skM-,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .kBqESD5qsDg-,
+body.events_hub.v6 .Auch081N4Vk- {
+    border-radius: 12px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.06) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.09) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.86) !important;
+    padding: 8px 18px !important;
+    transition: background-color 160ms var(--nh-ease), border-color 160ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- ._1-we0jg7skM-:hover,
+body.events_hub.v6 .QiZCPwhEAvE- .hqPTI05KkUw- .UEdZYCw7i6A- .kBqESD5qsDg-:hover,
+body.events_hub.v6 .Auch081N4Vk-:hover {
+    background: color-mix(in oklab, var(--nh-accent) 18%, rgb(from var(--nh-ink) r g b / 0.07)) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 36%, transparent) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.98) !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. News Detail Modal / Reading View (Library Smoked-Glass Dialog)
+   -------------------------------------------------------------------------- */
+
+body.events_hub.v6 .ModalPosition .ModalPosition_Content,
+body.events_hub.v6 .ModalPosition .DialogContent,
+body.events_hub.v6 .TGoEUZkVmh8-,
+body.events_hub.v6 .Fnuar37s9I8- .T2iU2AqrPNk- .cBczMPbKVNc-,
+body.events_hub.v6 .Fnuar37s9I8- .Klp-wIxHGMI- .cBczMPbKVNc- {
+    background: rgba(11, 13, 20, 0.94) !important;
+    background-image: none !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.88) !important;
+}
+
+body.events_hub.v6 .Fnuar37s9I8- .T2iU2AqrPNk- .W4Cf-yWZmwE-,
+body.events_hub.v6 .Fnuar37s9I8- .Klp-wIxHGMI- .W4Cf-yWZmwE- {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--nh-accent) 24%, rgba(12, 14, 20, 0.84)) 0%,
+        rgba(12, 14, 20, 0.76) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.09) !important;
+    border-top: 2px solid var(--nh-accent) !important;
+    border-radius: 16px !important;
+}
+
+body.events_hub.v6 .ModalPosition .DialogButton,
+body.events_hub.v6 .yYL-OrX9PtQ- {
+    border-radius: 8px !important;
+    background: rgb(from var(--nh-ink) r g b / 0.08) !important;
+    border: 1px solid rgb(from var(--nh-ink) r g b / 0.09) !important;
+    color: rgb(from var(--nh-ink) r g b / 0.92) !important;
+    padding: 7px 16px !important;
+    transition: background-color 150ms var(--nh-ease), border-color 150ms var(--nh-ease) !important;
+}
+
+body.events_hub.v6 .ModalPosition .DialogButton:hover,
+body.events_hub.v6 .yYL-OrX9PtQ-:hover {
+    background: color-mix(in oklab, var(--nh-accent) 22%, rgb(from var(--nh-ink) r g b / 0.08)) !important;
+    border-color: color-mix(in srgb, var(--nh-accent) 40%, transparent) !important;
+}
+
+body.events_hub.v6 .ModalPosition .DialogButton.Primary {
+    background: var(--nh-accent) !important;
+    border-color: transparent !important;
+    color: var(--gd-accent-ink, #10131a) !important;
+    font-weight: 600 !important;
+}

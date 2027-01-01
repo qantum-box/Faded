@@ -1,0 +1,15 @@
+/* ==========================================================================
+   "Steam News visibility: no" (theme settings → "Elements").
+   Hides the Steam news (megaphone) button in the top bar together with its
+   tooltip wrapper, without touching Add Game / Friends / Downloads quick wraps.
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+html:root:not(.faded-news-show) {
+    --faded-news-visible: 0;
+}
+
+html:root:not(.faded-news-show) .TopBar .TitleBarControls .gd-news-top-wrap,
+html:root:not(.faded-news-show) .TopBar .TitleBarControls .tool-tip-source:not(.gd-addgame-top-wrap):not(.gd-friends-top-wrap):not(.gd-downloads-top-wrap):has(> .AnnouncementsButton:not(.AddGameHeaderButton):not(.DownloadsHeaderButton):not(.FriendsHeaderButton)) {
+    display: none !important;
+}

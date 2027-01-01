@@ -1,0 +1,3764 @@
+/* ==========================================================================
+   sections/friends-list.css — Faded Friends List redesign (smoked glass over
+   the user's live Steam Mini-Profile background) + Chat Window & Create Chat
+   Dialog styling.
+
+   Scope:
+     - Friends List window: html:is(.MillenniumWindow_FriendsList, .faded-friends-list)
+     - Chat Window:         html.MillenniumWindow_FriendChatWindow
+     - Create Chat Dialog:  html .CreateChatDialog
+
+   Imported by main.css after sections/friends.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Friends List Tokens & Canvas
+   -------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: "Onest";
+    src: url("../assets/fonts/Onest-Variable.ttf") format("truetype");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) {
+    --faded-fl-card: color-mix(in oklab, var(--faded-bg-elevated) 58%, transparent);
+    --faded-fl-card-hover: color-mix(in oklab, var(--faded-bg-hover) 72%, transparent);
+    --faded-fl-card-strong: color-mix(in oklab, var(--faded-bg-raised) 74%, transparent);
+    --faded-fl-card-border: rgb(from var(--faded-ink) r g b / 0.11);
+    --faded-fl-card-border-hover: rgb(from var(--faded-ink) r g b / 0.18);
+    --faded-fl-status-online: #57cbde;
+    --faded-fl-status-ingame: var(--faded-ok);
+    --faded-fl-status-away: var(--faded-warn);
+    --faded-fl-status-offline: rgb(from var(--faded-ink) r g b / 0.34);
+    --faded-fl-glass: color-mix(in oklab, var(--faded-bg-elevated) 68%, transparent);
+    --faded-fl-glass-strong: color-mix(in oklab, var(--faded-bg-raised) 82%, transparent);
+    --faded-fl-glass-soft: color-mix(in oklab, var(--faded-bg-base) 56%, transparent);
+    --faded-fl-glass-blur: none;
+    --faded-fl-edge: rgb(from var(--faded-ink) r g b / 0.11);
+    --faded-fl-edge-soft: rgb(from var(--faded-ink) r g b / 0.08);
+    --faded-fl-edge-strong: rgb(from var(--faded-ink) r g b / 0.18);
+    --faded-fl-sheen: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07);
+    --faded-fl-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.54);
+    --faded-fl-art-h: 70px;
+    --faded-fl-art-title: 19px;
+    --faded-fl-row-name: 13.5px;
+    --faded-fl-avatar-radius: 6px;
+}
+
+/* When wallpaper is off or absent, keep cards crisp and solid-toned */
+html:is(.faded-fl-wallpaper-off, :not(.faded-fl-has-miniprofile)):is(.MillenniumWindow_FriendsList, .faded-friends-list) {
+    --faded-fl-card: color-mix(in oklab, var(--faded-bg-elevated) 88%, transparent);
+    --faded-fl-card-hover: color-mix(in oklab, var(--faded-bg-hover) 94%, transparent);
+    --faded-fl-card-strong: var(--faded-bg-raised);
+}
+
+/* Reduced-motion / Fade backdrop: Static — crisp dark surface without GPU blur */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list).faded-fade-static,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list)[style*="--gd-blur: 0"] {
+    --faded-fl-glass: color-mix(in oklab, var(--faded-bg-elevated) 92%, transparent);
+    --faded-fl-glass-strong: color-mix(in oklab, var(--faded-bg-raised) 96%, transparent);
+    --faded-fl-glass-soft: color-mix(in oklab, var(--faded-bg-base) 86%, transparent);
+    --faded-fl-glass-blur: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) body {
+    font-family: var(--faded-font-friends);
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list).client_chat_frame body {
+    background: var(--faded-transparent);
+}
+
+/* Keep Friends List UI layers cleanly stacked above the Mini-Profile backdrop */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist {
+    position: relative;
+    z-index: 1;
+    background: var(--faded-transparent);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent {
+    min-height: 0;
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .titleBarContainer {
+    position: relative;
+    z-index: 2;
+    background: var(--faded-transparent);
+    box-shadow: none;
+}
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .singleWindowFocusBar {
+    display: none !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    pointer-events: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Steam Mini-Profile Backdrop (js/friends.js -> .faded-fl-miniprofile-bg)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--faded-bg-deep);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg > .faded-fl-mp-poster,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg > .faded-fl-mp-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.78;
+    filter: saturate(1.16) brightness(1.06);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg > .faded-fl-mp-video {
+    opacity: 0;
+    transition: opacity 380ms var(--faded-ease);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg > .faded-fl-mp-video.is-ready {
+    opacity: 0.78;
+    filter: saturate(1.16) brightness(1.06);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg > .faded-fl-mp-video.is-paused {
+    opacity: 0;
+}
+
+html.faded-fl-wallpaper-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg {
+    display: none !important;
+}
+
+/* Lighter balanced readability scrim: lets equipped artwork breathe while
+   keeping glass-card typography crisp and legible. */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(90% 45% at 50% 0%, color-mix(in oklab, var(--faded-light-1) 12%, transparent), transparent 72%),
+        radial-gradient(75% 48% at 14% 12%, color-mix(in oklab, var(--faded-light-2) 9%, transparent), transparent 70%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--faded-bg-deep) 44%, transparent) 0%,
+            color-mix(in oklab, var(--faded-bg-base) 32%, transparent) 42%,
+            color-mix(in oklab, var(--faded-bg-base) 44%, transparent) 78%,
+            color-mix(in oklab, var(--faded-bg-deep) 68%, transparent) 100%);
+}
+
+/* Suppress Faded's ambient light spots, grid, and halftone canvas whenever the
+   user's Mini-Profile artwork is active. */
+html.faded-fl-has-miniprofile:is(.MillenniumWindow_FriendsList, .faded-friends-list)::before,
+html.faded-fl-has-miniprofile:is(.MillenniumWindow_FriendsList, .faded-friends-list)::after,
+html.faded-fl-has-miniprofile:is(.MillenniumWindow_FriendsList, .faded-friends-list) body::before,
+html.faded-fl-has-miniprofile:is(.MillenniumWindow_FriendsList, .faded-friends-list) body::after,
+html.faded-fl-has-miniprofile:is(.MillenniumWindow_FriendsList, .faded-friends-list) canvas.faded-fl-bg {
+    content: none;
+    display: none;
+    animation: none;
+}
+
+/* Fallback background pattern canvas when no Mini-Profile background is equipped */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) canvas.faded-fl-bg {
+    position: fixed;
+    inset: 0;
+    z-index: var(--faded-z-texture);
+    width: 100%;
+    height: 100%;
+    opacity: var(--faded-setting-fl-bg-opacity, 20%);
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 35%, #000 75%, transparent);
+    mask-image: linear-gradient(to bottom, transparent 5%, #000 35%, #000 75%, transparent);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list).faded-fl-pattern body::after {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Profile Header Card (.currentUserContainer)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendListHeaderContainer {
+    min-height: 0;
+    background: var(--faded-transparent);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer {
+    --faded-fl-profile-alpha: clamp(0%, calc(100% - var(--faded-setting-fl-profile-opacity, 35%)), 100%);
+    position: relative;
+    margin: 10px 12px 8px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--faded-fl-card-border) var(--faded-fl-profile-alpha), transparent);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--faded-bg-elevated) var(--faded-fl-profile-alpha), transparent);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, rgb(from var(--faded-ink) r g b / 0.08) var(--faded-fl-profile-alpha), transparent),
+        0 8px 20px -12px color-mix(in srgb, rgb(0 0 0 / 0.52) var(--faded-fl-profile-alpha), transparent);
+    overflow: hidden;
+    transition:
+        background-color 160ms var(--faded-ease),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-fl-profile-clear:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+@container style(--faded-setting-fl-profile-opacity: 100%) {
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer:hover {
+        box-shadow: none;
+    }
+
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .statusAndName .playerName,
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .richPresenceLabel {
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+    }
+}
+
+html.faded-fl-profile-clear:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer:hover {
+    box-shadow: none;
+}
+
+html.faded-fl-profile-clear:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .statusAndName .playerName,
+html.faded-fl-profile-clear:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .richPresenceLabel {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer:hover {
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, rgb(from var(--faded-ink) r g b / 0.12) var(--faded-fl-profile-alpha), transparent),
+        0 8px 20px -12px color-mix(in srgb, rgb(0 0 0 / 0.56) var(--faded-fl-profile-alpha), transparent);
+}
+
+/* Subtle ambient sheen tied to active Gradient palette (zero static purple leak) */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(65% 130% at 8% 0%, color-mix(in oklab, var(--faded-light-1) calc(var(--faded-fl-profile-alpha) * 0.22), transparent), transparent 68%),
+        radial-gradient(50% 110% at 92% 100%, color-mix(in oklab, var(--faded-light-2) calc(var(--faded-fl-profile-alpha) * 0.16), transparent), transparent 70%);
+    pointer-events: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .statusHeaderGlow {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .AvatarAndUser {
+    position: relative;
+    z-index: 1;
+    display: flex !important;
+    align-items: center;
+    gap: 12px !important;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar .avatarHolder {
+    --faded-fl-badge: 13px;
+    --faded-fl-badge-gap: 2px;
+    --faded-fl-badge-out: 2px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar .avatarFrame {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar .avatarHolder img.avatar {
+    box-sizing: border-box;
+    border: none !important;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.42);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .labelHolder {
+    position: static;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: center;
+    gap: 4px;
+    min-width: 0;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 96px 0 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .statusAndName {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .statusAndName .playerName {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-friends);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .labelHolder .richPresenceContainer {
+    display: flex;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    align-self: flex-start;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0;
+    max-width: 100%;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .labelHolder .richPresenceContainer .richPresenceLabel {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 !important;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgb(from var(--faded-fl-status-online) r g b / 0.14);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--faded-fl-status-online);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer.ingame .labelHolder .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-fl-status-ingame);
+    background: rgb(from var(--faded-fl-status-ingame) r g b / 0.16);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer.awayOrSnooze .labelHolder .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-fl-status-away);
+    background: rgb(from var(--faded-fl-status-away) r g b / 0.16);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer.offline .labelHolder .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-fg-subtle);
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+/* Status menu trigger: compact chevron directly beside the account name */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .ContextMenuButton {
+    position: static;
+    transform: none;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .ContextMenuButton:hover {
+    background: var(--faded-surface-hover);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .ContextMenuButton svg {
+    position: static;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 0;
+    color: var(--faded-fg-muted);
+    fill: var(--faded-fg-muted);
+    transition: color var(--faded-dur-fast) ease, fill var(--faded-dur-fast) ease;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .ContextMenuButton:hover svg,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer .ContextMenuButton:hover svg :is(polygon, path) {
+    color: var(--faded-fg);
+    fill: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   4. Status Badges on Every Avatar
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder:is(.online, .ingame, .offline) {
+    --faded-fl-badge-gap: 2.2px;
+    --faded-fl-badge-out: 2px;
+    position: relative;
+    box-sizing: border-box;
+    padding: 0 !important;
+    transform: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder:is(.online, .ingame, .offline) > .avatarStatus.avatarStatus {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder:is(.online, .ingame, .offline) img.avatar {
+    border-radius: var(--faded-fl-avatar-radius);
+    -webkit-mask: radial-gradient(circle calc(var(--faded-fl-badge) / 2 + var(--faded-fl-badge-gap))
+        at calc(100% - var(--faded-fl-badge) / 2 + var(--faded-fl-badge-out))
+           calc(100% - var(--faded-fl-badge) / 2 + var(--faded-fl-badge-out)),
+        transparent 98%, #000 100%);
+    mask: radial-gradient(circle calc(var(--faded-fl-badge) / 2 + var(--faded-fl-badge-gap))
+        at calc(100% - var(--faded-fl-badge) / 2 + var(--faded-fl-badge-out))
+           calc(100% - var(--faded-fl-badge) / 2 + var(--faded-fl-badge-out)),
+        transparent 98%, #000 100%);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder:is(.online, .ingame, .offline)::after {
+    content: "";
+    position: absolute;
+    right: calc(-1 * var(--faded-fl-badge-out));
+    bottom: calc(-1 * var(--faded-fl-badge-out));
+    z-index: 2;
+    width: var(--faded-fl-badge);
+    height: var(--faded-fl-badge);
+    background: var(--faded-fl-status-online);
+    -webkit-mask: var(--faded-icon-status-dot) center / contain no-repeat;
+    mask: var(--faded-icon-status-dot) center / contain no-repeat;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder.ingame::after {
+    background: var(--faded-fl-status-ingame);
+    -webkit-mask-image: var(--faded-icon-status-game);
+    mask-image: var(--faded-icon-status-game);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder.awayOrSnooze::after {
+    background: var(--faded-fl-status-away);
+    -webkit-mask-image: var(--faded-icon-status-away);
+    mask-image: var(--faded-icon-status-away);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .avatarHolder.offline::after {
+    background: var(--faded-fl-status-offline);
+    -webkit-mask-image: var(--faded-icon-status-off);
+    mask-image: var(--faded-icon-status-off);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friend .avatarHolder {
+    --faded-fl-badge: 11px;
+    width: 34px;
+    height: 34px;
+    flex: none;
+}
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriend .avatarHolder {
+    --faded-fl-badge: 9px;
+    --faded-fl-badge-gap: 1.5px;
+    --faded-fl-badge-out: 1px;
+}
+
+/* Remove redundant status dot/mask from header & list-card avatars
+   (cards already show a left status bar + right pill / game icon). */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar .avatarHolder:is(.online, .ingame, .offline) img.avatar,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlistListContainer .friend .avatarHolder:is(.online, .ingame, .offline) img.avatar {
+    -webkit-mask: none !important;
+    mask: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserAvatar .avatarHolder:is(.online, .ingame, .offline)::after,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlistListContainer .friend .avatarHolder:is(.online, .ingame, .offline)::after {
+    display: none !important;
+    content: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .SnoozeContainer {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Pinned Favorites Strip (.quickAccessFriends)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends {
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px 10px;
+    scrollbar-width: thin;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .favoriteElement {
+    flex: none;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 58px;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 4px 2px;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend > div:not(.ChatUnreadMessageIndicator):not(.FriendInGameIcon) {
+    width: 100% !important;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .FriendInGameIcon {
+    display: flex !important;
+    position: absolute;
+    right: 4px;
+    top: 28px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--faded-bg-raised);
+    box-shadow: 0 0 0 2px var(--faded-bg-base);
+    z-index: 3;
+    pointer-events: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .FriendInGameIcon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .FavoriteFriend_GameIcon {
+    width: 18px;
+    height: 18px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--faded-bg-raised);
+    box-shadow: 0 0 0 2px var(--faded-bg-base);
+    z-index: 3;
+    pointer-events: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .FavoriteFriend_GameIcon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend:has(.FavoriteFriend_GameIcon, .FriendInGameIcon) .avatarHolder::after {
+    display: none !important;
+    content: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend:has(.FavoriteFriend_GameIcon, .FriendInGameIcon) .avatarHolder img.avatar {
+    -webkit-mask: none !important;
+    mask: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .ChatUnreadMessageIndicator {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .favoriteElement:hover .friend,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend:hover {
+    transform: none;
+    background: var(--faded-surface);
+    box-shadow: none;
+}
+
+/* Prevent Steam's default hover shrink on favorite avatars */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend:hover .avatarHolder,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .favoriteElement:hover .friend .avatarHolder {
+    transform: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .avatarHolder {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto;
+    padding: 0 !important;
+    transform: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .avatarHolder img.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .labelHolder,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .statusAndName {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: center;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .playerName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .playerNameQuickAccessContainer > div {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--faded-fg-muted) !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend .playerNameQuickAccessContainer {
+    width: 100%;
+    max-width: 56px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend.ingame .playerName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend.ingame .playerNameQuickAccessContainer > div {
+    color: var(--faded-fl-status-ingame) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend.offline .playerName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .friend.offline .playerNameQuickAccessContainer > div {
+    color: var(--faded-fg-subtle) !important;
+}
+
+/* Empty pins drop zone */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends.emptyQuickAccess {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 0 12px 10px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) body:not(.in_global_drag) .quickAccessFriends.emptyQuickAccess.hintDismissed {
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends .quickAccessFriendsMessage {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px dashed var(--faded-fl-edge-strong);
+    border-radius: 6px;
+    background: var(--faded-fl-glass-soft);
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends.emptyQuickAccess .quickAccessFriendsMessageDismiss {
+    position: static;
+    flex: none;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--faded-fl-glass);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    transition: background-color var(--faded-dur-fast) ease, color var(--faded-dur-fast) ease;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .quickAccessFriends.emptyQuickAccess .quickAccessFriendsMessageDismiss:hover {
+    background: var(--faded-fl-card-hover);
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   6. Full-Width Search Bar & Unified Action Buttons (.socialTabContainer)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 10px;
+    border: none;
+    background: var(--faded-transparent);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .friendTab:not(.rcp-tab-button) {
+    display: contents;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .friendTab.socialListTab:not(.rcp-tab-button) > .tabLabel {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .rcp-tab-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--faded-fl-card-border);
+    background: var(--faded-fl-card);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+    cursor: pointer;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer #recent-chats-tab-host.rcp-tab-button {
+    order: 2;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .rcp-tab-button.activeTab {
+    background: var(--faded-fl-card-strong);
+    color: var(--faded-fg);
+    border-color: var(--faded-fl-card-border-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .rcp-tab-button:not(.activeTab):hover {
+    background: var(--faded-fl-card-hover);
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .socialListTab .tabLabel {
+    font-family: var(--faded-font-friends);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* Unified toolbar: full-width search bar + rounded-square action buttons */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .socialTabContainer .friendsTabButtonsContainer {
+    order: 1;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer > a {
+    display: inline-flex;
+    flex: none;
+    text-decoration: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer :is(.friendRequestButton, .addFriendButton) {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border-radius: 9px;
+    border: 1px solid var(--faded-fl-card-border);
+    background: var(--faded-fl-card);
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer :is(.friendRequestButton, .addFriendButton):hover {
+    background: var(--faded-fl-card-hover);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer :is(.friendRequestButton, .addFriendButton) svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .friendRequestButton svg :is(.friendHead, .friendHead circle, .friendBody, .friendArm),
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .addFriendButton svg :is(path, circle) {
+    fill: var(--faded-fg-muted);
+    transition: fill var(--faded-dur-fast) ease;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .friendRequestButton:hover svg :is(.friendHead, .friendHead circle, .friendBody, .friendArm),
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .addFriendButton:hover svg :is(path, circle) {
+    fill: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendRequestButton svg .redCircle,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendRequestButton:hover svg .redCircle {
+    fill: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .friendRequestButton .requestsNumber {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+    box-shadow: 0 0 0 2px var(--faded-bg-base);
+}
+
+/* Full-width modern rounded search bar (no live blur) */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .TabSearchButton {
+    flex: 1 1 auto !important;
+    display: flex;
+    align-items: center;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    border-radius: 10px;
+    border: 1px solid var(--faded-fl-card-border);
+    background-color: var(--faded-fl-card);
+    box-shadow: none;
+    cursor: text;
+    overflow: hidden;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .TabSearchButton:hover {
+    background-color: var(--faded-fl-card-hover);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .friendsTabButtonsContainer .TabSearchButton {
+    width: auto !important;
+    border-color: rgb(from var(--faded-accent) r g b / 0.45);
+    background-color: var(--faded-fl-card-strong);
+    box-shadow: none;
+    cursor: text;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendTab.TabSearchActive > .tabLabel {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .tabSearchTransitionGroup:empty {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .tabSearchTransitionGroup {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .searchIconButton {
+    order: -1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    color: var(--faded-fg-subtle);
+}
+
+/* Closed state displays Steam's own localized title ("Arkadaş listemde ara") */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendTab:not(.TabSearchActive) .TabSearchButton > .searchIconButton {
+    flex: 1 1 auto;
+    width: auto;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-inline: 11px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendTab:not(.TabSearchActive) .TabSearchButton > .searchIconButton::after {
+    content: attr(title);
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faded-fg-subtle);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .searchIconButton svg {
+    display: block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .searchIconButton svg :is(path, circle) {
+    color: var(--faded-fg-subtle);
+    fill: var(--faded-fg-subtle);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .TabSearchButton > .searchIconButton {
+    flex: none;
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+    opacity: 1;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .TabSearchButton > .searchIconButton::after {
+    content: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .TabSearchButton > .searchIconButton svg,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .TabSearchButton > .searchIconButton svg :is(path, circle) {
+    color: var(--faded-accent-bright);
+    fill: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .socialInputContainer,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .inputContainer {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .socialSearchContainer {
+    padding: 0;
+    background: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .socialSearchContainer input.friendSearchInput[type="text"],
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .socialSearchContainer input.friendSearchInput[type="text"]:focus {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0 4px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    font-family: var(--faded-font-friends);
+    font-size: 12.5px;
+    color: var(--faded-fg);
+    caret-color: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton input.friendSearchInput::placeholder {
+    color: var(--faded-fg-subtle);
+    font-style: normal;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .friendSearchClear {
+    position: static;
+    order: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .friendSearchClear svg {
+    display: block;
+}
+
+/* Optional "Friend search: Command line" setting */
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendsTabButtonsContainer .TabSearchButton {
+    border-radius: 6px;
+    background-color: var(--faded-fl-card-strong);
+    cursor: text;
+}
+
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchActive .friendsTabButtonsContainer .TabSearchButton {
+    border-color: rgb(from var(--faded-accent) r g b / 0.55);
+}
+
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .searchIconButton svg {
+    display: none;
+}
+
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton > .searchIconButton::before {
+    content: "›";
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--faded-accent-bright);
+}
+
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .socialSearchContainer input.friendSearchInput[type="text"] {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-fl-search-cmd:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton .inputContainer[data-faded-found]::after {
+    content: attr(data-faded-found);
+    order: 1;
+    flex: none;
+    margin-inline-end: 8px;
+    text-transform: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--faded-fg-subtle);
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   6b. Filter Tabs Bar (.faded-fl-filter-bar — All / In-Game / Online / Offline)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 0 12px 10px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--faded-fl-card-border);
+    background: var(--faded-fl-card);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-bar[hidden] {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    min-width: 0;
+    padding: 0 8px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+        background-color 140ms var(--faded-ease-hover),
+        color 140ms var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn:focus-visible {
+    outline: 2px solid var(--faded-accent-ring);
+    outline-offset: -2px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn.is-active {
+    background: var(--faded-fl-card-hover);
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 0;
+    background: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-count {
+    flex: none;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg-subtle);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-count[data-count="ingame"] {
+    color: var(--faded-fl-status-ingame);
+    background: rgb(from var(--faded-fl-status-ingame) r g b / 0.14);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-count[data-count="online"] {
+    color: var(--faded-fl-status-online);
+    background: rgb(from var(--faded-fl-status-online) r g b / 0.14);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-count[data-count="offline"] {
+    color: var(--faded-fg-subtle);
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+@media (max-width: 460px) {
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn {
+        padding: 0 4px;
+        gap: 4px;
+        font-size: 11px;
+    }
+
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-count {
+        padding: 1px 4px;
+        font-size: 10px;
+    }
+}
+
+/* Pure-CSS group filtering (bypassed automatically while actively searching) */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):not(.faded-fl-searching)[data-faded-fl-filter="ingame"] .friendlistListContainer :is(.friendGroup.onlineFriends, .friendGroup.offlineFriends, .friendGroup.categorizedList, .unreadChatsGroup) {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):not(.faded-fl-searching)[data-faded-fl-filter="online"] .friendlistListContainer :is(.friendGroup.gameGroup, .friendGroup.offlineFriends, .unreadChatsGroup) {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):not(.faded-fl-searching)[data-faded-fl-filter="offline"] .friendlistListContainer :is(.friendGroup.gameGroup, .friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup) {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. In-Game Media Cards (.gameGroup & .OtherGamesGroup)
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlistListContainer {
+    background: var(--faded-transparent);
+    margin: 0;
+    padding: 4px 6px 24px 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 calc(100% - 12px), transparent 100%);
+}
+
+/* "In-game friends card: Off" setting */
+html.faded-fl-ingame-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendGroup.gameGroup {
+    display: none;
+}
+
+/* Single-friend game card inside .OtherGamesGroup */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup {
+    border-top: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    align-items: center;
+    margin: 0 4px 10px 12px;
+    padding: 46px 8px 8px;
+    border: none;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gd-glass, #0b0d14) 70%, transparent);
+    box-shadow:
+        
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+    overflow: hidden;
+    transition:
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame:hover {
+    background: color-mix(in srgb, var(--faded-ok) 8%, var(--faded-fl-glass-strong));
+    box-shadow:
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+}
+
+/* Full-card artwork layer smoothly masked down into the smoked glass — no cut seam */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    z-index: 0;
+    background-color: rgba(12, 14, 20, 0.55);
+    background-image:
+        linear-gradient(180deg, rgba(8, 10, 16, 0.14) 0%, rgba(8, 10, 16, 0.48) 52%, rgba(8, 10, 16, 0.78) 100%),
+        var(--faded-fl-art, radial-gradient(70% 140% at 20% 0%, rgb(from var(--faded-accent) r g b / 0.36), transparent 70%));
+    background-position: center 22%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.78;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.24) 78%, rgba(0, 0, 0, 0.08) 100%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.24) 78%, rgba(0, 0, 0, 0.08) 100%);
+    pointer-events: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame .FriendInGameIcon {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame::after {
+    content: attr(data-faded-game);
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 1;
+    overflow: hidden;
+    font-size: var(--faded-fl-art-title);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--faded-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Multi-friend / game group card (.friendGroup.gameGroup:not(.OtherGamesGroup)):
+   Full-card artwork fades continuously from header down behind rows — ZERO hard seam. */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) {
+    position: relative;
+    margin: 0 4px 10px 12px;
+    border: none;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gd-glass, #0b0d14) 70%, transparent);
+    box-shadow:
+        
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+    overflow: hidden;
+    transition: box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: var(--faded-fl-art, none);
+    background-position: center 22%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.78;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 44%, rgba(0, 0, 0, 0.24) 76%, rgba(0, 0, 0, 0.08) 100%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 44%, rgba(0, 0, 0, 0.24) 76%, rgba(0, 0, 0, 0.08) 100%);
+    pointer-events: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg, rgba(8, 10, 16, 0.14) 0%, rgba(8, 10, 16, 0.44) 50%, rgba(8, 10, 16, 0.72) 100%);
+    pointer-events: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup):hover {
+    box-shadow:
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName {
+    position: relative;
+    z-index: 1;
+    height: auto;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 12px 6px;
+    background: none;
+    background-image: none;
+    font-family: var(--faded-font-friends);
+    font-size: var(--faded-fl-art-title);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-transform: none;
+    color: var(--faded-ink);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName.Collapsed {
+    height: auto;
+    min-height: 44px;
+    padding-block: 11px;
+    align-items: center;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName :is(.groupIcon, .gameGroupContainer, hr) {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName .groupCount {
+    align-self: center;
+    margin-bottom: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.56);
+    box-shadow: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+    color: var(--faded-ok);
+    text-shadow: none;
+    opacity: 1;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .friendsContainer {
+    position: relative;
+    z-index: 1;
+    padding: 2px 6px 6px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .friendsContainer:empty {
+    display: none;
+    padding: 0;
+}
+
+/* Hide redundant game-name subtitle when the game card already shows it, keeping real rich presence */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .richPresenceContainer > :is(.richPresenceLabel.gameName, [data-faded-dup-game="1"]) {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .richPresenceContainer:not(:has(> .richPresenceLabel:not(.gameName):not([data-faded-dup-game="1"]))) {
+    display: none;
+}
+
+/* Clean smoked-glass fallback styling when "Friends game banners" is Off */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup {
+    margin: 0 4px 10px 12px;
+    padding: 6px;
+    border: none;
+    border-radius: 14px;
+    background: var(--faded-fl-glass);
+    box-shadow:
+        
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup > .groupName {
+    padding: 4px 10px 6px 12px;
+    text-shadow: none;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame {
+    display: flex;
+    align-items: center;
+    height: auto !important;
+    min-height: 48px;
+    margin: 2px 0;
+    padding: 6px 10px 6px 8px !important;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame > span:empty {
+    display: none;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .FriendInGameIcon {
+    flex: none;
+    width: 32px;
+    height: 24px;
+    margin: 0 10px 0 0 !important;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .FriendInGameIcon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .avatarHolder {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    margin: 0;
+    padding: 0 !important;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .avatarHolder img.avatar {
+    border-radius: 4px;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .labelHolder {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 0 0 10px !important;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .playerName {
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .richPresenceContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 100%;
+    margin: 0;
+    min-width: 0;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .richPresenceLabel {
+    line-height: 1.3;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame:hover {
+    background-color: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+/* Friend rows inside in-game cards */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame {
+    align-items: center;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend.ingame {
+    position: relative;
+    margin: 2px 0;
+    padding: 4px 6px 4px 4px;
+    border-radius: 4px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend.ingame:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.07);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .avatarHolder {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    z-index: 1;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .avatarHolder img.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .labelHolder {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    gap: 1px;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 0 0 11px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .playerName {
+    font-size: var(--faded-fl-row-name);
+    font-weight: 600;
+    color: var(--faded-ok);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .richPresenceLabel {
+    font-size: 12px;
+    color: rgba(235, 232, 226, 0.72);
+}
+
+/* Party badge (+N) in mixed OtherGamesGroup cards */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame .labelHolder[data-faded-party] {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) max-content;
+    justify-content: start;
+    column-gap: 6px;
+    align-items: center;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame .labelHolder[data-faded-party] > * {
+    grid-column: 1;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.OtherGamesGroup .friend.ingame .labelHolder[data-faded-party]::after {
+    content: attr(data-faded-party);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding-inline-start: 18px;
+    background: linear-gradient(var(--faded-ok), var(--faded-ok)) left center / 14px 14px no-repeat;
+    -webkit-mask:
+        var(--faded-icon-community) left center / 14px 14px no-repeat,
+        linear-gradient(#000, #000) 18px 0 / calc(100% - 18px) 100% no-repeat;
+    mask:
+        var(--faded-icon-community) left center / 14px 14px no-repeat,
+        linear-gradient(#000, #000) 18px 0 / calc(100% - 18px) 100% no-repeat;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--faded-ok);
+}
+
+/* Fallback inline party block (non-capsule) */
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .SteamPlayerGroupLines {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame:is(.firstInGroup, .inGroup, .lastInGroup) {
+    background: rgba(139, 212, 156, 0.10);
+    border-radius: 0;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame.firstInGroup {
+    border-radius: 8px 8px 0 0;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame.lastInGroup {
+    border-radius: 0 0 10px 10px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame:is(.firstInGroup, .inGroup) {
+    margin-bottom: 0;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame:is(.inGroup, .lastInGroup) {
+    margin-top: 0;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame:is(.firstInGroup, .inGroup, .lastInGroup)::before {
+    content: "";
+    position: absolute;
+    left: 25px;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: rgb(from var(--faded-ok) r g b / 0.5);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame.firstInGroup::before { top: 50%; }
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame.lastInGroup::before { bottom: 50%; }
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .SteamPlayerGroupFooter {
+    margin: 0;
+    padding-inline-start: 12px;
+    border-radius: 0 0 10px 10px;
+    background: rgba(139, 212, 156, 0.10);
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive 1/2-Column Friend Card Grid & Modern Section Headers
+   -------------------------------------------------------------------------- */
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList),
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .unreadChatsGroup > .friendGroup {
+    margin: 0 10px 12px 12px;
+    padding: 0;
+    border: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup > .groupName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList) .groupName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .unreadChatsGroup > .friendGroup > .groupName {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 26px;
+    margin: 0;
+    padding: 2px 2px 6px;
+    border-top: none !important;
+    border-bottom: none !important;
+    background: none;
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--faded-fg-muted);
+    text-shadow: none;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup > .groupName {
+    color: var(--faded-fl-status-ingame);
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup > .groupName img {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.onlineFriends .groupName {
+    color: var(--faded-fl-status-online);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .unreadChatsGroup > .friendGroup > .groupName {
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList) .groupHeaderContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border-top: none !important;
+    border-bottom: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.offlineFriends .SortByRecent {
+    flex: none;
+    margin-inline-start: auto;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.onlineFriends .groupName .ExpandPlusMinus,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.offlineFriends, .categorizedList) .groupName .ExpandPlusMinus,
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup > .groupName .ExpandPlusMinus,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .unreadChatsGroup > .friendGroup > .groupName .ExpandPlusMinus {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    padding: 0;
+    opacity: 0.82;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName .gameGroupContainer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName .ExpandPlusMinus svg {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName .ExpandPlusMinus::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    -webkit-mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    transition: transform 140ms var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName.Collapsed .ExpandPlusMinus::before {
+    transform: rotate(-90deg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList):has(> .groupList:empty) {
+    padding-bottom: 0;
+    margin-bottom: 6px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList):has(> .groupList:empty) .groupName {
+    padding-bottom: 2px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root .friendGroup.offlineFriends .groupList:empty {
+    display: none;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root .friendGroup.offlineFriends .groupList:not(:empty) {
+    padding: 0;
+    gap: 6px;
+    margin: 0;
+}
+
+/* Section header pill count + soft extending hairline divider */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 2px;
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--faded-fg-muted);
+    text-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName .groupCount {
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--faded-fg-muted);
+    opacity: 1;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .groupName .groupCount {
+    background: rgb(from var(--faded-fl-status-ingame) r g b / 0.14);
+    color: var(--faded-fl-status-ingame);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends > .groupHeaderContainer .groupName .groupCount {
+    background: rgb(from var(--faded-fl-status-online) r g b / 0.12);
+    color: var(--faded-fl-status-online);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName hr {
+    display: none !important;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .groupName::after,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup:is(.onlineFriends, .offlineFriends, .categorizedList) .groupName::after,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup > .friendGroup > .groupName::after {
+    content: "";
+    display: block;
+    flex: 1 1 auto;
+    min-width: 24px;
+    height: 1px;
+    margin-inline-start: 8px;
+    border: none;
+    background: linear-gradient(
+        90deg,
+        rgb(from var(--faded-ink) r g b / 0.18) 0%,
+        rgb(from var(--faded-ink) r g b / 0.12) 65%,
+        rgb(from var(--faded-ink) r g b / 0.03) 92%,
+        transparent 100%
+    );
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .groupName .ExpandPlusMinus svg {
+    color: var(--faded-fg-muted);
+}
+
+/* Responsive grid containers: 1 col (<560px) -> 2 cols (>=560px). */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends > .groupList,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.categorizedList > .groupList,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends > .groupList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends > .groupList {
+    gap: 4px;
+}
+
+@media (min-width: 560px) {
+    html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer,
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends > .groupList,
+    html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.categorizedList > .groupList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup:is(.onlineFriends, .categorizedList, .offlineFriends) .friendCategoryContainer,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friendCategoryContainer,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.categorizedList .friendCategoryContainer,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friendCategoryContainer {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .SteamPlayerGroupFooter {
+    grid-column: 1 / -1;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+/* Shared modern friend card anatomy (no live blur, zero hover layout shift) */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 52px;
+    margin: 0 !important;
+    padding: 8px 10px 8px 13px !important;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid var(--faded-fl-card-border);
+    background: var(--faded-fl-card);
+    box-shadow: var(--faded-fl-sheen), var(--faded-fl-shadow);
+    overflow: hidden;
+    contain: style;
+    transition: background-color 140ms var(--faded-ease-hover);
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame:hover,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend:hover {
+    background: var(--faded-fl-card-hover);
+    border-color: var(--faded-fl-card-border-hover);
+}
+
+/* Left vertical status indicator bar inside every card */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame::before,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--faded-fl-status-offline);
+    pointer-events: none;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame::before,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend.ingame::before {
+    background: var(--faded-fl-status-ingame);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend.online::before {
+    background: var(--faded-fl-status-online);
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame.awayOrSnooze::before,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend.awayOrSnooze::before {
+    background: var(--faded-fl-status-away);
+}
+
+/* Offline friends: default 1-column list rows (List mode) */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 6px 10px 6px 13px !important;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid var(--faded-fl-card-border);
+    background: var(--faded-fl-card);
+    box-shadow: var(--faded-fl-sheen);
+    overflow: hidden;
+    opacity: 0.78;
+    transition: background-color 140ms var(--faded-ease-hover), opacity 140ms var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend:hover {
+    background: var(--faded-fl-card-hover);
+    border-color: var(--faded-fl-card-border-hover);
+    opacity: 1;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 2.5px;
+    border-radius: 999px;
+    background: var(--faded-fl-status-offline);
+    pointer-events: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .avatarHolder {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .labelHolder {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: hidden !important;
+    clip-path: none !important;
+    display: flex !important;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    gap: 1px;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .statusAndName {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .playerName {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--faded-fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend:hover .playerName {
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .richPresenceContainer {
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .richPresenceLabel {
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--faded-fg-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Offline friends: Faces compact square avatar grid (live toggle class) */
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends > .groupList {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 52px)) !important;
+    justify-content: start !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friendCategoryContainer {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    min-height: 46px !important;
+    max-height: 56px !important;
+    padding: 4px !important;
+    gap: 0 !important;
+    border-radius: 10px !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend::before {
+    display: none !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .avatarHolder {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    flex: none !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend .labelHolder {
+    display: none !important;
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend img.avatar {
+    filter: grayscale(0.45) brightness(0.84);
+    transition: filter var(--faded-dur-fast, 120ms) var(--faded-ease-hover, ease);
+}
+
+html.faded-fl-offline-faces:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.offlineFriends .friend:hover img.avatar {
+    filter: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .friendGroup.offlineFriends, .unreadChatsGroup .friendGroup) .friend .avatarHolder img.avatar,
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .avatarHolder img.avatar {
+    border-radius: 6px;
+}
+
+/* Remove empty leading Steam spacer spans inside friend cards */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame > span:empty,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .friendGroup.offlineFriends, .unreadChatsGroup .friendGroup) .friend > span:empty {
+    display: none !important;
+}
+
+/* Right-aligned game icon on in-game cards (OtherGamesGroup & gameGroup) */
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .FriendInGameIcon {
+    order: 3;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0 0 0 auto !important;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--faded-bg-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .FriendInGameIcon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendlistListContainer .friendGroup.gameGroup .friend.ingame .labelHolder,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend .labelHolder {
+    display: flex !important;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    gap: 1px;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Online cards: horizontal row with subtle right status pill */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .labelHolder {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .unreadChatsGroup .friendGroup) .friend .statusAndName {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) :is(.friendGroup.onlineFriends, .friendGroup.categorizedList, .unreadChatsGroup .friendGroup) .friend .playerName,
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .playerName {
+    font-size: var(--faded-fl-row-name);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--faded-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friend .playerNicknameBracket {
+    color: var(--faded-fg-subtle);
+    font-weight: 400;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .richPresenceContainer {
+    flex: none;
+    max-width: 44%;
+    margin: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .richPresenceLabel {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgb(from var(--faded-fl-status-online) r g b / 0.10);
+    border: 1px solid rgb(from var(--faded-fl-status-online) r g b / 0.18);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--faded-fl-status-online);
+    text-align: center;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .labelHolder.online.awayOrSnooze {
+    opacity: 1;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .labelHolder.online.awayOrSnooze .playerName {
+    color: var(--faded-fg-muted);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.onlineFriends .friend .labelHolder.online.awayOrSnooze .richPresenceLabel {
+    color: var(--faded-fl-status-away);
+    background: rgb(from var(--faded-fl-status-away) r g b / 0.12);
+    border-color: rgb(from var(--faded-fl-status-away) r g b / 0.22);
+    opacity: 1;
+}
+
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .friend.ingame .richPresenceLabel.gameName,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .friend.ingame .richPresenceLabel.gameName {
+    color: var(--faded-fl-status-ingame);
+    font-weight: 500;
+}
+
+/* Unread featured full-width card keeps status visible + bold right badge */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .unreadFriend:not(.rcp-row-wrapper) {
+    width: 100%;
+    margin: 0 0 6px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .unreadFriend:not(.rcp-row-wrapper) .friend {
+    background: color-mix(in oklab, var(--faded-warn) 8%, var(--faded-fl-card-strong));
+    border-color: rgb(from var(--faded-warn) r g b / 0.22);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .unreadFriend:not(.rcp-row-wrapper) .friend:hover {
+    background: color-mix(in oklab, var(--faded-warn) 13%, var(--faded-fl-card-hover));
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .unreadFriend:not(.rcp-row-wrapper) .friend .richPresenceContainer {
+    display: flex !important;
+    min-width: 0;
+    max-width: 100%;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .friend .labelHolder.online .richPresenceLabel {
+    color: var(--faded-fl-status-online) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .friend .labelHolder.ingame .richPresenceLabel {
+    color: var(--faded-fl-status-ingame) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .friend .labelHolder.awayOrSnooze .richPresenceLabel {
+    color: var(--faded-fl-status-away) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadChatsGroup .unreadFriend:not(.rcp-row-wrapper) .friend .FriendMessageCount {
+    order: 4;
+    flex: none;
+    margin-inline-start: auto;
+    min-width: 22px;
+    height: 22px;
+    line-height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--faded-warn);
+    color: #0B0B0C;
+    box-shadow: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Offline list rows & faces grid tuning */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friend.offline .richPresenceLabel {
+    color: var(--faded-fg-subtle);
+    font-size: 11.5px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .friend .richPresenceLabel {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   9. Group Chats Dock (.FriendsListChatSection) & Footer
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection {
+    position: relative;
+    z-index: 3;
+    flex-shrink: 0;
+    min-height: 42px;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-top: 1px solid var(--faded-fl-card-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: 0 -8px 20px -12px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection.Collapsed {
+    height: 42px;
+    min-height: 42px;
+}
+
+html.faded-fade-static:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .chatSectionTitle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    height: 42px;
+    padding: 0 28px 0 12px;
+    background: var(--faded-transparent);
+    box-shadow: inset 0 -1px 0 var(--faded-fl-edge-soft);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection.Collapsed .chatSectionTitle {
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ToggleGroupChatList {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ToggleGroupChatList:hover {
+    background: var(--faded-surface-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ToggleGroupChatList svg {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ToggleGroupChatList::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    background: var(--faded-fg-muted);
+    -webkit-mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    transition: transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection.Collapsed .ToggleGroupChatList::before {
+    transform: rotate(-90deg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .groupChatSectionTitle {
+    font-family: var(--faded-font-friends);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--faded-fg-muted);
+    cursor: pointer;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .createChatRoomButton {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--faded-fl-card-border);
+    border-radius: 7px;
+    background: var(--faded-fl-card);
+    box-shadow: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .createChatRoomButton:hover {
+    background: var(--faded-fl-card-hover);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .createChatRoomButton svg {
+    width: 15px;
+    height: 15px;
+    color: var(--faded-fg-muted);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .createChatRoomButton:hover svg {
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .createChatRoomButton svg * {
+    fill: currentColor;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection :is(.FriendListInsetShadowTop, .FriendListInsetShadowBottom) {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .chatRoomListContainer {
+    background: var(--faded-transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomList {
+    padding-top: 0;
+}
+
+/* Preserve Steam's exact 50px vertical row stride (46px + 2px top/bottom margin)
+   so Steam's animated height calculation never clips the bottom chat card. */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem {
+    position: relative;
+    box-sizing: border-box;
+    height: 46px;
+    min-height: 0;
+    margin: 2px 6px;
+    border-radius: 4px;
+    background: rgb(from var(--faded-ink) r g b / 0.04);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.085);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem.expanded {
+    margin-block: 2px;
+    background: color-mix(in srgb, var(--faded-accent) 12%, rgb(from var(--faded-ink) r g b / 0.06));
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem:active {
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem_header {
+    height: 100%;
+    align-items: center;
+    background-color: var(--faded-transparent);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem:hover .ChatRoomListGroupItem_header {
+    background-color: var(--faded-transparent);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .chatRoomName {
+    color: var(--faded-fg);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .ContextMenuButton svg,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .ContextMenuButton svg :is(polygon, path) {
+    fill: rgba(235, 232, 226, 0.56);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .ChatRoomMultiFriendAvatar {
+    border-color: transparent;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .ChatRoomGroupAvatar {
+    background: var(--faded-accent-soft);
+    border-color: transparent;
+    border-radius: 3px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .ChatRoomGroupAvatar_initials {
+    background: none;
+    color: var(--faded-accent-bright);
+    -webkit-text-fill-color: currentColor;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .ChatRoomListGroupItem .openGroupButton:hover {
+    background-color: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+/* Replace Steam's harsh amber/yellow unread glow with a crisp Faded accent pip */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem:has(.ChatUnreadMessageIndicator) {
+    background: color-mix(in srgb, var(--faded-accent) 13%, rgb(from var(--faded-ink) r g b / 0.05));
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem .ChatUnreadMessageIndicator {
+    position: absolute;
+    inset-inline-start: 4px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection .ChatRoomListGroupItem .ChatUnreadMessageIndicator .chatUnreadCircle {
+    width: 6px;
+    height: 6px;
+    margin: 0;
+    border-radius: 50%;
+    background-color: var(--faded-accent-bright);
+    box-shadow: 0 0 8px var(--faded-accent-glow);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .chatSectionTitle .ChatUnreadMessageIndicator {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .chatSectionTitle .ChatUnreadMessageIndicator .chatUnreadCircle {
+    width: 5px;
+    height: 5px;
+    background-color: var(--faded-accent-bright);
+    box-shadow: 0 0 8px var(--faded-accent-glow);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendListFooter {
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--faded-bg-elevated);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .window_resize_grip {
+    z-index: 5;
+    opacity: 0.42;
+}
+
+html.friendsui-container .dropTargetBox {
+    border-color: transparent;
+    border-radius: 4px;
+}
+
+html.friendsui-container :is(.chatRoomActiveDrop, body.in_global_drag) .dropTargetBox,
+html.friendsui-container body.in_global_drag .dropTargetBox:hover {
+    border-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   10. Unread Counters, Unread Notice Banner & Violator Pill
+   -------------------------------------------------------------------------- */
+
+html.friendsui-container :is(.FriendMessageCount, .friendRequestButton .requestsNumber) {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    line-height: 18px;
+    border-radius: 999px;
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadMessageViolator {
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin: 4px auto 0;
+    padding: 0 16px 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--faded-accent) 24%, var(--faded-fl-glass-strong));
+    color: var(--faded-fg);
+    box-shadow:
+        0 8px 20px -6px rgba(0, 0, 0, 0.65);
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 28px;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadMessageViolator::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-top: 3px;
+    border: solid var(--faded-accent-bright);
+    border-width: 1.5px 0 0 1.5px;
+    transform: rotate(45deg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .unreadMessageViolator:hover {
+    background: color-mix(in srgb, var(--faded-accent) 34%, var(--faded-fl-glass-strong));
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] {
+    margin: 0 4px 10px 12px;
+    padding: 6px;
+    border: none;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--gd-glass, #0b0d14) 68%, transparent);
+    box-shadow:
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .unreadFriend:not(.rcp-row-wrapper) {
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 14px;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 1px;
+    line-height: 1.3;
+    height: auto;
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    font-family: var(--faded-font-friends);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.88);
+    color: var(--faded-fg);
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.05);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName :is(.ExpandPlusMinus, .groupCount, hr) {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-faces {
+    grid-area: 1 / 1 / 3 / 2;
+    display: flex;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-faces img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(9, 11, 17, 0.92);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-faces img + img {
+    margin-inline-start: -10px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName:has(> .faded-unread-title) {
+    font-size: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-title {
+    grid-area: 1 / 2 / 2 / 3;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-names {
+    grid-area: 2 / 2 / 3 / 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(235, 232, 226, 0.68);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] .faded-unread-total {
+    grid-area: 1 / 3 / 3 / 4;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName::after {
+    content: "";
+    grid-area: 1 / 4 / 3 / 5;
+    justify-self: center;
+    width: 7px;
+    height: 7px;
+    border: solid rgba(240, 238, 234, 0.72);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup[data-faded-unread] > .groupName:not(.Collapsed)::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+/* --------------------------------------------------------------------------
+   11. Friend Requests View & Own Status Context Menu
+   -------------------------------------------------------------------------- */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListContent .friendGroup.friendRequests .groupName {
+    color: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .confirmInviteRequestContainer .cancelAddFriends .SVGIcon_Arrow polyline {
+    stroke: var(--faded-accent-bright);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .friendInviteContainer {
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 12px 10px;
+    padding: 20px 16px 16px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--faded-accent) 14%, transparent), transparent 58%), var(--faded-fl-glass);
+    box-shadow:
+        var(--faded-fl-sheen),
+        var(--faded-fl-shadow);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup .friendInviteContainer .friend {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .avatarHolder {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 30%;
+    box-shadow: 0 0 0 3px rgba(9, 11, 17, 0.9), 0 0 0 5px var(--faded-accent), 0 6px 18px var(--faded-accent-glow);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .avatarHolder img.avatar {
+    width: 64px;
+    height: 64px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .avatarHolder::after {
+    display: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .labelHolder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .statusAndName {
+    justify-content: center;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friend .playerName {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--faded-fg);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .inviteLabel {
+    -webkit-mask: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: rgba(235, 232, 226, 0.62) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friendInviteButtons {
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton:is(.acceptFriendInvite, .declineFriendInvite) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: 32px;
+    margin: 0;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    font-family: var(--faded-font-friends);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton:is(.acceptFriendInvite, .declineFriendInvite)::after {
+    content: attr(title);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton:is(.acceptFriendInvite, .declineFriendInvite) svg {
+    width: 12px;
+    height: 12px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton:is(.acceptFriendInvite, .declineFriendInvite) svg :is(polyline, line, path) {
+    stroke: currentColor;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton.acceptFriendInvite {
+    background-color: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton.acceptFriendInvite:is(:hover, :not(.dim), .bright) {
+    background-color: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton.declineFriendInvite {
+    background-color: rgb(from var(--faded-ink) r g b / 0.05);
+    color: rgba(235, 232, 226, 0.78);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteButton.declineFriendInvite:is(:hover, :not(.dim), .bright) {
+    background-color: var(--faded-live-soft);
+    color: var(--faded-live);
+    box-shadow: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteContainer .friendInviteBlockContainer {
+    inset: 20px 16px auto;
+    justify-content: center;
+    align-items: center;
+    height: calc(64px + 12px + 3em);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteBlockContainer .DialogCheckbox {
+    margin: 0 12px 0 0;
+    border-color: transparent;
+    background-color: var(--faded-live-soft);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteBlockContainer .DialogCheckbox .SVGIcon_DialogCheck path {
+    stroke: var(--faded-live);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteBlockContainer .blockCommunicationLabel {
+    margin-top: 0;
+    text-shadow: none;
+    color: var(--faded-fg-muted);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendInviteBlockContainer .blockCommunicationLabel.subtitle {
+    color: var(--faded-fg-subtle);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .confirmInviteRequestContainer .confirmInviteButton {
+    border-radius: 4px;
+    background: var(--faded-fl-glass);
+    color: var(--faded-fg);
+    box-shadow: none;
+    font-family: var(--faded-font-friends);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .confirmInviteRequestContainer .confirmInviteButton:hover {
+    background: var(--faded-fl-glass-strong);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .confirmInviteRequestContainer .confirmInviteButton.confirmInvites:not(.dim) {
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .confirmInviteRequestContainer .confirmInviteButton.confirmInvites.dim {
+    background: transparent;
+    color: var(--faded-fg-subtle);
+    opacity: 1;
+}
+
+/* Own status dropdown menu (.currentUserContextMenu): single opaque rounded frame */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .contextMenu.ContextMenuPosition:has(.currentUserContextMenu) {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .contextMenu:has(.currentUserContextMenu) .contextMenuContents {
+    box-sizing: border-box !important;
+    padding: 8px !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-fl-card-border-hover) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow:
+        var(--faded-fl-sheen),
+        0 16px 38px rgba(0, 0, 0, 0.78) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuItem {
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    line-height: 1.35;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu > .contextMenuItem {
+    position: relative;
+    margin-top: 13px !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu > .contextMenuItem::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: -7px;
+    height: 1px;
+    background: rgb(from var(--faded-ink) r g b / 0.12);
+    pointer-events: none;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent > .contextMenuItem {
+    position: relative;
+    padding: 8px 12px 8px 34px !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu :is(.persona_menu_descriptor, .persona_menu_dnd_descriptor) {
+    margin-top: 2px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--faded-fg-subtle);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .DNDCheckBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu :is(.DNDCheckBox .DialogCheckbox, .DialogCheckbox) {
+    box-sizing: border-box !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.34) !important;
+    border-radius: 4px !important;
+    background-color: rgb(from var(--faded-ink) r g b / 0.06) !important;
+    box-shadow: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .DialogCheckbox.Active {
+    border-color: var(--faded-accent-bright) !important;
+    background-color: color-mix(in oklab, var(--faded-accent) 26%, var(--faded-bg-raised)) !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent > .contextMenuItem::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11px;
+    height: 11px;
+    background: var(--faded-fl-status-online);
+    -webkit-mask: var(--faded-icon-status-dot) center / contain no-repeat;
+    mask: var(--faded-icon-status-dot) center / contain no-repeat;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent > .contextMenuItem:nth-child(2)::before {
+    background: var(--faded-fl-status-away);
+    -webkit-mask-image: var(--faded-icon-status-away);
+    mask-image: var(--faded-icon-status-away);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent > .contextMenuItem:nth-child(n + 3)::before {
+    background: rgb(from var(--faded-ink) r g b / 0.56);
+    -webkit-mask-image: var(--faded-icon-status-off);
+    mask-image: var(--faded-icon-status-off);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuSectionContent > .contextMenuItem.menuChecked {
+    background: color-mix(in srgb, var(--faded-accent) 18%, rgb(from var(--faded-ink) r g b / 0.06));
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContextMenu .contextMenuCheckMark {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   12. Squad Lobby Capsules & Compact View Tile Grid
+   -------------------------------------------------------------------------- */
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer[data-faded-lobbies] {
+    --faded-lobby-top: calc(var(--faded-lobby-line) + 4px);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--faded-lobby-tile)) minmax(0, 1fr);
+    column-gap: var(--faded-lobby-gap);
+    row-gap: calc(var(--faded-lobby-pad) * 2 + 8px);
+    margin: 4px 6px 6px;
+    padding: calc(var(--faded-lobby-pad) + 4px) var(--faded-lobby-pad) var(--faded-lobby-pad);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer[data-faded-lobbies] > .SteamPlayerGroupFooter {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] {
+    grid-row: var(--faded-lobby-row);
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: var(--faded-lobby-tile);
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: var(--faded-lobby-top) 0 0;
+    border-radius: 0;
+    background: transparent;
+    transform: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile]:hover {
+    background: transparent;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile]:hover .playerName {
+    color: var(--faded-fg);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .avatarHolder {
+    width: var(--faded-lobby-face);
+    height: var(--faded-lobby-face);
+    --faded-fl-badge: 12px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .avatarHolder img.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .labelHolder {
+    position: static;
+    align-self: stretch;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .statusAndName {
+    position: static;
+    justify-content: center;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .playerName {
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] :is(.richPresenceContainer, .playerNicknameBracket, .ContextMenuButton) {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-mode] .labelHolder::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--faded-lobby-pad) * -1);
+    left: calc(var(--faded-lobby-pad) * -1);
+    z-index: -1;
+    width: calc(100cqw + var(--faded-lobby-pad) * 2);
+    height: var(--faded-lobby-h);
+    border-radius: 4px;
+    background: rgb(from var(--faded-ink) r g b / 0.05);
+    box-shadow: none;
+    pointer-events: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-mode] .statusAndName::before {
+    content: var(--faded-lobby-mode);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100cqw;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: var(--faded-lobby-line);
+    color: var(--faded-ok);
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile]:not([data-faded-lobby-end="0"])::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--faded-lobby-top) + var(--faded-lobby-face) / 2 - 1px);
+    left: calc(50% + var(--faded-lobby-face) / 2 + 3px);
+    bottom: auto;
+    display: block;
+    width: calc(var(--faded-lobby-tile) + var(--faded-lobby-gap) - var(--faded-lobby-face) - 6px);
+    height: 2px;
+    border-radius: 1px;
+    background: rgb(from var(--faded-ok) r g b / 0.55);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-end="0"]::before {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-end]:not([data-faded-lobby-end="0"])::after {
+    content: attr(data-faded-lobby-end);
+    position: absolute;
+    top: var(--faded-lobby-top);
+    left: calc(100% + var(--faded-lobby-gap) + (var(--faded-lobby-tile) - var(--faded-lobby-face)) / 2);
+    display: grid;
+    place-items: center;
+    width: var(--faded-lobby-face);
+    height: var(--faded-lobby-face);
+    border-radius: var(--faded-fl-avatar-radius);
+    box-shadow: inset 0 0 0 1.5px rgb(from var(--faded-ok) r g b / 0.45);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--faded-ok);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup > .friendsContainer[data-faded-lobbies] > .friend.ingame:not([data-faded-lobby-tile]) {
+    grid-column: 1 / -1;
+    min-height: var(--faded-lobby-face);
+    margin: 0;
+    padding-inline-start: calc((var(--faded-lobby-tile) - var(--faded-lobby-face)) / 2);
+    background: transparent;
+}
+
+/* Compact view */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView {
+    --faded-fl-art-h: 28px;
+    --faded-fl-art-title: 13px;
+    --faded-lobby-tile: 26px;
+    --faded-lobby-face: 20px;
+    --faded-lobby-pad: 6px;
+    --faded-lobby-h: calc(var(--faded-lobby-pad) * 2 + var(--faded-lobby-face));
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName {
+    align-items: center;
+    padding: 0 12px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName .groupCount {
+    align-self: center;
+    margin-bottom: 0;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup > .friendsContainer[data-faded-lobbies] {
+    --faded-lobby-top: 0px;
+    row-gap: calc(var(--faded-lobby-pad) * 2 + 4px);
+    padding-top: calc(var(--faded-lobby-pad) + 4px);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-tile] .playerName {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-mode] .statusAndName::before {
+    --faded-lobby-act: calc(var(--faded-lobby-n) * (var(--faded-lobby-tile) + var(--faded-lobby-gap)) + 8px);
+    top: calc(var(--faded-lobby-face) / 2 - 8px);
+    left: var(--faded-lobby-act);
+    width: calc(100cqw - var(--faded-lobby-act));
+    font-size: 11px;
+    line-height: 16px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup > .friendsContainer > .friend.ingame[data-faded-lobby-end]:not([data-faded-lobby-end="0"])::after {
+    font-size: 9px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendlistListContainer:not(.rcp-list) > .listContentContainer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    align-content: start;
+    padding-inline: 12px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendlistListContainer:not(.rcp-list) > .listContentContainer > * {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-inline: -12px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.OtherGamesGroup,
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.OtherGamesGroup > .friendsContainer {
+    display: contents;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.OtherGamesGroup > .groupName {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.gameGroup:not(.OtherGamesGroup):not([data-faded-open]),
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.OtherGamesGroup .friend.ingame {
+    grid-column: auto;
+    box-sizing: border-box;
+    height: 82px;
+    min-height: 0;
+    margin: 0 0 8px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .listContentContainer > .friendGroup.gameGroup:not(.OtherGamesGroup)[data-faded-open] {
+    margin: 0 0 8px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup):not([data-faded-open]) > .groupName {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+    align-items: flex-start;
+    padding: 8px 8px 0;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup):not([data-faded-open]) > .friendsContainer {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup):not([data-faded-open]) > .groupName .groupCount {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    color: var(--faded-ok);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .faded-tile-faces {
+    display: none;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.gameGroup:not(.OtherGamesGroup):not([data-faded-open]) .faded-tile-faces {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: flex;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .faded-tile-faces > * {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px rgba(10, 12, 18, 0.92);
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .faded-tile-faces > * + * {
+    margin-inline-start: -6px;
+}
+
+html:not(.faded-fl-banners-off):is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendGroup.gameGroup .faded-tile-faces > span {
+    display: grid;
+    place-items: center;
+    background: rgba(14, 16, 24, 0.9);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--faded-ok);
+    text-shadow: none;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame {
+    align-items: flex-end;
+    padding: 0 8px 8px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame::before {
+    height: 100%;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame::after {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .avatarHolder {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    --faded-fl-badge: 10px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .avatarHolder img.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .labelHolder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0 0 0 8px;
+    overflow: hidden;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .statusAndName {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .playerName {
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame :is(.richPresenceContainer, .ContextMenuButton, .playerNicknameBracket),
+html:not(.faded-fl-banners-off).faded-fl-games-many:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friendlist.compactView .friendGroup.OtherGamesGroup .friend.ingame .labelHolder[data-faded-party]::after,
+html.faded-fl-banners-off:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-tile-faces {
+    display: none;
+}
+
+/* ==========================================================================
+   The Chat Window (html.MillenniumWindow_FriendChatWindow)
+   ========================================================================== */
+
+html.MillenniumWindow_FriendChatWindow body,
+html.MillenniumWindow_FriendChatWindow :is(textarea, button) {
+    font-family: var(--faded-font-friends);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatWindow {
+    background:
+        radial-gradient(60% 40% at 15% 0%, rgb(from var(--faded-accent) r g b / 0.10), transparent 70%),
+        radial-gradient(50% 35% at 95% 0%, rgb(from var(--faded-light-2) r g b / 0.07), transparent 70%),
+        var(--faded-bg-base);
+}
+
+html.MillenniumWindow_FriendChatWindow .titleBarContainer.ChatTabs {
+    align-items: center;
+    background-color: var(--faded-bg-base);
+    box-shadow: inset 0 calc(-1 * var(--faded-hairline)) 0 0 var(--faded-border);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab {
+    margin: var(--faded-space-1) 0 var(--faded-space-1) var(--faded-space-1);
+    padding: 4px 6px 4px 8px;
+    gap: 6px;
+    border-radius: 8px;
+    background-color: var(--faded-transparent);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab:hover {
+    background-color: var(--faded-surface);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab.Active {
+    background-color: var(--faded-surface-hover);
+    box-shadow: none;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatSpeaker img.avatar {
+    border-radius: var(--faded-fl-avatar-radius);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs img.avatar,
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatRoomMultiFriendAvatar {
+    border-radius: 4px;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab .friend,
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab .ChatTabContent_ChatRoomName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 4px;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTabs .ChatTab .CloseButton {
+    flex-shrink: 0;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatSpeaker .speakerName {
+    font-weight: var(--faded-weight-semibold);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatMessageBlock .msgText:has(> :is(.gameInviteSelf, .gameInviteDismissed)) {
+    display: inline-flex;
+    max-width: 100%;
+    margin-block: 2px;
+    padding: var(--faded-space-2);
+    border-radius: 12px;
+    background: var(--faded-surface);
+    box-shadow: none;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatMessageBlock .msgText :is(.gameInviteSelf, .gameInviteDismissed) {
+    font-style: normal;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatMessageBlock .msgText img.productImage {
+    border-radius: 4px;
+}
+
+html.MillenniumWindow_FriendChatWindow .chatHistory .msg.timeDivision :is(.preHorizDivider, .horizDivider) {
+    height: var(--faded-hairline);
+    background: var(--faded-border-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .inviteAnotherFriendButton {
+    background: var(--faded-surface);
+    box-shadow: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .inviteAnotherFriendButton:hover {
+    background: var(--faded-surface-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatEntry {
+    background: var(--faded-bg-base);
+    box-shadow: inset 0 var(--faded-hairline) 0 0 var(--faded-border);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatEntry .chatEntryActionsGroup {
+    padding: 2px;
+    border-radius: 6px;
+    background: rgb(from var(--faded-ink) r g b / 0.052);
+    box-shadow: none;
+}
+
+html.MillenniumWindow_FriendChatWindow .avatarHolder > .avatarStatus.avatarStatus {
+    display: none;
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTab .CloseButton svg,
+html.MillenniumWindow_FriendChatWindow .ChatTab .CloseButton svg line {
+    fill: var(--faded-fg-subtle);
+    stroke: var(--faded-fg-subtle);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatTab .CloseButton:hover svg,
+html.MillenniumWindow_FriendChatWindow .ChatTab .CloseButton:hover svg line {
+    fill: var(--faded-fg);
+    stroke: var(--faded-fg);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatHistory .msg.serverMsg .msgText,
+html.MillenniumWindow_FriendChatWindow .chatHistory .msg.serverMsg .msgText * {
+    color: var(--faded-fg-subtle);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatHistory .msg.serverMsg .msgText {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+}
+
+html.MillenniumWindow_FriendChatWindow :is(.chatRoomGroupHeaderName, .ChatTabContent_ChatRoomName) {
+    color: var(--faded-fg);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomGroupHeaderName {
+    font-weight: var(--faded-weight-semibold);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomButton {
+    border-radius: 4px;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomButton:hover {
+    background-color: var(--faded-surface-hover);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomButton svg,
+html.MillenniumWindow_FriendChatWindow .chatRoomButton svg :is(g, path, circle) {
+    fill: var(--faded-fg-subtle);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomButton:hover svg,
+html.MillenniumWindow_FriendChatWindow .chatRoomButton:hover svg :is(g, path, circle) {
+    fill: var(--faded-fg);
+}
+
+html.MillenniumWindow_FriendChatWindow .ChatRoomMultiFriendAvatar {
+    border-color: transparent;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+html.MillenniumWindow_FriendChatWindow .MemberListOptionsContainer input {
+    border-radius: 4px;
+    background-color: rgb(from var(--faded-ink) r g b / 0.052);
+    box-shadow: none;
+    color: var(--faded-fg);
+}
+
+html.MillenniumWindow_FriendChatWindow .MemberListOptionsContainer input::placeholder {
+    color: var(--faded-fg-subtle);
+}
+
+html.MillenniumWindow_FriendChatWindow .chatRoomGroupHeader {
+    border-color: transparent;
+}
+
+html.MillenniumWindow_FriendChatWindow :is(.speaker, .friend) .rankIcon .SVGIcon_Crown,
+html.MillenniumWindow_FriendChatWindow :is(.speaker, .friend) .rankIcon .SVGIcon_Crown :is(g, path) {
+    fill: var(--faded-warn);
+}
+
+html.MillenniumWindow_FriendChatWindow .MemberListColumn .friend .chatMemberFriendIcon svg :is(path, circle) {
+    fill: var(--faded-fg-subtle);
+}
+
+html.MillenniumWindow_FriendChatWindow .friend.offline .richPresenceLabel {
+    color: var(--faded-fg-subtle);
+}
+
+/* ==========================================================================
+   Create Chat Dialog (.CreateChatDialog)
+   ========================================================================== */
+
+html .CreateChatDialog,
+html .CreateChatDialog :is(input, button, .DialogLabel) {
+    font-family: var(--faded-font-friends);
+}
+
+html body .CreateChatDialog.DialogContent {
+    background:
+        radial-gradient(60% 30% at 10% 0%, rgb(from var(--faded-accent) r g b / 0.10), transparent 70%),
+        var(--faded-bg-elevated);
+}
+
+html .CreateChatDialog .DialogHeader {
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-heavy);
+    letter-spacing: var(--faded-tracking-h2);
+    text-transform: none;
+    color: var(--faded-fg);
+}
+
+html .CreateChatDialog .DialogLabel {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    color: var(--faded-fg-subtle);
+}
+
+html .CreateChatDialog .DialogListBuilderInput label > :last-child {
+    border-radius: 4px;
+    background: rgb(from var(--faded-ink) r g b / 0.052);
+    box-shadow: none;
+    color: var(--faded-fg-subtle);
+}
+
+html .CreateChatDialog .DialogListBuilderInput label > :last-child:focus-within {
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+html .CreateChatDialog .DialogListBuilderInput input {
+    color: var(--faded-fg);
+}
+
+html .CreateChatDialog .FriendPickerScrollPanel .friend {
+    padding: var(--faded-space-1);
+    border-radius: 4px;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .CreateChatDialog .FriendPickerScrollPanel .friend:hover {
+    background-color: var(--faded-surface-hover);
+}
+
+html .CreateChatDialog .FriendPickerScrollPanel img.avatar {
+    border-radius: 4px;
+}
+
+html .CreateChatDialog .avatarHolder > .avatarStatus.avatarStatus {
+    display: none;
+}
+
+html .CreateChatDialog .insetShadow {
+    display: none;
+}
+
+html .CreateChatDialog .FriendPicker_ChosenFriend {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-soft);
+    box-shadow: none;
+    color: var(--faded-accent-bright);
+}
+
+html .CreateChatDialog .FriendPicker_ChosenFriend svg {
+    color: var(--faded-accent-bright);
+}
+
+html .CreateChatDialog .FriendPicker_ChosenFriend svg line {
+    stroke: currentColor;
+}
+
+/* Ensure top focus/highlight blue 1px strip never renders in Friends/Chat */
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .singleWindowFocusBar,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .chatSingleWindowFocusBar,
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list) .title-area-highlight {
+    display: none !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    pointer-events: none !important;
+}

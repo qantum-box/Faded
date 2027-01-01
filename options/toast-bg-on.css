@@ -1,0 +1,3 @@
+html:not(.faded-notif-bg-off) {
+    --faded-notif-bg: 1;
+}

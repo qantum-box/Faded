@@ -1,0 +1,5 @@
+/* Add Game button: Bottom bar only */
+html:root {
+    --faded-top-addgame-display: none;
+    --faded-bottom-addgame-display: flex;
+}

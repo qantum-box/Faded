@@ -1,0 +1,3 @@
+html:not(.faded-notif-style-glass):not(.faded-notif-style-minimal):not(.faded-notif-style-compact) {
+    --faded-notif-style: accent;
+}

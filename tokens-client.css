@@ -1,0 +1,97 @@
+/* tokens-client.css — main Steam window (Library / Downloads / Boot / TitleBar) tokens. */
+
+:root {
+    --faded-download-disk: var(--faded-light-2);
+    --faded-download-hero-tint: color-mix(in oklab, var(--faded-accent) 10%, var(--faded-bg-elevated));
+    --faded-download-hero-tint-hover: color-mix(in oklab, var(--faded-accent) 14%, var(--faded-bg-raised));
+    --faded-tilt-light: rgb(from var(--faded-ink) r g b / 0.16);
+    --faded-hold-ring: var(--faded-accent-bright);
+    --faded-hold-glow: rgb(from var(--faded-accent-bright) r g b / 0.45);
+    --faded-dock-material: rgb(from var(--faded-bg-raised) r g b / 0.32);
+    --faded-dock-material-hover: rgb(from var(--faded-bg-raised) r g b / 0.46);
+    --faded-boot-beam: linear-gradient(to right,
+        transparent calc(50% - 48px),
+        rgb(from var(--faded-accent) r g b / 0.35) calc(50% - 8px),
+        var(--faded-accent-bright) calc(50% - 2px),
+        color-mix(in oklab, var(--faded-accent-bright) 45%, var(--faded-ink)) 50%,
+        var(--faded-accent-bright) calc(50% + 2px),
+        rgb(from var(--faded-accent) r g b / 0.35) calc(50% + 8px),
+        transparent calc(50% + 48px));
+    --faded-boot-haze: radial-gradient(28% 55% at 50% 50%, rgb(from var(--faded-accent) r g b / 0.12), transparent);
+    --faded-curtain: radial-gradient(60% 50% at 50% 45%, rgb(from var(--faded-accent) r g b / 0.10), transparent), var(--faded-bg-deep);
+    --faded-shadow-case: -8px 14px 12px var(--faded-shadow-deep);
+    --faded-shadow-case-hover: -12px 18px 24px var(--faded-shadow-deep);
+    --faded-shadow-dl-button: inset 0 var(--faded-hairline) 0 0 rgb(from var(--faded-ink) r g b / 0.2),
+        0 6px 14px -8px rgba(0, 0, 0, 0.65);
+    --faded-shadow-dl-button-hover: inset 0 var(--faded-hairline) 0 0 rgb(from var(--faded-ink) r g b / 0.26),
+        0 8px 18px -8px rgba(0, 0, 0, 0.75);
+    --faded-dl-glow-room: 16px;
+    --faded-hold-ripple-dur: calc(var(--faded-dur-enter) * 2);
+    --faded-hold-ripple-size: 170px;
+    --faded-hold-ripple-width: 14px;
+    --faded-hold-charge-dur: calc(var(--faded-dur-enter) * 1.6);
+    --faded-hold-charge-width: 3px;
+    --faded-menu-shift: 4px;
+    --faded-nav-inset: 6px;
+    --faded-nav-pad: 6px;
+    --faded-indicator-inset: 25%;
+    --faded-dock-rise: 16px;
+    --faded-dock-hover-scale: 1.08;
+    --faded-dock-progress-width: 300px;
+    --faded-dock-progress-height: 36px;
+    --faded-dock-progress-pad: 12px;
+    --faded-dock-progress-icon: 16px;
+    --faded-dock-progress-bar: 3px;
+    --faded-fab-turn: 135deg;
+    --faded-icon-plus-thin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 4.5v15M4.5 12h15'/%3E%3C/svg%3E");
+    --faded-tilt-max: 12;
+    --faded-tilt-lift: 1.04;
+    --faded-tilt-ease: 90;
+    --faded-tilt-perspective: 900px;
+    --faded-tilt-shadow-shift: -0.8px;
+    --faded-tilt-shadow-y: 12px;
+    --faded-tilt-shadow-blur: 28px;
+    --faded-tilt-light-size: 60%;
+    --faded-covers-zoom: 1.06;
+    --faded-hero-inset: 10px;
+    --faded-tab-icon-size: 26px;
+    --faded-supernav-height: 42px;
+    --faded-supernav-arrows-width: 55px;
+    --faded-history-icon: 12px;
+    --faded-history-pad: 4px;
+    --faded-history-gap: 2px;
+    --faded-history-stroke: 1.5px;
+    --faded-history-disabled: 0.45;
+    --faded-icon-library: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='58%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3.1' y='3.8' width='4.4' height='16.8' rx='1.6' fill='url(%23g)'/%3E%3Crect x='9.1' y='2.6' width='4.4' height='18' rx='1.6' fill='url(%23g)'/%3E%3Crect x='15.6' y='4.3' width='4.4' height='16.3' rx='1.6' transform='rotate(-11 17.8 12.5)' fill='url(%23g)' opacity='0.76'/%3E%3C/svg%3E");
+    --faded-icon-profile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2.8' y='2.8' width='18.4' height='18.4' rx='5.8' fill='none' stroke='url(%23g)' stroke-width='1.65' opacity='0.55'/%3E%3Ccircle cx='12' cy='9.3' r='3.2' fill='url(%23g)'/%3E%3Cpath d='M6.5 18.7c.6-2.9 2.7-4.5 5.5-4.5s4.9 1.6 5.5 4.5a5 5 0 0 1-2.7.7H9.2a5 5 0 0 1-2.7-.7z' fill='url(%23g)' opacity='0.82'/%3E%3C/svg%3E");
+    --faded-icon-console: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2.8' y='4.2' width='18.4' height='15.6' rx='3.6' fill='url(%23g)' opacity='0.34'/%3E%3Cpath d='M7.5 9.2l3.2 2.8-3.2 2.8M12.4 14.8h4.2' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --faded-icon-hdr-add: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.38'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3.2' y='3.2' width='17.6' height='17.6' rx='5.4' fill='url(%23g)' opacity='0.28'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' fill='none' stroke='url(%23g)' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    --faded-icon-hdr-downloads: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10.4 3.5h3.2a1 1 0 0 1 1 1v6h2.3a.9.9 0 0 1 .65 1.52l-4.88 5.05a.95.95 0 0 1-1.34 0L6.45 12.02a.9.9 0 0 1 .65-1.52h2.3v-6a1 1 0 0 1 1-1z' fill='url(%23g)'/%3E%3Crect x='4.2' y='18' width='15.6' height='2.6' rx='1.3' fill='url(%23g)' opacity='0.78'/%3E%3C/svg%3E");
+    --faded-icon-hdr-friends: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16.4' cy='8.3' r='2.6' fill='url(%23g)' opacity='0.52'/%3E%3Cpath d='M14.2 18.8h6.4c.5 0 .9-.4.8-.9-.4-2.5-2.1-4.1-4.6-4.1-1.1 0-2 .3-2.8.8.8 1.2 1.2 2.6 1.2 4.2h-1z' fill='url(%23g)' opacity='0.48'/%3E%3Ccircle cx='9.3' cy='7.8' r='3.3' fill='url(%23g)'/%3E%3Cpath d='M3.2 19.2c0-3.3 2.7-5.4 6.1-5.4s6.1 2.1 6.1 5.4a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1z' fill='url(%23g)'/%3E%3C/svg%3E");
+    --faded-icon-hdr-news: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16.5 4.2a1.1 1.1 0 0 1 1.7.92v11.76a1.1 1.1 0 0 1-1.7.92l-5.8-3.5H6.2a2.4 2.4 0 0 1-2.4-2.4v-1.8a2.4 2.4 0 0 1 2.4-2.4h4.5l5.8-3.5z' fill='url(%23g)'/%3E%3Cpath d='M7.2 14.8l1.2 4.2a1.2 1.2 0 0 0 1.5.82l.9-.28a1.2 1.2 0 0 0 .78-1.48l-.8-3.26H7.2z' fill='url(%23g)' opacity='0.65'/%3E%3Cpath d='M20.3 8.8a4.2 4.2 0 0 1 0 4.4' fill='none' stroke='url(%23g)' stroke-width='1.9' stroke-linecap='round' opacity='0.72'/%3E%3C/svg%3E");
+    --faded-icon-hdr-bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 3.1a1.5 1.5 0 0 1 1.5 1.5v.42a6 6 0 0 1 4.6 5.83v3.35l1.35 1.85a1.1 1.1 0 0 1-.89 1.75H5.44a1.1 1.1 0 0 1-.89-1.75l1.35-1.85v-3.35a6 6 0 0 1 4.6-5.83V4.6A1.5 1.5 0 0 1 12 3.1z' fill='url(%23g)'/%3E%3Cpath d='M9.6 19.2h4.8a2.4 2.4 0 0 1-4.8 0z' fill='url(%23g)' opacity='0.7'/%3E%3C/svg%3E");
+    --faded-icon-hdr-bigpicture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill-rule='evenodd' d='M5 4.2h14a2.4 2.4 0 0 1 2.4 2.4v8.2a2.4 2.4 0 0 1-2.4 2.4H5a2.4 2.4 0 0 1-2.4-2.4V6.6A2.4 2.4 0 0 1 5 4.2zm4.8 4.4v4.2l3.8-2.1-3.8-2.1z' fill='url(%23g)'/%3E%3Crect x='8.4' y='18.6' width='7.2' height='2.1' rx='1.05' fill='url(%23g)' opacity='0.68'/%3E%3C/svg%3E");
+    --faded-header-tight-tab-pad: 4px;
+    --faded-header-tight-tab-inner: 10px;
+    --faded-header-compact-height: 40px;
+    --faded-header-compact-tab-icon: 20px;
+    --faded-achv-stiffness: 100;
+    --faded-achv-damping: 30;
+    --faded-achv-delay: 160;
+    --faded-boot-line: 2px;
+    --faded-boot-open: 0.24;
+    --faded-boot-fade: 350ms;
+    --faded-boot-min: 220;
+    --faded-curtain-in: 55;
+    --faded-curtain-out: 110;
+    --faded-curtain-quiet: 24;
+    --faded-curtain-wait: 150;
+    --faded-download-icon-dim: brightness(0.7);
+    --faded-submenu-gap: 4px;
+    --faded-z-dock: 20;
+    --faded-z-peek: 8500;
+    --faded-z-still: 9000;
+    --faded-z-bg-editor: 10060;
+    --faded-z-curtain: 2147482000;
+    --faded-z-boot: 2147483000;
+}

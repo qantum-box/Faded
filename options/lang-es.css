@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Language: Español (theme settings → "Language" tab).
+   Explicit marker so js/settings-l10n.js and lazy-loaded UI modules resolve
+   "es" regardless of Steam's client language.
+   ========================================================================== */
+
+html:root {
+    --faded-lang: es;
+    --gd-lang: es;
+}

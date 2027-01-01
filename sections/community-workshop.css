@@ -1,0 +1,1230 @@
+/* ==========================================================================
+   community-workshop.css — Steam Workshop Home (steamcommunity.com/workshop/),
+   Game Workshop Hubs (/app/<id>/workshop/), and Community Event / News Detail
+   pages (/games/<id>/announcements/detail/...), imported via webkit.css.
+
+   Faded smoked-glass overhaul:
+     1. Workshop Home (#BG_top_workshop / #ig_bottom)
+     2. Game Workshop Hub (.apphub_HomeHeader, carousels, sidebar, filters)
+     3. Event & Announcement Detail pages (smoked-glass reading sheet + fade)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Steam Workshop Home (#BG_top_workshop & #ig_bottom)
+   ========================================================================== */
+
+html.faded-comm-workshop .mainContentsBG {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html #BG_top_workshop {
+    position: relative;
+    width: 100%;
+    max-width: min(clamp(948px, 49vw, 1520px), calc(100% - 32px));
+    height: 76px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    background: transparent !important;
+    background-image: none !important;
+    border-bottom: none;
+    cursor: pointer;
+}
+
+html #BG_top_workshop::before {
+    content: "STEAM WORKSHOP";
+    font-family: var(--faded-font-ui);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--faded-fg);
+}
+
+html[lang="tr"] #BG_top_workshop::before {
+    content: "STEAM ATÖLYE";
+}
+
+html #BG_top_workshop ~ #ig_bottom {
+    background: transparent !important;
+    font-family: var(--faded-font-ui);
+}
+
+html #BG_top_workshop ~ #ig_bottom .homeTabSpacer {
+    margin-top: 10px;
+}
+
+html #BG_top_workshop ~ #ig_bottom .sharedfiles_tabs_ctn {
+    border-bottom: none;
+    background: transparent !important;
+}
+
+html #BG_top_workshop ~ #ig_bottom .sectionTabs {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: transparent !important;
+    border: none;
+    padding: 0;
+}
+
+html #BG_top_workshop ~ #ig_bottom .sectionTab {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 2px;
+    margin: 0;
+    background: transparent !important;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: var(--faded-weight-medium);
+    color: var(--faded-fg-muted);
+    text-decoration: none;
+    transition:
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .sectionTab > span {
+    padding: 0;
+    background: transparent !important;
+    color: inherit;
+}
+
+html #BG_top_workshop ~ #ig_bottom .sectionTab:hover {
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom .sectionTab.active {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+    border-bottom-color: var(--faded-accent);
+}
+
+html #BG_top_workshop ~ #ig_bottom .title {
+    padding-top: 22px;
+    font-family: var(--faded-font-ui);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom .subtitle {
+    margin-top: 6px;
+    margin-bottom: 20px;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--faded-fg-muted);
+}
+
+html #BG_top_workshop ~ #ig_bottom .subtitle a {
+    color: var(--faded-accent-bright);
+    font-weight: var(--faded-weight-medium);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .subtitle a:hover {
+    color: var(--faded-fg);
+    text-decoration: underline;
+}
+
+/* Browse Workshops Card — 20px smoked glass + concentric 12px tiles */
+html #BG_top_workshop ~ #ig_bottom .browseApps {
+    margin-top: 0;
+    margin-bottom: 24px;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018)) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-xl) !important;
+    box-shadow: 0 20px 46px -24px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085);
+    overflow: hidden;
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseAppsTitleContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: rgb(from var(--faded-ink) r g b / 0.02) !important;
+    border-bottom: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseAppsTitleContainer > div[style*="clear"] {
+    display: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseAppsTitle {
+    order: 1;
+    font-family: var(--faded-font-ui);
+    font-size: 13.5px;
+    font-weight: var(--faded-weight-regular);
+    line-height: 1.4;
+    color: var(--faded-fg-muted);
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseAppsTitle .highlight {
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+}
+
+/* Search input ("Bir Atölye Ara") — soft smoked glass, crisp muted search icon */
+html #BG_top_workshop ~ #ig_bottom .searchApps {
+    order: 2;
+    float: none;
+    position: relative;
+    width: 268px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    background: rgb(from var(--faded-ink) r g b / 0.052) !important;
+    background-image: none !important;
+    border: none!important;
+    border-radius: var(--faded-radius-md) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.05);
+    box-sizing: border-box;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .searchApps:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.078) !important;
+    border-color: transparent!important;
+}
+
+html #BG_top_workshop ~ #ig_bottom .searchApps:focus-within {
+    background: rgb(from var(--faded-ink) r g b / 0.072) !important;
+    border-color: transparent!important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--faded-accent) 16%, transparent) !important;
+}
+
+html #BG_top_workshop ~ #ig_bottom .searchApps form {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+html #BG_top_workshop ~ #ig_bottom input.searchAppsInput {
+    position: static;
+    width: 100%;
+    height: 100%;
+    padding: 0 36px 0 12px;
+    box-sizing: border-box;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom input.searchAppsInput::placeholder {
+    color: var(--faded-fg-subtle);
+    font-weight: 400;
+}
+
+html #BG_top_workshop ~ #ig_bottom .searchAppImage {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    inset-inline-end: 10px;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: var(--faded-fg-muted);
+    object-position: -9999px 0;
+    -webkit-mask: var(--faded-icon-search) center / contain no-repeat;
+    mask: var(--faded-icon-search) center / contain no-repeat;
+    opacity: 0.6;
+    filter: none;
+    transition: opacity var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .searchAppImage:hover {
+    opacity: 1;
+    background-color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom #game_select_suggestions_ctn {
+    top: calc(100% + 6px);
+    background: linear-gradient(160deg, rgba(20, 22, 32, 0.96), rgba(11, 13, 20, 0.98));
+    border: none;
+    border-radius: var(--faded-radius-lg);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+}
+
+html #BG_top_workshop ~ #ig_bottom #game_select_suggestions {
+    background: transparent;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+/* Workshop App Tiles Grid (20 = 8 + 12) */
+html #BG_top_workshop ~ #ig_bottom .browseHighlightedApps {
+    border: none !important;
+    border-radius: var(--faded-radius-xl) !important;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018)) !important;
+    box-shadow: 0 20px 46px -24px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085) !important;
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseMore {
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    background: var(--faded-cta-bg) !important;
+    color: var(--faded-cta-fg) !important;
+    box-shadow: var(--faded-shadow-cta) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .browseMore:hover {
+    background: var(--faded-cta-bg-hover) !important;
+    transform: translateY(-1px);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps {
+    width: 100%;
+    max-width: min(744px, 100%);
+    padding: 12px 12px 0 12px;
+    box-sizing: border-box;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsRow {
+    margin: 0;
+    background: none;
+    border-bottom: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .app {
+    width: 170px;
+    height: 170px;
+    margin: 0 9px 12px 0;
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+    background-image: none;
+    border: none;
+    border-radius: var(--faded-radius-md);
+    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .app:hover {
+    transform: translateY(-3px);
+    border-color: transparent;
+    box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.85);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appCover,
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appCoverHover {
+    background-image: none;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appItem {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .itemPreviewHolder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(10, 12, 18, 0.72);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .itemPreviewImage {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    display: block;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appNew {
+    top: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    filter: saturate(0.68) brightness(0.92);
+    opacity: 0.86;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appInfo {
+    position: absolute;
+    inset-inline: 0;
+    top: auto;
+    bottom: 0;
+    margin: 0;
+    width: 100%;
+    padding: 26px 8px 8px;
+    box-sizing: border-box;
+    background: linear-gradient(to top, rgba(8, 10, 16, 0.92) 42%, transparent);
+    text-align: center;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .app:hover .appInfo {
+    top: auto;
+    bottom: 0;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appTitle {
+    padding-top: 4px;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopApps .appNumItems {
+    padding-top: 2px;
+    font-family: var(--faded-font-ui);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg-muted);
+}
+
+/* Sort Sidebar (20 = 8 + 12) */
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort {
+    width: 196px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-inline-start: 1px solid rgb(from var(--faded-ink) r g b / 0.06);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSortTitle {
+    padding: 0 10px 10px;
+    font-family: var(--faded-font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption {
+    height: 34px;
+    line-height: 34px;
+    margin: 0 0 3px 0;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--faded-radius-md);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption .rightbox_list_selection_background {
+    display: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption .rightbox_list_option_content {
+    position: relative;
+    z-index: 1;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption a {
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: var(--faded-weight-regular);
+    color: var(--faded-fg-muted);
+    text-decoration: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption.selected {
+    background: color-mix(in srgb, var(--faded-accent) 18%, rgb(from var(--faded-ink) r g b / 0.04));
+    border-color: transparent;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption.selected a {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption.notSelected:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.06);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshopAppsSort .browseOption.notSelected:hover a {
+    color: var(--faded-fg);
+}
+
+/* Pagination Bar */
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging {
+    clear: both;
+    width: auto;
+    height: auto;
+    line-height: 26px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-top: none;
+    font-family: var(--faded-font-ui);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_summary {
+    float: none;
+    color: var(--faded-fg-subtle);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_controls {
+    float: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_pagelink {
+    color: var(--faded-fg-muted);
+    padding: 2px 7px;
+    border-radius: var(--faded-radius-md);
+    margin: 0;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_pagelink:hover {
+    color: var(--faded-fg);
+    background: rgb(from var(--faded-ink) r g b / 0.07);
+    text-decoration: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_pagelink.active {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+    background: color-mix(in srgb, var(--faded-accent) 22%, rgb(from var(--faded-ink) r g b / 0.05));
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_controls .pagebtn {
+    height: 26px;
+    line-height: 24px;
+    padding: 0 9px;
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    border: none;
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom .workshop_apps_paging_controls .pagebtn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+    border-color: transparent;
+}
+
+/* Latest Workshop News & Right Sidebar */
+html #BG_top_workshop ~ #ig_bottom .mainSectionHeader {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: none;
+    font-family: var(--faded-font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+    text-shadow: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .announcement.detailBox {
+    padding: 20px;
+    margin-bottom: 14px;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018));
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .headline a {
+    font-family: var(--faded-font-ui);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--faded-fg);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .headline a:hover {
+    color: var(--faded-accent-bright);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .byline {
+    margin-top: 6px;
+    font-family: var(--faded-font-ui);
+    font-size: 12px;
+    color: var(--faded-fg-subtle);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .byline a {
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .bodytext {
+    margin: 14px 0;
+    padding-inline-end: 0;
+    font-family: var(--faded-font-ui);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--faded-fg-muted);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .bodytext a,
+html #BG_top_workshop ~ #ig_bottom #viewAllAnnouncements a {
+    color: var(--faded-accent-bright);
+    text-decoration: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .bodytext a:hover,
+html #BG_top_workshop ~ #ig_bottom #viewAllAnnouncements a:hover {
+    color: var(--faded-fg);
+    text-decoration: underline;
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .btn_grey_black,
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .btn_grey_black > span {
+    background: rgb(from var(--faded-ink) r g b / 0.06);
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .btn_grey_black {
+    border: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .btn_grey_black:hover,
+html #BG_top_workshop ~ #ig_bottom #announcementsBlock .btn_grey_black:hover > span {
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+    border-color: transparent;
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .primary_panel_border,
+html #BG_top_workshop ~ #ig_bottom #rightContents .primary_panel,
+html #BG_top_workshop ~ #ig_bottom #rightContents .menu_panel {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .panel {
+    padding: 16px;
+    margin: 0 0 12px 0;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018));
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--faded-fg-muted);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents h2,
+html #BG_top_workshop ~ #ig_bottom #rightContents .panel .title {
+    padding-top: 0;
+    margin-bottom: 10px;
+    font-family: var(--faded-font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents a {
+    color: var(--faded-fg);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents a:hover {
+    color: var(--faded-accent-bright);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .rightSectionDivider {
+    position: static;
+    width: 100%;
+    height: 1px;
+    margin: 14px 0;
+    background: rgb(from var(--faded-ink) r g b / 0.07);
+    border: none;
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .joinGroup {
+    inset-inline-start: 0;
+    width: 100%;
+    height: auto;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018));
+    background-image: none;
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .joinGroup:hover {
+    filter: none;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    border-color: transparent;
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .joinGroupTitle {
+    margin-inline-start: 0;
+    padding: 0;
+    font-family: var(--faded-font-ui);
+    font-size: 13.5px;
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+}
+
+html #BG_top_workshop ~ #ig_bottom #rightContents .joinGroupSubtitle {
+    margin: 4px 0 0 0;
+    font-family: var(--faded-font-ui);
+    font-size: 12px;
+    color: var(--faded-fg-muted);
+}
+
+/* ==========================================================================
+   2. Individual Game Workshop Hub (steamcommunity.com/app/<id>/workshop/)
+   ========================================================================== */
+
+html body.v6 .apphub_background {
+    background-color: transparent !important;
+}
+
+html body.v6 .apphub_HomeHeaderContent {
+    background: transparent !important;
+}
+
+html body.v6 .apphub_HeaderTop {
+    padding-top: 16px;
+}
+
+html body.v6 .apphub_AppName {
+    font-family: var(--faded-font-ui);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--faded-fg);
+}
+
+/* Game Hub top tabs (Tümü, Tartışmalar, Ekran Görüntüleri, Atölye...) */
+html body.v6 .apphub_sectionTabs {
+    background: transparent !important;
+    border-bottom: none;
+}
+
+html body.v6 .apphub_sectionTabs .apphub_sectionTab {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-medium);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .apphub_sectionTabs .apphub_sectionTab > span {
+    background: transparent !important;
+    color: inherit !important;
+}
+
+html body.v6 .apphub_sectionTabs .apphub_sectionTab:hover {
+    color: var(--faded-fg) !important;
+}
+
+html body.v6 .apphub_sectionTabs .apphub_sectionTab.active,
+html body.v6 .apphub_sectionTabs .apphub_sectionTab.active:hover {
+    color: var(--faded-fg) !important;
+    font-weight: var(--faded-weight-semibold);
+    border-bottom-color: var(--faded-accent) !important;
+}
+
+/* "Mağaza Sayfası" pill button in game hub header */
+html body.v6 .apphub_OtherSiteInfo a.btnv6_blue_hoverfade {
+    border: none!important;
+    border-radius: var(--faded-radius-md) !important;
+    background: color-mix(in srgb, var(--faded-accent) 22%, rgb(from var(--faded-ink) r g b / 0.06)) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.14) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .apphub_OtherSiteInfo a.btnv6_blue_hoverfade:hover {
+    background: color-mix(in srgb, var(--faded-accent) 34%, rgb(from var(--faded-ink) r g b / 0.1)) !important;
+    border-color: transparent!important;
+}
+
+html body.v6 .apphub_OtherSiteInfo a.btnv6_blue_hoverfade > span {
+    background: transparent !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Workshop banner & sub-navigation inside game workshop */
+html .workshop_home_content .workshop_game_header,
+html .workshop_home_content .workshop_banner,
+html .workshop_browse_header {
+    border-radius: var(--faded-radius-xl) !important;
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72);
+}
+
+html .workshop_home_content .browse_tabs,
+html .workshop_home_content .workshop_browse_tabs,
+html #ig_bottom .browse_tabs {
+    background: transparent !important;
+    border-bottom: none!important;
+}
+
+/* Showcase sections ("Haritalar" etc.) & item cards (20 = 8 + 12) */
+html .workshop_home_content .workshop_browse_carousel_ctn,
+html .workshop_home_content .workshop_section,
+html .workshop_home_content .workshop_home_events_ctn {
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.048), rgb(from var(--faded-ink) r g b / 0.016)) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-xl) !important;
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08) !important;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+html .workshopBrowseItems .workshopItem,
+html .workshop_browse_carousel_ctn .workshopItem {
+    border-radius: var(--faded-radius-md) !important;
+    overflow: hidden;
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html .workshopBrowseItems .workshopItem:hover,
+html .workshop_browse_carousel_ctn .workshopItem:hover {
+    transform: translateY(-3px);
+}
+
+html .workshopItem .workshopItemPreviewHolder {
+    border-radius: var(--faded-radius-md) !important;
+    border: none!important;
+    overflow: hidden;
+}
+
+html .workshopItem .workshopItemPreviewImage {
+    border-radius: 0 !important;
+    border: none !important;
+}
+
+html .workshopItem .workshopItemTitle {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .workshopItem .workshopItemAuthorName,
+html .workshopItem .workshopItemAuthorName a {
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui);
+}
+
+/* "Tümünü Görüntüle" / "Hepsini Görüntüle" white-bordered Steam buttons -> Faded pills */
+html .workshop_home_content a.btnv6_white_transparent,
+html .workshop_home_content a.btnv6_white_transparent > span,
+html #ig_bottom a.btnv6_white_transparent,
+html #ig_bottom a.btnv6_white_transparent > span {
+    border-radius: var(--faded-radius-md) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html .workshop_home_content a.btnv6_white_transparent,
+html #ig_bottom a.btnv6_white_transparent {
+    border: none!important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    color: var(--faded-fg-muted) !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .workshop_home_content a.btnv6_white_transparent > span,
+html #ig_bottom a.btnv6_white_transparent > span {
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+}
+
+html .workshop_home_content a.btnv6_white_transparent:hover,
+html #ig_bottom a.btnv6_white_transparent:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+    border-color: transparent!important;
+    color: var(--faded-fg) !important;
+}
+
+/* Game Workshop sidebar search & filters ("Counter-Strike 2 içinde ara:") */
+html #ig_bottom .workshopSearchText,
+html #ig_bottom input#workshopSearchText,
+html .workshop_home_content input[type="text"].workshopSearchText,
+html .sidebar input.workshopSearchText {
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-md) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    box-shadow: none !important;
+}
+
+html #ig_bottom input#workshopSearchText:focus,
+html .sidebar input.workshopSearchText:focus {
+    border-color: transparent!important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--faded-accent) 16%, transparent) !important;
+    outline: none !important;
+}
+
+html .sidebar .filterOption,
+html .sidebar .rightDetailsBlock,
+html .workshop_home_content .sidebar {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .workshop_home_content .sidebar .rightDetailsBlock,
+html .workshop_home_content .sidebar .panel {
+    padding: 8px;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.044), rgb(from var(--faded-ink) r g b / 0.015)) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-xl) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07);
+}
+
+html .workshop_home_content .workshop_home_events_ctn .event_capsule,
+html .workshop_home_content .workshop_home_events_ctn a.event_row,
+html .workshop_home_content .workshop_home_announcements .announcement {
+    background: rgb(from var(--faded-ink) r g b / 0.036) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-md) !important;
+    overflow: hidden;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .workshop_home_content .workshop_home_events_ctn .event_capsule:hover,
+html .workshop_home_content .workshop_home_events_ctn a.event_row:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.064) !important;
+    border-color: transparent!important;
+}
+
+html .workshop_home_content .workshop_home_events_ctn img {
+    border-radius: 0;
+}
+
+html .workshop_home_content .workshop_home_events_ctn .event_type,
+html .workshop_home_content .workshop_home_events_ctn [class*="EventType"] {
+    color: var(--faded-accent-bright) !important;
+}
+
+/* Workshop browse pagination & filter options (html.faded-comm-workshop) */
+html.faded-comm-workshop .workshopBrowsePaging {
+    padding: 8px 12px !important;
+    margin-block: 12px !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.048), rgb(from var(--faded-ink) r g b / 0.016)) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-comm-workshop .workshopBrowsePagingControls :is(a.pagelink, a.pagebtn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border: none !important;
+    border-radius: var(--faded-radius-sm) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    color: var(--faded-fg-muted) !important;
+    text-decoration: none !important;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-workshop .workshopBrowsePagingControls :is(a.pagelink, a.pagebtn):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.12) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-comm-workshop .browseOption {
+    border-radius: var(--faded-radius-md);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-workshop .browseOption:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.06);
+}
+
+/* ==========================================================================
+   3. Steam Event / Announcement Detail Page (/games/.../announcements/detail/)
+   ========================================================================== */
+
+/* Clear Steam's raw navy #1b2838 / #25282e canvas on standalone event detail pages */
+html.faded-comm-event body.flat_page,
+html.faded-comm-event body.v6 {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+/* Smoothly dissolve the top blueprint/artwork banner into Faded's dark canvas */
+html [class*="EventDisplay"] [class*="HeaderImage"],
+html [class*="EventDisplay"] [class*="Blur"],
+html [class*="EventDisplay"] > div > img[src*="clan_images"],
+html [class*="EventDisplay"] > div > img[src*="workshop"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+}
+
+/* Main article sheet & standalone PartnerEvent card */
+html ._1KsYSVzmvIfRivBTcx-_GE,
+html [class*="EventDisplay"] [class*="EventDetailsBody"],
+html [class*="EventDisplay"] [class*="PageBody"] {
+    background: linear-gradient(160deg, rgba(22, 24, 34, 0.9), rgba(12, 14, 20, 0.95)) !important;
+    border: none!important;
+    border-radius: var(--faded-radius-xl) !important;
+    box-shadow: 0 28px 72px -24px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.09) !important;
+    font-family: var(--faded-font-ui);
+    overflow: hidden;
+}
+
+html ._1KsYSVzmvIfRivBTcx-_GE .A_A2B6fTn_MPLlGCmsLtd,
+html [class*="EventDisplay"] [class*="EventDetailsBody"] {
+    color: var(--faded-fg-muted);
+    line-height: 1.65;
+}
+
+html [class*="EventDisplay"] a:not(.btn_darkblue_white_innerfade) {
+    color: var(--faded-accent-bright);
+}
+
+html [class*="EventDisplay"] a:not(.btn_darkblue_white_innerfade):hover {
+    color: var(--faded-fg);
+}
+
+html [class*="EventDisplay"] img {
+    border-radius: var(--faded-radius-md);
+}
+
+html [class*="EventDisplay"] :is([class*="HeaderImage"], [class*="Blur"]) img,
+html [class*="EventDisplay"] > div > img[src*="clan_images"],
+html [class*="EventDisplay"] > div > img[src*="workshop"] {
+    border-radius: 0;
+}
+
+/* ==========================================================================
+   4. Steam Workshop Item Detail Page (/sharedfiles/filedetails/)
+   ========================================================================== */
+
+html.faded-comm-filedetails body,
+html.faded-comm-filedetails #mainContents,
+html.faded-comm-filedetails #ig_bottom,
+html.faded-comm-filedetails .apphub_background {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html .workshopItemDetailsHeader {
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 92%, var(--faded-ink) 6%),
+        color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 96%, transparent)
+    ) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 16px 20px !important;
+    margin-bottom: 16px !important;
+    box-shadow:
+        0 20px 44px -22px rgb(0 0 0 / 0.78),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html .workshopItemDetailsHeader .workshopItemTitle {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    letter-spacing: -0.015em;
+}
+
+html .workshopItemPreviewArea {
+    background: color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 94%, transparent) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 12px !important;
+    box-shadow:
+        0 18px 40px -20px rgb(0 0 0 / 0.74),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07) !important;
+}
+
+html .workshopItemPreviewArea .workshopItemPreviewImageMain,
+html .workshopItemPreviewArea .highlight_player_area,
+html .workshopItemPreviewArea .highlight_strip_item {
+    border-radius: var(--faded-radius-sm) !important;
+    overflow: hidden;
+}
+
+html .workshopItemControlsCtn {
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 88%, var(--faded-ink) 5%),
+        color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 94%, transparent)
+    ) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 12px 16px !important;
+    margin-block: 12px !important;
+    box-shadow:
+        0 14px 32px -18px rgb(0 0 0 / 0.7),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07) !important;
+}
+
+html .workshopItemControlsCtn .general_btn,
+html .workshopItemControlsCtn .btn_grey_white_innerfade {
+    background: rgb(from var(--faded-ink) r g b / 0.07) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-sm) !important;
+    color: var(--faded-fg) !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .workshopItemControlsCtn .general_btn:hover,
+html .workshopItemControlsCtn .btn_grey_white_innerfade:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.14) !important;
+    color: var(--faded-fg) !important;
+}
+
+html .game_area_purchase_game {
+    background: linear-gradient(
+        160deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 94%, var(--faded-accent, var(--faded-ink)) 8%),
+        color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 96%, transparent)
+    ) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 16px !important;
+    margin-bottom: 16px !important;
+    box-shadow:
+        0 20px 44px -22px rgb(0 0 0 / 0.76),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.09) !important;
+}
+
+html .game_area_purchase_game h1 {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html .game_area_purchase_game .btn_green_white_innerfade {
+    background: var(--faded-cta-bg, var(--faded-accent-bright)) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-md) !important;
+    padding: 8px 16px !important;
+    color: var(--faded-fg) !important;
+    box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.65) !important;
+    transition: filter var(--faded-dur-fast) var(--faded-ease-hover), transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .game_area_purchase_game .btn_green_white_innerfade > span {
+    background: transparent !important;
+    color: inherit !important;
+    text-shadow: none !important;
+    padding: 0 !important;
+}
+
+html .game_area_purchase_game .btn_green_white_innerfade:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+html.faded-comm-filedetails .detailBox,
+html.faded-comm-filedetails .panel,
+html .creatorsBlock,
+html .rightDetailsBlock {
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 90%, var(--faded-ink) 5%),
+        color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 95%, transparent)
+    ) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow:
+        0 18px 40px -22px rgb(0 0 0 / 0.74),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.07) !important;
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+}
+
+html .rightDetailsBlock .rightSectionTopTitle,
+html .creatorsBlock .rightSectionTopTitle,
+html .detailBox .workshopItemDescriptionTitle,
+html .workshopItemDescriptionTitle {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: 600;
+    margin-bottom: 8px !important;
+}
+
+html .workshopItemDescription {
+    color: var(--faded-fg-muted) !important;
+    line-height: 1.65;
+    font-family: var(--faded-font-ui);
+}
+
+html .detailsStatsContainerLeft,
+html .detailsStatsContainerRight {
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg-muted);
+}
+
+html .detailsStatsContainerRight {
+    color: var(--faded-fg);
+}
+
+html.faded-comm-filedetails .commentthread_area {
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 90%, var(--faded-ink) 4%),
+        color-mix(in oklch, var(--faded-bg-elevated, #0e0d0c) 95%, transparent)
+    ) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    padding: 16px !important;
+    box-shadow:
+        0 18px 40px -22px rgb(0 0 0 / 0.72),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06) !important;
+}
+
+html.faded-comm-filedetails .commentthread_entry_quotebox {
+    background: rgb(from var(--faded-ink) r g b / 0.05) !important;
+    border: none !important;
+    border-radius: var(--faded-radius-md) !important;
+}

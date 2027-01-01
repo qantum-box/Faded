@@ -1,0 +1,724 @@
+/* ==========================================================================
+   sections/client-dialogs.css — Shared in-window & popup modal dialogs
+   Imported by BOTH main-client.css (^Steam$) and main-modal-src.css
+   (.ModalDialogPopup) so overlay dialogs (Install, Uninstall, Confirm,
+   Cloud Conflict, Create/Edit Collection, Family View PIN) stay 100%
+   Faded without pulling full PagedSettingsDialog bloat into ^Steam$.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Modal Overlay Shell & Generic Confirmation / Uninstall Dialogs
+   -------------------------------------------------------------------------- */
+
+html .ModalOverlayContent .ModalPosition_Content {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--faded-border-strong);
+    background: var(--faded-bg-elevated);
+    box-shadow:
+        0 24px 56px -14px var(--faded-shadow-deep),
+        var(--faded-highlight-top);
+}
+
+html .ModalPosition_Content .ModalPosition_TopBar,
+html div.ModalPosition_TopBar {
+    display: none !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    pointer-events: none !important;
+}
+
+html .ModalOverlayContent .ModalPosition_Content > .DialogContent {
+    background:
+        radial-gradient(85% 48% at 12% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 9%, transparent), transparent 72%),
+        var(--faded-bg-elevated);
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+}
+
+/* Full-window utility dialogs (Shutdown, Move Content, Cloud Conflict, etc.) */
+html.ModalDialogPopup :where(.PopupFullWindow > .ModalPosition > .ModalPosition_Content) > .DialogContent,
+html .DialogContent,
+html .DialogContentTransition {
+    background:
+        radial-gradient(85% 48% at 12% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 9%, transparent), transparent 72%),
+        var(--faded-bg-elevated);
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+}
+
+html.ModalDialogPopup :where(.PopupFullWindow > .ModalPosition) .DialogBodyText {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+/* Generic confirmation, Uninstall (.CIESWWtKfS0- / .KPtcSav107w-), Cloud Conflict & Collection modals */
+html :is(.GenericConfirmDialog, .GenericFormDialog, .CIESWWtKfS0-) {
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+}
+
+html :is(.GenericConfirmDialog, .GenericFormDialog, .CIESWWtKfS0-) .DialogHeader {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: -0.015em;
+}
+
+html :is(.GenericConfirmDialog, .GenericFormDialog, .CIESWWtKfS0-) .DialogBodyText {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    line-height: 1.5;
+}
+
+html .CIESWWtKfS0- .KPtcSav107w- {
+    border-radius: 10px;
+    background: rgb(from var(--faded-ink) r g b / 0.04);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    padding: 10px 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Shared Primary & Secondary DialogButtons inside modals —
+   replaces Steam's flat #3d4450 2px gray and #1a9fff blue buttons with Faded 8px tokens. */
+html :is(.ModalOverlayContent, .ModalDialogPopup) button.DialogButton.Primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border-radius: 8px;
+    border: 1px solid var(--faded-border-accent);
+    background: var(--faded-accent-fill);
+    background-image: none;
+    color: var(--faded-on-accent);
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html :is(.ModalOverlayContent, .ModalDialogPopup) button.DialogButton.Primary:not(:disabled):not(.Disabled):hover {
+    background: var(--faded-accent-fill-hover);
+    border-color: var(--faded-accent);
+    color: var(--faded-on-accent);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html :is(.ModalOverlayContent, .ModalDialogPopup) button.DialogButton:is(.Secondary, :not(.Primary)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border-radius: 8px;
+    background: var(--faded-surface-hover);
+    border: 1px solid var(--faded-border-strong);
+    color: var(--faded-fg);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html :is(.ModalOverlayContent, .ModalDialogPopup) button.DialogButton:is(.Secondary, :not(.Primary)):not(:disabled):hover {
+    background: var(--faded-surface-active);
+    border-color: var(--faded-border-hover);
+    color: var(--faded-fg);
+}
+
+html :is(.ModalOverlayContent, .ModalDialogPopup) button.DialogButton:disabled {
+    opacity: 0.42;
+}
+
+/* Shared modal checkboxes (Confirm / Install / Properties / Launch Option) */
+html .DialogCheckbox {
+    box-sizing: border-box;
+    border-radius: 5px;
+    border: 1px solid var(--faded-border-strong);
+    background-color: var(--faded-bg-raised);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html :is(.DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled), .DialogCheckbox:hover:not(.Disabled)) {
+    border-color: var(--faded-border-hover);
+    background-color: var(--faded-bg-hover);
+}
+
+html .DialogCheckbox.Active {
+    background-color: var(--faded-accent-soft);
+    border-color: var(--faded-accent);
+}
+
+html .DialogCheckbox svg,
+html .DialogCheckbox svg path {
+    color: var(--faded-accent-bright);
+    fill: var(--faded-accent-bright);
+    stroke: none;
+}
+
+html .DialogCheckbox_Container .DialogToggle_Label {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+/* Steam's PNG logo throbber -> Faded accent spinner ring */
+html.ModalDialogPopup :where(.PopupFullWindow > .ModalPosition) .SteamLogoThrobber .NewThrobber {
+    width: var(--faded-throbber-size);
+    height: var(--faded-throbber-size);
+    margin: auto;
+    border: var(--faded-throbber-width) solid var(--faded-accent-soft);
+    border-color: transparent;
+    border-radius: var(--faded-radius-full);
+    background: none;
+    animation: faded-spin var(--faded-dur-spin) linear infinite;
+}
+
+html.ModalDialogPopup :where(.PopupFullWindow > .ModalPosition) .SteamLogoThrobber .NewThrobber img {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. Install Request Modal (.InstallRequestModal)
+   -------------------------------------------------------------------------- */
+
+html .InstallRequestModal :is(.AppsToInstall, .AppToInstall) {
+    border-color: transparent;
+}
+
+html .InstallRequestModal .AppsToInstall {
+    border-radius: 12px;
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+}
+
+html .InstallRequestModal .AppToInstall .AppName {
+    color: var(--faded-fg);
+}
+
+html .InstallRequestModal .AppToInstall .AppSizeRequired,
+html .InstallRequestModal .FolderOption .DiskSpace {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .ModalOverlayContent .DialogCheckbox_Container .DialogToggle_Label span {
+    color: var(--faded-fg-muted);
+}
+
+html .InstallRequestModal .FolderSelector .FolderOption {
+    border-radius: 8px;
+    background: rgb(from var(--faded-ink) r g b / 0.045);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    color: var(--faded-fg);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .InstallRequestModal .FolderSelector .FolderOption:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+html .InstallRequestModal .FolderSelector .FolderOption.Active {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.04));
+    border-color: color-mix(in srgb, var(--faded-accent-bright) 42%, transparent);
+    box-shadow: none;
+}
+
+html .InstallRequestModal .FolderOption :is(.FolderName, .FolderFlag) {
+    color: var(--faded-fg);
+}
+
+html .InstallRequestModal .FolderOption .FolderFlag svg path {
+    fill: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. Family View PIN Entry Dialog (.GenericConfirmDialog.faded-pin-dialog)
+   -------------------------------------------------------------------------- */
+
+html .GenericConfirmDialog.faded-pin-dialog .DialogHeader {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+}
+
+html .GenericConfirmDialog.faded-pin-dialog .DialogBodyText {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    text-align: center;
+}
+
+html .GenericConfirmDialog .Body.faded-pin-host .ErrorText {
+    color: var(--faded-live);
+    font-family: var(--faded-font-ui);
+}
+
+@keyframes faded-dialog-backdrop-in {
+    from { opacity: 0; }
+}
+
+@keyframes faded-dialog-part-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--faded-dialog-rise));
+    }
+}
+
+@keyframes faded-dialog-no-scroll {
+    from, to { overflow: hidden; }
+}
+
+@keyframes faded-dialog-cell-in {
+    from {
+        opacity: 0;
+        transform: scale(var(--faded-dialog-cell-scale));
+    }
+}
+
+@keyframes faded-dialog-unfold {
+    from {
+        clip-path: inset(0 0 100% 0 round 12px);
+    }
+    to {
+        clip-path: inset(0 round 12px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html .ModalOverlayContent.ModalOverlayBackground {
+        animation: faded-dialog-backdrop-in var(--faded-dur-base) var(--faded-ease-hover);
+    }
+
+    html .ModalOverlayContent .ModalPosition_Content.faded-pin-modal {
+        animation: faded-dialog-unfold var(--faded-cardnav-dur) var(--faded-ease-fold);
+    }
+
+    html .GenericConfirmDialog.faded-pin-dialog .DialogHeader,
+    html .GenericConfirmDialog.faded-pin-dialog .DialogBodyText,
+    html .GenericConfirmDialog.faded-pin-dialog .DialogFooter {
+        animation: faded-dialog-part-in var(--faded-cardnav-item-dur) var(--faded-ease-fold) backwards;
+        animation-delay: calc(var(--faded-dialog-delay) + var(--faded-dialog-i, 0) * var(--faded-dialog-stagger));
+    }
+
+    html .GenericConfirmDialog.faded-pin-dialog .DialogBodyText { --faded-dialog-i: 1; }
+    html .GenericConfirmDialog.faded-pin-dialog .DialogFooter { --faded-dialog-i: 4; }
+
+    html .GenericConfirmDialog.faded-pin-dialog :is(.DialogContent_InnerWidth, .DialogBody) {
+        animation: faded-dialog-no-scroll var(--faded-dialog-settle) linear;
+    }
+
+    html .GenericConfirmDialog .faded-pin-slots .faded-pin-cell {
+        animation: faded-dialog-cell-in var(--faded-cardnav-item-dur) var(--faded-ease-spring) backwards;
+        animation-delay: calc(var(--faded-dialog-delay) + 2 * var(--faded-dialog-stagger) + var(--faded-pin-cell-i, 0) * var(--faded-dialog-cell-stagger));
+    }
+
+    html .GenericConfirmDialog .faded-pin-slots .faded-pin-cell:nth-child(2) { --faded-pin-cell-i: 1; }
+    html .GenericConfirmDialog .faded-pin-slots .faded-pin-cell:nth-child(3) { --faded-pin-cell-i: 2; }
+    html .GenericConfirmDialog .faded-pin-slots .faded-pin-cell:nth-child(4) { --faded-pin-cell-i: 3; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Steam Client React Report Dialog (zero live backdrop-filter blur)
+   -------------------------------------------------------------------------- */
+
+html .sgMEGCsNg7c-,
+html .xYD7w5opIoc- {
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: 16px;
+    background: rgb(12 14 21 / 0.96);
+    box-shadow: 0 24px 56px -14px rgb(0 0 0 / 0.84);
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html .zSTkW-sxkis- .pxN-7GRnbkY- {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .zSTkW-sxkis- .s682fjGpPIQ- {
+    border-radius: 999px;
+    color: var(--faded-fg-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+html .zSTkW-sxkis- .s682fjGpPIQ-:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+    color: var(--faded-fg);
+}
+
+html .MYDCFFEGg8c-,
+html ._9j0LcDQixe0- p {
+    color: rgb(from var(--faded-ink) r g b / 0.72);
+    font-family: var(--faded-font-ui);
+}
+
+html .OAZ8Ddq2FPI- {
+    gap: 8px;
+}
+
+html ._4dq-j-0CUvg- {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    border-radius: 10px;
+    background: rgb(from var(--faded-ink) r g b / 0.045);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+html ._4dq-j-0CUvg-:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.095);
+    border-color: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 36%, rgb(from var(--faded-ink) r g b / 0.14));
+}
+
+html ._4dq-j-0CUvg- .HbMISTx-iFQ- {
+    color: var(--faded-fg);
+}
+
+html ._4dq-j-0CUvg- .Ev8urXxne8I- {
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+}
+
+html .ORVwIEo-c74-,
+html .lfQbTQ-7OOE- input.G2MvMU1rH-E- {
+    box-sizing: border-box;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: 10px;
+    background: rgb(from var(--faded-bg-deep) r g b / 0.72);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    outline: none;
+}
+
+html .ORVwIEo-c74-:focus,
+html .lfQbTQ-7OOE- input.G2MvMU1rH-E-:focus {
+    border-color: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 48%, rgb(from var(--faded-ink) r g b / 0.18));
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 18%, transparent);
+}
+
+html .xYD7w5opIoc- img,
+html .sgMEGCsNg7c- img {
+    border-radius: 8px;
+}
+
+html .xYD7w5opIoc- input[type="checkbox"] {
+    accent-color: var(--gd-accent, var(--faded-accent));
+}
+
+html .b0E6tPCfU4M- {
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Launch Option Dialog (.LaunchOptionDialog)
+   No .ModalDialogPopup prefix so build-fast-css.mjs compiles it into BOTH
+   main-modal.css and main-client-fast.css.
+   -------------------------------------------------------------------------- */
+
+html .LaunchOptionDialog {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    padding: 18px 20px 18px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background:
+        radial-gradient(75% 44% at 12% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 10%, transparent), transparent 70%),
+        var(--faded-bg-elevated) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+}
+
+html .LaunchOptionDialog .fvQMzWsdSWQ- {
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: var(--faded-text-h3, 17px) !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.3 !important;
+    text-transform: none !important;
+}
+
+html .LaunchOptionDialog .wE3y7enLwHY- {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+}
+
+html .LaunchOptionDialog .ListHeader {
+    margin: 0 !important;
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: var(--faded-text-label) !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    letter-spacing: var(--faded-tracking-label) !important;
+    text-transform: uppercase !important;
+}
+
+html .LaunchOptionDialog .ListContainer {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 220px !important;
+    flex: 0 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 8px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-base) !important;
+    box-shadow: none !important;
+}
+
+html .LaunchOptionDialog .ListContainer .ListItem {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg) !important;
+    cursor: pointer;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .LaunchOptionDialog .ListContainer .ListItem:hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+html .LaunchOptionDialog .ListContainer .ListItem:has(input:checked) {
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 16%, var(--faded-bg-raised)) !important;
+    border: 1px solid color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 62%, var(--faded-border-strong)) !important;
+    box-shadow: none !important;
+}
+
+html .LaunchOptionDialog .ListContainer .ListItem label {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: var(--faded-weight-medium) !important;
+    line-height: 1.35 !important;
+    cursor: pointer;
+}
+
+html .LaunchOptionDialog .ListItem input[type="radio"] {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    box-sizing: border-box !important;
+    flex: 0 0 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    border-radius: var(--faded-radius-full) !important;
+    border: 1.5px solid rgb(from var(--faded-ink) r g b / 0.46) !important;
+    background: var(--faded-bg-base) !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    cursor: pointer;
+    transition:
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .LaunchOptionDialog .ListItem:hover input[type="radio"]:not(:checked) {
+    border-color: rgb(from var(--faded-ink) r g b / 0.68) !important;
+}
+
+html .LaunchOptionDialog .ListItem input[type="radio"]::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-bright);
+    transform: scale(0);
+    transition: transform var(--faded-dur-fast) var(--faded-ease);
+}
+
+html .LaunchOptionDialog .ListItem input[type="radio"]:checked {
+    border-color: var(--faded-accent) !important;
+    background: var(--faded-accent-soft) !important;
+}
+
+html .LaunchOptionDialog .ListItem input[type="radio"]:checked::after {
+    transform: scale(1);
+}
+
+html .LaunchOptionDialog .ListItem input[type="radio"]:focus-visible {
+    outline: 2px solid var(--faded-accent-bright);
+    outline-offset: 2px;
+}
+
+html .LaunchOptionDialog .n0vu-cT-Ono- {
+    margin: 4px 0 0 0 !important;
+    padding: 0 !important;
+}
+
+html .LaunchOptionDialog .n0vu-cT-Ono- .DialogCheckbox_Container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+}
+
+html .LaunchOptionDialog .n0vu-cT-Ono- .DialogCheckbox {
+    float: none !important;
+    margin: 0 !important;
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+html .LaunchOptionDialog .n0vu-cT-Ono- .DialogToggle_Label {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+}
+
+html .LaunchOptionDialog .SeeProperties {
+    margin: 0 !important;
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: auto 0 0 0 !important;
+    padding: 14px 0 0 0 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .PlayButton {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    min-width: 96px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 18px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border-accent) !important;
+    background: var(--faded-accent-fill) !important;
+    background-image: none !important;
+    color: var(--faded-on-accent) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    letter-spacing: normal !important;
+    box-shadow: var(--faded-shadow-cta) !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .PlayButton:hover {
+    background: var(--faded-accent-fill-hover) !important;
+    border-color: var(--faded-accent) !important;
+    color: var(--faded-on-accent) !important;
+    box-shadow: var(--faded-shadow-cta-hover) !important;
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .PlayButton:active {
+    background: var(--faded-accent-fill) !important;
+    box-shadow: none !important;
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .CancelButton {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    min-width: 88px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background: var(--faded-surface-hover) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: var(--faded-weight-medium) !important;
+    letter-spacing: normal !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .CancelButton:hover {
+    background: var(--faded-surface-active) !important;
+    border-color: var(--faded-border-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html .LaunchOptionDialog .KVtgQIySK-g- .CancelButton:active {
+    background: var(--faded-surface) !important;
+}

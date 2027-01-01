@@ -1,0 +1,12 @@
+/* Game info box: Always open (theme settings -> "Library"). */
+
+html .AppGameInfoContainer.ZJZjiTV1czE- {
+    height: auto !important;
+    margin-top: var(--faded-space-2, 8px) !important;
+    overflow: visible !important;
+}
+
+html .AppGameInfoContainer.ZJZjiTV1czE- > ._1Xf7shL-iHY- {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+}

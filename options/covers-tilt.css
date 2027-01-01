@@ -1,0 +1,65 @@
+/* ==========================================================================
+   "Library covers: 3D tilt" (theme settings → "Main", the default).
+   Covers on the library home (recent games, shelves) and in collections turn
+   toward the cursor in perspective, lift a little, a glare follows the cursor
+   and the shadow falls the other way — subtle tilted card.
+   js/cover-tilt.js writes the --faded-tilt-* values (it reads
+   --faded-covers-mode below to know the option is on); without the script the
+   cover just stays flat. The other values: "Lift" — components/card.css
+   alone, "Zoom" — options/covers-zoom.css.
+   html:root — one step above components/card.css (the "Lift" rules).
+   ========================================================================== */
+
+:root {
+    --faded-covers-mode: tilt;
+}
+
+/* Steam's wrapper has perspective: 300px (a fisheye at 12°) — ours is in the transform */
+html:root .Draggable.HoversEnabled {
+    perspective: none;
+}
+
+/* No transition on transform: the script moves it every frame */
+html:root .Draggable.HoversEnabled .LibraryItemBox,
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover,
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover:active {
+    transform:
+        perspective(var(--faded-tilt-perspective))
+        rotateX(calc(var(--faded-tilt-rx, 0) * 1deg))
+        rotateY(calc(var(--faded-tilt-ry, 0) * 1deg))
+        scale(calc(var(--faded-tilt-s, 1) * var(--faded-hold-s)));
+    transition:
+        box-shadow var(--faded-dur-base) var(--faded-ease),
+        filter var(--faded-dur-base) var(--faded-ease-hover),
+        --faded-hold-s var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+/* The shadow falls away from the raised edge */
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover {
+    box-shadow:
+        0 0 0 var(--faded-hairline) var(--faded-border-hover),
+        calc(var(--faded-tilt-ry, 0) * var(--faded-tilt-shadow-shift)) calc(var(--faded-tilt-shadow-y) + var(--faded-tilt-rx, 0) * var(--faded-tilt-shadow-shift)) var(--faded-tilt-shadow-blur) var(--faded-shadow-deep);
+}
+
+/* The glare: a soft light spot where the cursor is, over the cover art
+   (::after is free on .LibraryItemBox, Steam uses ::before) */
+html:root .Draggable.HoversEnabled .LibraryItemBox::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle at var(--faded-tilt-lx, 50%) var(--faded-tilt-ly, 0%),
+        var(--faded-tilt-light),
+        var(--faded-transparent) var(--faded-tilt-light-size)
+    );
+    mix-blend-mode: screen;
+    opacity: var(--faded-tilt-on, 0);
+    pointer-events: none;
+}
+
+/* The caption under the cover stays put (Lift moves it with the cover) */
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover ~ .LibraryItemBoxSubscript {
+    transform: none;
+}

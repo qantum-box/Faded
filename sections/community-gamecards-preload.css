@@ -1,0 +1,50 @@
+/* ==========================================================================
+   community-gamecards-preload.css — 0ms anti-FOUC backdrop & cloak gate for
+   Steam Game Badge / Trading Cards (/id|profiles/<user>/gamecards/<appid>).
+   Attached via skin.json TargetCss so Steam's legacy dashed card layout never
+   flashes before js/community-gamecards.js mounts. Uses opacity/visibility
+   (never display: none); pure-CSS 2.5s reveal guarantees recovery.
+   ========================================================================== */
+
+html:not(.faded-gc-fallback)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html:not(.faded-gc-fallback) body {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+@keyframes faded-gc-preload-reveal {
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+html:not(.faded-gc-ready):not(.faded-gc-fallback) body .pagecontent {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    animation: faded-gc-preload-reveal 160ms ease 2.5s forwards;
+}
+
+html:is(.faded-gc-ready, .faded-gc-fallback) body .pagecontent {
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not(.faded-gc-ready):not(.faded-gc-fallback) body .pagecontent {
+        animation-duration: 0.01ms;
+    }
+}

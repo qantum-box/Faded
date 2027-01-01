@@ -1,0 +1,5 @@
+/* Friends button: Off */
+html:root {
+    --faded-top-friends-display: none;
+    --faded-bottom-friends-display: none;
+}

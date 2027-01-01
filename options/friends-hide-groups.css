@@ -1,0 +1,5 @@
+/* Group chats section: Hide (theme settings -> "Friends list"). */
+
+html.friendsui-container .friendlist .ChatRoomListContainerParent {
+    display: none !important;
+}

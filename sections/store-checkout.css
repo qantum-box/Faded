@@ -1,0 +1,423 @@
+/* ==========================================================================
+   sections/store-checkout.css — checkout pages (checkout.steampowered.com,
+   body.v6.checkout; captured 2026-10-13 on ?purchasetype=updatebillinginfo —
+   "Update saved payment method"). Readable classes and ids throughout.
+
+     .page_header_ctn            — Steam's cluster_bg.png (a blue band)
+     #checkout_pipeline .cart_tab > .cart_tab_on (#66c0f4) + .cart_tab_left_on (a PNG notch)
+     .checkout_content h3.tab_header (uppercase, 2 px tracking)
+     .payment_info_form_area     — the form panel (black 20 %)
+       .form_row label + input.text (black 40 %, a black border, 3 px)
+       .dselect_container button.trigger::after (a PNG arrow)
+       #submit_payment_info_btn, #purchase_button_bottom (a lime gradient)
+     .rightcol .block (black 20 %) .block_header / .block_content
+
+   Theme JS does not run on checkout (Millennium injects no scripts into
+   checkout.steampowered.com — a safety rule for payment pages), so this is
+   CSS only. Nothing here reads or shows what is typed into the fields.
+   ========================================================================== */
+
+html body.v6.checkout .page_header_ctn {
+    background: none;
+}
+
+/* The step tab ("Payment info"): an accent pill instead of the light-blue box and its PNG notch */
+html body.v6.checkout :is(#checkout_pipeline, #receipt_pipeline) .cart_tab_on {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-accent-soft);
+    box-shadow: none;
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+}
+
+html body.v6.checkout :is(#checkout_pipeline, #receipt_pipeline) :is(.cart_tab_left_on, .cart_tab_right_on) {
+    background: none;
+}
+
+/* Headings: the store headline type, no uppercase tracking */
+html body.v6.checkout .checkout_content h3.tab_header {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    text-transform: none;
+    color: var(--faded-fg);
+}
+
+html body.v6.checkout .checkout_content h3.tab_header:first-child {
+    font-size: var(--faded-home-title-size);
+    font-weight: var(--faded-home-title-weight);
+    letter-spacing: var(--faded-tracking-display);
+}
+
+/* The form panel and the side block: Faded cards */
+html body.v6.checkout .payment_info_form_area,
+html body.v6.checkout .rightcol .block {
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6.checkout .payment_info_form_area {
+    padding: var(--faded-space-2);
+}
+
+html body.v6.checkout .rightcol .block .block_header {
+    padding: var(--faded-space-3) var(--faded-space-4) 0;
+    line-height: normal;   /* Steam: 32 px — a tall gap under the caption */
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6.checkout .rightcol .block .block_content {
+    padding: var(--faded-space-2) var(--faded-space-4) var(--faded-space-4);
+    color: var(--faded-fg-muted);
+}
+
+/* Field captions (also the intro paragraph — the interface font: mono with label
+   tracking ran the long captions into each other) */
+html body.v6.checkout .form_row label {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-meta);
+    letter-spacing: normal;
+    color: var(--faded-fg-muted);
+}
+
+/* Fields: warm Faded smoked-glass input */
+html body.v6.checkout .checkout_content input.text {
+    box-sizing: border-box;
+    height: var(--faded-checkout-field);
+    padding: 0 var(--faded-space-3);
+    border: none;
+    border-radius: var(--faded-radius-md);
+    background: rgb(from var(--faded-ink) r g b / 0.052);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.checkout .checkout_content input.text:hover {
+    background: var(--faded-bg-hover);
+}
+
+html body.v6.checkout .checkout_content input.text:focus {
+    box-shadow: var(--faded-shadow-input-focus);
+    outline: none;
+}
+
+/* The card number and the security code: mono figures */
+html body.v6.checkout .checkout_content :is(#card_number, #security_code) {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--faded-tracking-label);
+}
+
+/* Dropdowns: smoked glass field look, our chevron instead of the PNG arrow */
+html body.v6.checkout .checkout_content .dselect_container button.trigger {
+    box-sizing: border-box;   /* Steam: content-box + 5 px padding — 48 px next to 36 px fields */
+    height: var(--faded-checkout-field);
+    min-width: max-content;   /* the month / year triggers are narrow — room for the chevron */
+    padding: 0 calc(var(--faded-space-2) * 2 + var(--faded-chevron-size)) 0 var(--faded-space-3);
+    border: none;
+    border-radius: var(--faded-radius-md);
+    background: rgb(from var(--faded-ink) r g b / 0.052);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html body.v6.checkout .checkout_content .dselect_container button.trigger::after {
+    background: var(--faded-fg-muted);
+    -webkit-mask: var(--faded-icon-chevron-down) right var(--faded-space-2) center / var(--faded-chevron-size) no-repeat;
+    mask: var(--faded-icon-chevron-down) right var(--faded-space-2) center / var(--faded-chevron-size) no-repeat;
+}
+
+html body.v6.checkout .checkout_content .dselect_container button:is(.trigger:hover, .activetrigger) {
+    background: var(--faded-bg-hover);
+}
+
+/* "Continue" and "Purchase": calm Faded smoked-light pill */
+html body.v6.checkout :is(#submit_payment_info_btn, #purchase_button_bottom).btnv6_green_white_innerfade,
+html body.v6.checkout :is(#submit_payment_info_btn, #purchase_button_bottom).btnv6_green_white_innerfade > span {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    text-shadow: none;
+}
+
+html body.v6.checkout :is(#submit_payment_info_btn, #purchase_button_bottom).btnv6_green_white_innerfade {
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.checkout :is(#submit_payment_info_btn, #purchase_button_bottom).btnv6_green_white_innerfade > span {
+    padding: 0 var(--faded-space-5);
+    background: transparent;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6.checkout :is(#submit_payment_info_btn, #purchase_button_bottom).btnv6_green_white_innerfade:hover {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: var(--faded-shadow-cta-hover);
+    color: var(--faded-cta-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Review and receipt (screenshots 32, 36; captured 2026-10-27 — the receipt
+   step is in the same page, hidden until the purchase).checkout_steam_rewards_banner — "You'll get / You got Steam Points"
+       (a blue PNG with a #30538a border; the figures #reward_points_to_earn /
+       #reward_points_earned — a blue gradient clipped to the text)
+     .purchase_summary_area, .receipt_body, .checkout_receipt_gift_detail (black 20 %)
+     .payment_method_review_method_label — "My Steam Wallet" (#8bc53f)
+     #accept_ssa — the native checkbox (blue)
+   -------------------------------------------------------------------------- */
+
+html body.v6.checkout .checkout_steam_rewards_banner {
+    margin: var(--faded-space-3) 0 0;
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-accent-bg);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6.checkout .checkout_steam_rewards_banner :is(.congratulations, #reward_points_to_earn, #reward_points_earned) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+html body.v6.checkout .checkout_steam_rewards_banner .congratulations {
+    color: var(--faded-fg);
+}
+
+html body.v6.checkout .checkout_steam_rewards_banner :is(#reward_points_to_earn, #reward_points_earned) {
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6.checkout .checkout_steam_rewards_banner .balance {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6.checkout :is(.purchase_summary_area, .receipt_body, .checkout_receipt_gift_detail) {
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6.checkout .receipt_confirmation_label {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6.checkout .receipt_confirmation_data {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6.checkout .payment_method_review_method_label {
+    color: var(--faded-ok);
+}
+
+html body.v6.checkout #accept_ssa {
+    accent-color: var(--faded-accent);
+    color-scheme: dark;   /* unchecked: a dark box instead of the white native one */
+}
+
+/* The review column (author 2026-10-27: buttons, forms and spacing like the
+   cart).checkout_review_cart_item (an item, black 20 %, 3 px apart),
+   .checkout_content.confirm (the totals, the payment method + agreement —
+   black 20 %, square, 4 px apart), .cart_totals_area (16 px more inside the
+   16 px block), .cart_total_rule (#7092a5) / .rule (#194660) — dividers */
+html body.v6.checkout :is(.checkout_review_cart_item, .checkout_content.confirm) {
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* Steam lays the row out with floats and top paddings (16 / 23 px) under a
+   77 px min-height — the cover and the title sat high. A centered flex row. */
+html body.v6.checkout .checkout_review_cart_item {
+    display: flex;
+    align-items: center;
+    gap: var(--faded-space-4);
+    min-height: 0;
+    margin: 0 0 var(--faded-space-2);
+    padding: var(--faded-space-2);
+}
+
+html body.v6.checkout .checkout_review_cart_item > :is(.checkout_review_item_img, .checkout_review_item_desc, .checkout_review_item_price) {
+    float: none;
+    padding: 0;
+}
+
+html body.v6.checkout .checkout_review_cart_item > .checkout_review_item_desc {
+    flex: 1;
+    order: 1;
+}
+
+html body.v6.checkout .checkout_review_cart_item > .checkout_review_item_price {
+    order: 2;
+}
+
+/* "Purchase": no empty strip under it; the e-mail note off the card */
+html body.v6.checkout #purchase_button_container_bottom {
+    padding-bottom: 0;
+}
+
+html body.v6.checkout .checkout_footer_notes {
+    margin-top: var(--faded-space-3);
+}
+
+html body.v6.checkout .checkout_review_item_img img {
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6.checkout .checkout_content.confirm {
+    margin-top: var(--faded-space-3);
+    padding: var(--faded-space-2);
+}
+
+html body.v6.checkout .checkout_content.confirm .cart_totals_area {
+    margin: 0;
+    padding: 0;
+}
+
+html body.v6.checkout :is(.cart_total_rule, .checkout_content .rule) {
+    height: 1px;
+    border: none;
+    background: var(--faded-divider);
+}
+
+html body.v6.checkout .review_row_label {
+    color: var(--faded-fg-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   The card (author 2026-10-13). The real
+   component fills the card with what you type — that needs JS, which never runs
+   on checkout, and CSS cannot read field values. So the card follows the focus
+   only: the number row, the holder or the expiry lights up while that field is
+   focused, and the card turns over for the security code. It shows placeholders
+   only — no field value is read or drawn anywhere.
+     Front — .rightcol::before (in the flow, as wide as the column, card
+     proportions), back — .rightcol::after laid over it; the art is
+     --faded-card-art-* (colors.css), the focus frame is a separate background
+     layer moved by --faded-card-focus-* (percentages — the art scales with the card).
+     Shown while the card fields are on the page. No check of #credit_card_row's
+     inline style: a :has() with a [style] attribute selector made the browser
+     re-check it on every inline style change anywhere — the store home (whose
+     carousels and cursor effects write styles every frame) dropped from ~165 to
+     ~40 fps (2026-10-13).
+   -------------------------------------------------------------------------- */
+
+/* The defaults — a low-specificity rule, so the focus rules below always win
+   (the card rules carry :has(#id) and are much stronger) */
+html body.v6.checkout .rightcol {
+    --faded-card-focus-x: 50%;
+    --faded-card-focus-y: 50%;
+    --faded-card-focus-w: 0%;
+    --faded-card-focus-h: 0%;
+    --faded-card-turn-front: 0deg;
+    --faded-card-turn-back: 180deg;
+}
+
+html body.v6.checkout:has(#card_number) .rightcol {
+    position: relative;
+    perspective: var(--faded-card-perspective);
+}
+
+html body.v6.checkout:has(#card_number) .rightcol::before,
+html body.v6.checkout:has(#card_number) .rightcol::after {
+    content: "";
+    aspect-ratio: var(--faded-card-ratio);
+    border-radius: var(--faded-radius-xl);
+    backface-visibility: hidden;
+    box-shadow: var(--faded-shadow-card), 0 18px 40px var(--faded-accent-haze);
+    transition:
+        transform var(--faded-card-flip) var(--faded-ease),
+        background-position var(--faded-dur-base) var(--faded-ease),
+        background-size var(--faded-dur-base) var(--faded-ease);
+    pointer-events: none;
+}
+
+/* The front: in the flow, as wide as the "Payment methods" block below */
+html body.v6.checkout:has(#card_number) .rightcol::before {
+    display: block;
+    margin-bottom: var(--faded-space-5);
+    background:
+        var(--faded-card-art-focus) var(--faded-card-focus-x) var(--faded-card-focus-y) / var(--faded-card-focus-w) var(--faded-card-focus-h) no-repeat,
+        var(--faded-card-art-front) 0 0 / 100% 100% no-repeat,
+        var(--faded-card-sheen),
+        var(--faded-card-face);
+    transform: rotateY(var(--faded-card-turn-front));
+}
+
+/* The back: laid exactly over the front */
+html body.v6.checkout:has(#card_number) .rightcol::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    background:
+        var(--faded-card-art-back) 0 0 / 100% 100% no-repeat,
+        var(--faded-card-sheen),
+        var(--faded-card-back-face);
+    transform: rotateY(var(--faded-card-turn-back));
+}
+
+/* Which zone lights up. The art is drawn on a 300 × 188 card; a background
+   position P % puts the frame at P % of (card − frame), so x / (300 − w) and
+   y / (188 − h) give the same spot at any card width */
+html body.v6.checkout:has(#card_number:focus) .rightcol {
+    --faded-card-focus-x: 50%;        /* x 16, w 268 */
+    --faded-card-focus-y: 67.53%;     /* y 104, h 34 */
+    --faded-card-focus-w: 89.33%;
+    --faded-card-focus-h: 18.09%;
+}
+
+html body.v6.checkout:has(:is(#first_name, #last_name):focus) .rightcol {
+    --faded-card-focus-x: 9.76%;      /* x 16, w 136 */
+    --faded-card-focus-y: 92.11%;     /* y 140, h 36 */
+    --faded-card-focus-w: 45.33%;
+    --faded-card-focus-h: 19.15%;
+}
+
+html body.v6.checkout:has(:is(#expiration_month_trigger, #expiration_year_trigger):is(:focus, .activetrigger)) .rightcol {
+    --faded-card-focus-x: 92.45%;     /* x 196, w 88 */
+    --faded-card-focus-y: 92.11%;
+    --faded-card-focus-w: 29.33%;
+    --faded-card-focus-h: 19.15%;
+}
+
+/* The security code: the card turns over */
+html body.v6.checkout:has(#security_code:focus) .rightcol {
+    --faded-card-turn-front: -180deg;
+    --faded-card-turn-back: 0deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body.v6.checkout .rightcol::before,
+    html body.v6.checkout .rightcol::after {
+        transition: none;
+    }
+}

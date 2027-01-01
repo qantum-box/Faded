@@ -1,0 +1,784 @@
+/* ==========================================================================
+   sections/community-gamecards.css — Faded Gamecards v2
+   Strictly isolated to html.faded-comm-gamecards (/id|profiles/<user>/gamecards/<appid>).
+   Does NOT affect /badges/ (html.faded-comm-badges remains untouched).
+   Guardrails: 0 backdrop-filter: blur(, 0 filter: blur(, 0 transition: all,
+   0 will-change, 0 root :has(), 0 raw white overlays (derived from --faded-ink).
+   ========================================================================== */
+
+html.faded-comm-gamecards {
+    --faded-gc-ink-dim: rgb(from var(--faded-ink) r g b / 0.44);
+    --faded-gc-ink-soft: rgb(from var(--faded-ink) r g b / 0.58);
+    --faded-gc-ink-mid: rgb(from var(--faded-ink) r g b / 0.76);
+    --faded-gc-ink-hi: rgb(from var(--faded-ink) r g b / 0.90);
+    --faded-gc-surface-low: rgb(from var(--faded-ink) r g b / 0.055);
+    --faded-gc-surface: rgb(from var(--faded-ink) r g b / 0.07);
+    --faded-gc-surface-hover: rgb(from var(--faded-ink) r g b / 0.115);
+    --faded-gc-surface-active: rgb(from var(--faded-ink) r g b / 0.15);
+    --faded-gc-cta-primary: rgb(from var(--faded-ink) r g b / 0.135);
+    --faded-gc-cta-primary-hover: rgb(from var(--faded-ink) r g b / 0.205);
+    --faded-gc-cta-craft: rgb(from var(--faded-ink) r g b / 0.165);
+    --faded-gc-cta-craft-hover: rgb(from var(--faded-ink) r g b / 0.245);
+    --faded-gc-card-border: rgb(from var(--faded-ink) r g b / 0.06);
+    --faded-gc-card-border-hover: rgb(from var(--faded-ink) r g b / 0.11);
+    --faded-gc-bar-bg: rgba(17, 18, 22, 0.91);
+    --faded-gc-card-bg: rgba(16, 17, 21, 0.84);
+    --faded-gc-card-bg-hover: rgba(21, 23, 28, 0.90);
+    --faded-gc-shadow-bar: 0 12px 32px rgba(0, 0, 0, 0.34);
+    --faded-gc-shadow-card: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+html.faded-comm-gamecards::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html.faded-comm-gamecards body,
+html.faded-comm-gamecards body.flat_page,
+html.faded-comm-gamecards .pagecontent,
+html.faded-comm-gamecards .maincontent {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat.faded-comm-gamecards::before {
+    background: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+/* Ready state: neutralize legacy containers so #faded-gc-shell is the sole visual surface */
+html.faded-comm-gamecards.faded-gc-ready .profile_small_header_bg {
+    display: none !important;
+}
+
+html.faded-comm-gamecards.faded-gc-ready body,
+html.faded-comm-gamecards.faded-gc-ready body.flat_page,
+html.faded-comm-gamecards.faded-gc-ready .responsive_page_frame,
+html.faded-comm-gamecards.faded-gc-ready .responsive_page_content,
+html.faded-comm-gamecards.faded-gc-ready .responsive_page_template_content,
+html.faded-comm-gamecards.faded-gc-ready .pagecontent,
+html.faded-comm-gamecards.faded-gc-ready .maincontent,
+html.faded-comm-gamecards.faded-gc-ready #BG_bottom {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+html.faded-comm-gamecards.faded-gc-ready .badge_row.badge_gamecard_page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+html.faded-comm-gamecards.faded-gc-ready .badge_row.badge_gamecard_page:hover {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-comm-gamecards.faded-gc-ready .badge_row.badge_gamecard_page > .badge_row_inner {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+html.faded-comm-gamecards.faded-gc-ready .badge_row.badge_gamecard_page :is(
+    .badge_title_row,
+    .badge_title_rule,
+    .badge_content.gamecard_details,
+    .badge_detail_tasks_rule,
+    .badge_detail_tasks,
+    .badge_detail_tasks.footer,
+    .game_cards_clear
+) {
+    display: none !important;
+}
+
+/* Main v2 shell */
+html.faded-comm-gamecards #faded-gc-shell {
+    box-sizing: border-box;
+    width: min(calc(100% - 64px), 1660px);
+    max-width: 1660px;
+    margin: 0 auto;
+    padding: 52px 0 56px;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    position: relative;
+    z-index: 2;
+}
+
+/* Header */
+html.faded-comm-gamecards .faded-gc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+html.faded-comm-gamecards .faded-gc-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+html.faded-comm-gamecards .faded-gc-avatar-link {
+    display: block;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    background: var(--faded-gc-surface);
+}
+
+html.faded-comm-gamecards .faded-gc-avatar {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: none;
+    box-shadow: none;
+}
+
+html.faded-comm-gamecards .faded-gc-heading-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.faded-comm-gamecards .faded-gc-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faded-gc-ink-soft);
+    line-height: 1.25;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-comm-gamecards .faded-gc-breadcrumb a {
+    color: var(--faded-gc-ink-soft);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-breadcrumb a:hover {
+    color: var(--faded-fg);
+}
+
+html.faded-comm-gamecards .faded-gc-sep {
+    color: var(--faded-gc-ink-dim);
+    user-select: none;
+}
+
+html.faded-comm-gamecards .faded-gc-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+html.faded-comm-gamecards .faded-gc-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--faded-fg);
+    border: none;
+}
+
+html.faded-comm-gamecards .faded-gc-count {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--faded-gc-ink-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.faded-comm-gamecards .faded-gc-drop-help {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--faded-gc-ink-soft);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-drop-help:hover {
+    color: var(--faded-fg);
+    background: var(--faded-gc-surface-low);
+}
+
+/* Matte Summary Bar (~68px, borderless, zero blur) */
+html.faded-comm-gamecards .faded-gc-bar {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 14px 28px;
+    min-height: 68px;
+    padding: 12px 20px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--faded-gc-bar-bg);
+    box-shadow: var(--faded-gc-shadow-bar);
+}
+
+html.faded-comm-gamecards .faded-gc-badge-id {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+html.faded-comm-gamecards .faded-gc-badge-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faded-gc-ink-soft);
+}
+
+html.faded-comm-gamecards .faded-gc-badge-icon img {
+    display: block;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+html.faded-comm-gamecards .faded-gc-badge-icon svg {
+    display: block;
+    width: 40px;
+    height: 40px;
+}
+
+html.faded-comm-gamecards .faded-gc-badge-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+html.faded-comm-gamecards .faded-gc-badge-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--faded-fg);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-comm-gamecards .faded-gc-badge-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faded-gc-ink-soft);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Unboxed typographic stats */
+html.faded-comm-gamecards .faded-gc-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    flex: 0 0 auto;
+    margin-left: 8px;
+}
+
+html.faded-comm-gamecards .faded-gc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+html.faded-comm-gamecards .faded-gc-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--faded-gc-ink-dim);
+    line-height: 1.2;
+}
+
+html.faded-comm-gamecards .faded-gc-stat-val-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+html.faded-comm-gamecards .faded-gc-stat-val {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--faded-fg);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.faded-comm-gamecards .faded-gc-progress {
+    width: 96px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+    overflow: hidden;
+}
+
+html.faded-comm-gamecards .faded-gc-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: rgb(from var(--faded-ink) r g b / 0.44);
+}
+
+/* Right actions inside matte bar */
+html.faded-comm-gamecards .faded-gc-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+html.faded-comm-gamecards .faded-gc-btn,
+html.faded-comm-gamecards .faded-gc-actions .badge_craft_button {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: var(--faded-gc-surface-low) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-gc-ink-hi) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-btn:hover {
+    background: var(--faded-gc-surface-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-comm-gamecards .faded-gc-btn.is-primary {
+    background: var(--faded-gc-cta-primary) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-comm-gamecards .faded-gc-btn.is-primary:hover {
+    background: var(--faded-gc-cta-primary-hover) !important;
+}
+
+html.faded-comm-gamecards .faded-gc-actions .badge_craft_button {
+    background: var(--faded-gc-cta-craft) !important;
+    color: var(--faded-fg) !important;
+    font-weight: 600 !important;
+}
+
+html.faded-comm-gamecards .faded-gc-actions .badge_craft_button:hover {
+    background: var(--faded-gc-cta-craft-hover) !important;
+}
+
+html.faded-comm-gamecards .faded-gc-actions .badge_craft_button > div {
+    padding: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    background: transparent !important;
+}
+
+/* Filter tabs */
+html.faded-comm-gamecards .faded-gc-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+html.faded-comm-gamecards .faded-gc-tab {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 7px;
+    background: var(--faded-gc-surface);
+    color: var(--faded-gc-ink-mid);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-tab:hover {
+    background: var(--faded-gc-surface-hover);
+    color: var(--faded-fg);
+}
+
+html.faded-comm-gamecards .faded-gc-tab.is-active {
+    background: var(--faded-gc-surface-active);
+    color: var(--faded-fg);
+}
+
+/* 4-column responsive split card grid */
+html.faded-comm-gamecards .faded-gc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+html.faded-comm-gamecards .faded-gc-card {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(112px, 41%) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+    min-width: 0;
+    border-radius: 14px;
+    border: 1px solid var(--faded-gc-card-border);
+    background: var(--faded-gc-card-bg);
+    box-shadow: var(--faded-gc-shadow-card);
+    contain: layout style paint;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-card:hover {
+    background: var(--faded-gc-card-bg-hover);
+    border-color: var(--faded-gc-card-border-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-card[hidden] {
+    display: none !important;
+}
+
+html.faded-comm-gamecards .faded-gc-art {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 194 / 228;
+    border-radius: 9px;
+    overflow: hidden;
+    background: rgba(10, 11, 15, 0.72);
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+html.faded-comm-gamecards .faded-gc-art.is-zoomable {
+    cursor: pointer;
+}
+
+html.faded-comm-gamecards .faded-gc-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 9px;
+    border: none;
+    transition: opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-card.is-unowned .faded-gc-art img {
+    opacity: 0.62;
+    filter: saturate(0.62);
+}
+
+html.faded-comm-gamecards .faded-gc-card.is-unowned:hover .faded-gc-art img {
+    opacity: 0.78;
+}
+
+html.faded-comm-gamecards .faded-gc-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 2px 0;
+}
+
+html.faded-comm-gamecards .faded-gc-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+html.faded-comm-gamecards .faded-gc-series {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--faded-gc-ink-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-comm-gamecards .faded-gc-pill {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: none;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-gc-ink-hi);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.faded-comm-gamecards .faded-gc-pill.is-owned {
+    background: rgba(68, 122, 94, 0.28);
+    color: var(--faded-fg);
+}
+
+html.faded-comm-gamecards .faded-gc-pill.is-crafted {
+    background: rgb(from var(--faded-ink) r g b / 0.12);
+    color: var(--faded-fg);
+}
+
+html.faded-comm-gamecards .faded-gc-card-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--faded-fg);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+html.faded-comm-gamecards .faded-gc-inv {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--faded-gc-ink-soft);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 14px;
+}
+
+html.faded-comm-gamecards .faded-gc-market-btn {
+    box-sizing: border-box;
+    margin-top: auto;
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 7px;
+    background: var(--faded-gc-surface);
+    color: var(--faded-gc-ink-hi);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 34px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-comm-gamecards .faded-gc-market-btn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.13);
+    color: var(--faded-fg);
+}
+
+/* Empty filtered state */
+html.faded-comm-gamecards .faded-gc-empty {
+    grid-column: 1 / -1;
+    padding: 48px 24px;
+    text-align: center;
+    border-radius: 14px;
+    border: 1px solid var(--faded-gc-card-border);
+    background: var(--faded-gc-card-bg);
+    color: var(--faded-gc-ink-soft);
+    font-size: 14px;
+}
+
+/* Preserved native Steam secondary sections (friends with cards, earned, seasonal, favorite) */
+html.faded-comm-gamecards .faded-gc-extras {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+html.faded-comm-gamecards .faded-gc-extras[hidden] {
+    display: none !important;
+}
+
+html.faded-comm-gamecards .faded-gc-extra-card {
+    padding: 18px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--faded-gc-card-border);
+    background: var(--faded-gc-card-bg);
+    color: var(--faded-gc-ink-mid);
+    font-family: var(--faded-font-ui);
+}
+
+html.faded-comm-gamecards .faded-gc-extra-card :is(.badge_friendswithgamecards_section, .badge_friends_have_earned, .badge_details_set_favorite) {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+html.faded-comm-gamecards .faded-gc-extra-card .badge_gamecard_seasonalnotice {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.05) !important;
+    color: var(--faded-fg) !important;
+    padding: 10px 14px !important;
+}
+
+html.faded-comm-gamecards .faded-gc-extra-card a:not(.btn_grey_black):not(.btn_medium):not(.btn_small_thin) {
+    color: var(--faded-fg);
+    text-decoration: none;
+}
+
+html.faded-comm-gamecards .faded-gc-extra-card a:not(.btn_grey_black):not(.btn_medium):not(.btn_small_thin):hover {
+    text-decoration: underline;
+}
+
+/* Flat / Minimalist theme parity */
+html.faded-color-flat.faded-comm-gamecards .faded-gc-bar {
+    background: var(--faded-bg-elevated);
+    box-shadow: none;
+    border: 1px solid var(--faded-border);
+}
+
+html.faded-color-flat.faded-comm-gamecards .faded-gc-card,
+html.faded-color-flat.faded-comm-gamecards .faded-gc-extra-card {
+    background: var(--faded-bg-raised);
+    border-color: var(--faded-border);
+    box-shadow: none;
+}
+
+html.faded-comm-gamecards :is(a, button):focus-visible {
+    outline: 2px solid rgb(from var(--faded-ink) r g b / 0.45);
+    outline-offset: 2px;
+}
+
+/* Responsive breakpoints: 4 / 3 / 2 / 1 columns (keeps every card >= ~340px) */
+@media (max-width: 1500px) {
+    html.faded-comm-gamecards .faded-gc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1240px) {
+    html.faded-comm-gamecards .faded-gc-bar {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 1120px) {
+    html.faded-comm-gamecards #faded-gc-shell {
+        width: calc(100% - 32px);
+    }
+
+    html.faded-comm-gamecards .faded-gc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html.faded-comm-gamecards .faded-gc-actions {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 730px) {
+    html.faded-comm-gamecards .faded-gc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    html.faded-comm-gamecards .faded-gc-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    html.faded-comm-gamecards .faded-gc-stats {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.faded-comm-gamecards .faded-gc-card,
+    html.faded-comm-gamecards .faded-gc-tab,
+    html.faded-comm-gamecards .faded-gc-btn,
+    html.faded-comm-gamecards .faded-gc-market-btn,
+    html.faded-comm-gamecards .faded-gc-drop-help {
+        transition-duration: 0ms;
+    }
+}

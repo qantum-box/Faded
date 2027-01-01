@@ -1,0 +1,528 @@
+/* ==========================================================================
+   sections/millennium.css — Millennium's own pages in the main window
+   (backlog 6, 2026-10-20). Imported by main.css.
+
+   Captured 2026-10-20 (Millennium v3.6.2):
+     the settings route /millennium/settings (Steam menu → "Millennium") —
+       .MillenniumSettings.PagedSettingsDialog > … .DialogBody (the scroller):
+       General, Themes, Quick CSS, Plugins, Updates, Logs;
+     the library manager sidebar (Steam menu → "Millennium Library Manager") —
+       .MillenniumDesktopSidebar_Overlay + .MillenniumDesktopSidebar
+       (_Title, _Content > .PanelSection, _LibraryItemButton, _Editor > _EditorHeader).
+   ========================================================================== */
+
+/* --- Settings pages ---------------------------------------------------------- */
+
+@font-face {
+    font-family: "Unbounded";
+    src: url("../assets/fonts/Unbounded-Variable.ttf") format("truetype");
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* The floating add / downloads / friends buttons (sections/library.css) hang
+   over every page of the window — the last rows ran under them */
+html body .MillenniumSettings.PagedSettingsDialog .DialogBody {
+    padding-bottom: var(--faded-dock-clearance);
+}
+
+/* Steam's .DialogContent sets "Motiva Sans" on the page — our face */
+html .MillenniumSettings .PagedSettingsDialog_PageContent {
+    font-family: var(--faded-font-ui);
+}
+
+/* Plugins / Themes: the version and the memory / CPU chips after a name
+   (Millennium: white 5 % with 4 px corners, gray #969696) — mono pills */
+html .MillenniumSettings :is(.MillenniumItem_Version, .MillenniumPlugins_Metrics) > span {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface);
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    box-shadow: none;
+}
+
+/* Logs: a plugin per full-width button, the name centered — a list row */
+html .MillenniumSettings .MillenniumLogs_LogItemButton {
+    justify-content: flex-start !important;   /* .MillenniumButton: center !important */
+    padding-inline: var(--faded-space-4);
+    text-align: start;
+}
+
+/* Quick CSS "Status: loaded" — a check painted fill=green */
+html .MillenniumSettings .FieldIcon svg path[fill="green"] {
+    fill: var(--faded-ok);
+}
+
+/* General, About: versions and build dates — mono */
+html .MillenniumSettings .FieldChildrenInner {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+    color: var(--faded-fg-muted);
+}
+
+/* Updates: "Released: <date>" / "Changes:" + the notes (markdown) */
+html .MillenniumSettings .MillenniumUpdates_Description b {
+    font-family: var(--faded-font-ui);   /* Steam's own b rule: Motiva Sans */
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg-muted);
+}
+
+html .MillenniumSettings .MillenniumUpdates_Description > div > div:first-child {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+}
+
+html .MillenniumSettings .MillenniumUpdates_Description > div > div:last-child > div {
+    margin-top: var(--faded-space-2);
+    padding: var(--faded-space-2) var(--faded-space-3);
+    border-radius: 4px;
+    background: var(--faded-bg-elevated);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+}
+
+html .MillenniumSettings .MillenniumUpdates_Description p {
+    margin: var(--faded-space-1) 0;
+}
+
+/* --- The library manager sidebar ---------------------------------------------- */
+/* Millennium paints it from two variables of its own (--sidebar-bg #171d25, also
+   the glow under the editor header; --sidebar-width 350px) — set ours. Opaque,
+   like our panels; a hairline on the edge toward the page. */
+html .MillenniumDesktopSidebar {
+    --sidebar-bg: var(--faded-bg-elevated);
+    --sidebar-width: var(--faded-millennium-sidebar-width);
+    color: var(--faded-fg-muted);
+    box-shadow:
+        inset var(--faded-hairline) 0 0 0 var(--faded-border),
+        var(--faded-shadow-menu);
+    color-scheme: dark;   /* plugins' plain browser controls (select lists, scrollbars) */
+}
+
+/* Steam's modal black 80 % behind it */
+html .MillenniumDesktopSidebar_Overlay {
+    background: var(--faded-scrim);
+}
+
+/* The title strip: Steam's .Panel #0e141b, also its glow over the scrolled list */
+html .MillenniumDesktopSidebar_Title.Panel {
+    background: var(--sidebar-bg);   /* sticky — the list scrolls under it */
+    box-shadow: 0 0 7px 12px var(--sidebar-bg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+}
+
+/* "Plugin settings" / "Theme settings" — a caption like our settings subheadings */
+html .MillenniumDesktopSidebar .PanelSectionTitle {
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+/* The list: a theme / plugin per row, text at the start */
+html .MillenniumDesktopSidebar .MillenniumDesktopSidebar_LibraryItemButton {
+    gap: var(--faded-space-2);
+    border-radius: 4px;
+    font-weight: var(--faded-weight-medium);
+}
+
+/* No settings (Extendium, Recent Chats…) */
+html .MillenniumDesktopSidebar .MillenniumDesktopSidebar_LibraryItemButton.Disabled {
+    background: var(--faded-transparent);
+    color: var(--faded-fg-subtle);
+}
+
+/* The editor: a setting row — Steam's #23262e plate with 2 px corners. The
+   label and the control share the first line, the description runs below
+   across the whole row (the left column made way for the control and wrapped
+   every description into a narrow strip). */
+html .MillenniumDesktopSidebar .Field {
+    flex-wrap: wrap;
+    column-gap: var(--faded-space-3);
+    padding: var(--faded-space-2);
+    border-radius: 12px;
+    background: var(--faded-surface);
+}
+
+html .MillenniumDesktopSidebar .Field .FieldLeftColumn {
+    display: contents;
+}
+
+html .MillenniumDesktopSidebar .Field .FieldLabelRow {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+html .MillenniumDesktopSidebar .Field .FieldRightColumn {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+html .MillenniumDesktopSidebar .Field .FieldDescription {
+    order: 1;
+    flex: 1 0 100%;
+    margin-top: var(--faded-space-1);
+}
+
+html .MillenniumDesktopSidebar .FieldLabel {
+    color: var(--faded-fg);
+}
+
+html .MillenniumDesktopSidebar .FieldDescription {
+    color: var(--faded-fg-subtle);
+}
+
+html .MillenniumDesktopSidebar .Field.faded-gradient-locked {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
+
+html .MillenniumDesktopSidebar .Field.faded-gradient-locked .FieldRightColumn,
+html .MillenniumDesktopSidebar .Field.faded-gradient-locked :is(input, button, select, .DialogDropDown) {
+    pointer-events: none;
+    filter: grayscale(0.75);
+}
+
+html .MillenniumDesktopSidebar .Field.faded-gradient-locked::after {
+    content: attr(data-faded-lock-note);
+    order: 2;
+    flex: 0 0 auto;
+    margin-top: var(--faded-space-2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg-muted);
+    font-size: 11px;
+    font-weight: var(--faded-weight-medium);
+}
+
+/* Plugins that draw plain browser controls (HLTB: checkboxes, a select) */
+html .MillenniumDesktopSidebar input[type="checkbox"] {
+    accent-color: var(--faded-accent);
+}
+
+html .MillenniumDesktopSidebar select {
+    padding: var(--faded-space-1) var(--faded-space-2);
+    border: none;
+    border-radius: 4px;
+    background: var(--faded-bg-raised);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    box-shadow: none;
+}
+
+html .MillenniumDesktopSidebar input:is([type="text"], [type="number"], :not([type])) {
+    border: none;
+    border-radius: 4px;
+    background: var(--faded-bg-raised);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+}
+
+/* A plugin's own section heading and its note, styled inline (HLTB: 16 px bold
+   caps; the note #8f98a0 over a white 10 % line) — as our captions */
+html .MillenniumDesktopSidebar_EditorContent > div[style*="text-transform: uppercase"] {
+    font-size: var(--faded-text-label) !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    letter-spacing: var(--faded-tracking-label) !important;
+    color: var(--faded-fg-subtle);
+}
+
+html .MillenniumDesktopSidebar_EditorContent > div[style*="border-bottom"] {
+    color: var(--faded-fg-subtle) !important;
+    border-color: transparent!important;
+}
+
+/* --- Color swatches ----------------------------------------------------------- */
+/* input.MillenniumColorPicker[type=color] — the theme's Colors page and
+   "Override accent color" on General: square, no edge */
+html input.MillenniumColorPicker {
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: var(--faded-transparent);
+    cursor: pointer;
+}
+
+html input.MillenniumColorPicker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+html input.MillenniumColorPicker::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+/* --- The "MILLENNIUM" title ------------------------------------------------------ */
+/* Unbounded 800 (author 2026-10-20) over our gradient heading (sections/settings.css) */
+html .MillenniumSettings .PagedSettingsDialog_Title {
+    font-family: var(--faded-font-heavy);
+    font-size: var(--faded-text-heavy-title);
+    font-weight: var(--faded-weight-heavy);
+    letter-spacing: var(--faded-tracking-heavy);
+    white-space: nowrap;
+}
+
+/* --- The Quick CSS editor window ----------------------------------------------- */
+/* (captured 2026-10-20) a popup window: .MillenniumQuickCss_Popup > … >
+   .DialogContent.GenericConfirmDialog (Steam #25282e, Motiva Sans) >
+   .DialogHeader + form.MillenniumQuickCss_CodeEditor > .cm-editor (CodeMirror 6,
+   a VS Code Dark look: #1e1e1e, gutters #838383, white 6 % active line). The
+   syntax colors are CodeMirror's generated classes (ͼ1l…) — left as they are. */
+html .MillenniumQuickCss_Popup .DialogContent {
+    background: var(--faded-bg-elevated);
+    font-family: var(--faded-font-ui);
+}
+
+html .MillenniumQuickCss_Popup .DialogHeader {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    color: var(--faded-fg);
+}
+
+html .MillenniumQuickCss_Popup .cm-editor {
+    border-radius: 4px;
+    background: var(--faded-bg-base);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+    box-shadow: none;
+    overflow: hidden;
+}
+
+html .MillenniumQuickCss_Popup .cm-editor .cm-scroller {
+    font-family: inherit;
+}
+
+html .MillenniumQuickCss_Popup .cm-editor .cm-gutters {
+    border: none;
+    background: var(--faded-bg-base);
+    color: var(--faded-fg-subtle);
+}
+
+html .MillenniumQuickCss_Popup .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+    background: var(--faded-surface);
+}
+
+html .MillenniumQuickCss_Popup .cm-editor .cm-activeLineGutter {
+    color: var(--faded-fg);
+}
+
+html .MillenniumQuickCss_Popup .cm-editor .cm-cursor {
+    border-color: transparent;
+}
+
+html .MillenniumQuickCss_Popup .cm-editor .cm-selectionBackground,
+html .MillenniumQuickCss_Popup .cm-editor.cm-focused .cm-selectionBackground {
+    background: var(--faded-accent-soft);
+}
+
+/* --- Notification live preview card (Notifications tab) --------------------- */
+html .MillenniumDesktopSidebar .faded-notif-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: var(--faded-surface);
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-label {
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 68px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    contain: layout style paint;
+    isolation: isolate;
+    border-radius: var(--faded-radius-md, 8px);
+    background: color-mix(in oklab, var(--faded-bg-elevated, #121216) 92%, transparent);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06);
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="minimal"] {
+    background: var(--faded-bg-elevated);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.05);
+    box-shadow: none;
+    border-radius: 4px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="accent"] {
+    background: color-mix(in oklab, var(--faded-accent) 8%, var(--faded-bg-elevated));
+    border: 1px solid color-mix(in oklab, var(--faded-accent) 24%, rgb(from var(--faded-ink) r g b / 0.08));
+    padding-left: 6px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="accent"]::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--faded-accent);
+    z-index: 3;
+    pointer-events: none;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="compact"] {
+    min-height: 50px;
+    border-radius: 6px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: clamp(15%, var(--faded-setting-notif-bg-opacity, 50%), 85%);
+    background-size: cover;
+    background-position: var(--faded-setting-notif-bg-x, 50%) var(--faded-setting-notif-bg-y, 50%);
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    object-position: var(--faded-setting-notif-bg-x, 50%) var(--faded-setting-notif-bg-y, 50%);
+    display: block;
+    pointer-events: none;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--faded-bg-base) 80%, transparent) 0%,
+        color-mix(in oklab, var(--faded-bg-base) 54%, transparent) 56%,
+        color-mix(in oklab, var(--faded-bg-base) 26%, transparent) 100%
+    );
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-bg="off"] .faded-notif-preview-bg,
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-bg="off"] .faded-notif-preview-scrim {
+    display: none;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="compact"] .faded-notif-preview-content {
+    padding: 6px 10px;
+    gap: 8px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-avatar {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: max(2px, calc(var(--faded-radius-md, 8px) - 4px));
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklab, var(--faded-accent) 24%, var(--faded-bg-raised));
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 14px;
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="minimal"] .faded-notif-preview-avatar {
+    border-radius: 2px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="compact"] .faded-notif-preview-avatar {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-title {
+    color: rgb(from var(--faded-ink) r g b / 0.96);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: var(--faded-weight-semibold);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-card[data-style="compact"] .faded-notif-preview-title {
+    font-size: 12px;
+}
+
+html .MillenniumDesktopSidebar .faded-notif-preview-sub {
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-color-flat .MillenniumDesktopSidebar .faded-notif-preview-card {
+    background: var(--faded-bg-elevated);
+}

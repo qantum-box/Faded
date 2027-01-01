@@ -1,0 +1,139 @@
+/* selectors-client.css — client-only subset of selectors.css (Library + Window Header).
+   Excludes ~145 KB of Store, News Hub, and Community WebKit rules. */
+
+/* --------------------------------------------------------------------------
+   Library (library.css)
+   -------------------------------------------------------------------------- */
+
+/* [Library] An inactive "Play" (the game is launching / unavailable).
+   Steam marks this with a class on the button's parent wrapper, the
+   .PlayButton itself has no traits. Without the rule the button would stay accent.
+   Verified: 2026-10-04, Steam rule "._1Pb6… > ._2AzIX…" (gray background).
+   How to find: rules with background on .PlayButton in DevTools.
+   Specificity (0,4,2) — like the hover from button.css; we win by order. */
+html body ._1Pb6PMh_3L5p5NzuUz0Pp9 > .PlayButton.ButtonChild,
+html body ._1Pb6PMh_3L5p5NzuUz0Pp9 > .PlayButton.ButtonChild:hover {
+    opacity: var(--faded-disabled-opacity);
+    background: var(--faded-accent-fill);
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+}
+
+html body ._1Pb6PMh_3L5p5NzuUz0Pp9 > .PlayButton.ButtonChild::after {
+    display: none;
+}
+
+/* [Library] The action button on a hovered cover (screenshot 37): Steam paints
+   the hover itself — "Update" / "Install" a blue radial (0,6,0), "Play" a green
+   one (0,5,0) — stronger than button.css. ._1aml4h4CSJbtrNbX4brUYs — the
+   disabled button (Steam keeps its own gray there). .HoversEnabled — the cover
+   capsule. Verified: 2026-10-27, Steam rule "._54Puc… .WYgDg… ._3Ajo…:hover". */
+html .HoversEnabled .LibraryItemBox .LibraryItemActionButton:hover:not(._1aml4h4CSJbtrNbX4brUYs):not(.Play),
+html .HoversEnabled .LibraryItemActionButton.Play:not(._1aml4h4CSJbtrNbX4brUYs):hover {
+    background: var(--faded-accent-fill-hover);
+}
+
+/* the main window's root container (Steam's opaque background) */
+/* the top bar / window title */
+/* the STORE / LIBRARY / COMMUNITY tabs */
+/* the left panel with the game list */
+/* a game list item (regular / selected) */
+/* [Library] An enabled toggle filter in the left panel
+   ("Sort by…", "Ready to play"). Steam paints the icon light blue
+   with the hash class "._1QFF…" (0,4,1), on hover — (0,5,1); there's no readable one.
+   Verified: 2026-10-04 from Steam's rules.
+   How to find: enable a filter, look at the .CheckboxWithImage classes. */
+html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq svg,
+html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq svg g path,
+html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq:hover svg,
+html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq:hover svg g path {
+    fill: var(--faded-accent-bright);
+}
+
+html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq {
+    background: var(--faded-accent-soft);
+}
+
+/* [Game page] Stat captions inserted by a third-party Millennium plugin
+   ("Size", "PLAYERS"; the size-on-disk and playercount-badge classes on <html>).
+   It uses Steam hash classes without readable twins._34lrt5… — the caption (like .PlayBarLabel), ._2TYV… — the value
+     (like .PlayBarDetailLabel). The gold online color is the plugin's inline
+   style, left alone. Verified: 2026-10-04. */
+html .GameStatsSection ._34lrt5-Fc3usZU6trA1P0- {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-medium);
+    letter-spacing: var(--faded-tracking-label);
+    color: var(--faded-fg-subtle);
+}
+
+html .GameStatsSection ._2TYVGoD27ZMfjRirKQNLfk {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg-muted);
+}
+
+/* [Library] A non-Steam game page: the notice "Some information about … is
+   missing, as it is a third-party mod or game…" — a header-less section whose
+   body has only a hashed class: a dashed 2 px outline with 3 px corners
+   inside our panel, min-height 120px and margin-bottom 12px — a dark band
+   under it (a report 2026-10-20). Now plain text on the panel.
+   Verified: 2026-10-20 on a test shortcut (Notepad).
+   How to find: add a non-Steam game, open its page, the box under "Play". */
+html .AppDetailsSectionContainer > .Body._1TGl52GwsFQg3CXUYvThP- {
+    margin: 0;
+    padding: var(--faded-space-4);
+    border: none;
+    border-radius: inherit;
+    min-height: 0;   /* Steam: 120 px for two lines of text */
+    justify-content: flex-start;
+    color: var(--faded-fg-muted);
+    line-height: var(--faded-leading-body);
+}
+
+/* the bottom panel (downloads, friends) */
+
+
+
+/* ==========================================================================
+   [Window header] Buttons on the right of the title bar: Family View
+   (.ParentalToggleButton), news (.AnnouncementsButton), notifications
+   (.NotificationsButton). States are hash modifiers (author's fix
+   2026-10-05: "active — in accent, otherwise as it is now")._13vrqU6oOqmmxrsZSW5O39._2lStU4uLIW5pByb98vQdpO — Family View: unlocked (green #5c7e10);
+     ._3arz-hc3FJ0QKXLPRUSaah:not(._2lStU…) — locked (red #9a3130);
+     ._5wILZhsLODVwGfcJ0hKmJ._1oEwirQksXfZ-3RWWslbAR — there is news (blue #1999ff);
+     .RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd — there are notifications (green).
+   The icon — ._34bQcTHo5QKzuujoEyU1tm (color). Steam's strength up to (0,4,0) with :not/:hover.
+   Verified: 2026-10-05 from Steam's rules (live — the neutral states).
+   ========================================================================== */
+html .TitleBar .Button.ParentalToggleButton._13vrqU6oOqmmxrsZSW5O39._2lStU4uLIW5pByb98vQdpO,
+html .TitleBar .Button.ParentalToggleButton._13vrqU6oOqmmxrsZSW5O39._2lStU4uLIW5pByb98vQdpO:hover,
+html .TitleBar .Button.AnnouncementsButton._5wILZhsLODVwGfcJ0hKmJ._1oEwirQksXfZ-3RWWslbAR,
+html .TitleBar .Button.AnnouncementsButton._5wILZhsLODVwGfcJ0hKmJ._1oEwirQksXfZ-3RWWslbAR:hover,
+html .TitleBar .Button.NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd,
+html .TitleBar .Button.NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd:not(._1QQWjaXmb1eTHZpeIhQA_5):hover {
+    background-color: var(--faded-accent-fill);
+    color: var(--faded-on-accent);
+    box-shadow: 0 0 var(--faded-space-2) var(--faded-accent-glow);
+}
+
+html .TitleBar .Button:is(.ParentalToggleButton._2lStU4uLIW5pByb98vQdpO, .AnnouncementsButton._1oEwirQksXfZ-3RWWslbAR, .NotificationsButton._3L1c8C0o_xXzPy26aoLBFd) ._34bQcTHo5QKzuujoEyU1tm {
+    color: var(--faded-on-accent);
+}
+
+/* Family View locked — an accent outline (Steam has a red fill) */
+html .TitleBar .Button.ParentalToggleButton._3arz-hc3FJ0QKXLPRUSaah:not(._2lStU4uLIW5pByb98vQdpO),
+html .TitleBar .Button.ParentalToggleButton._3arz-hc3FJ0QKXLPRUSaah:not(._2lStU4uLIW5pByb98vQdpO):hover {
+    background-color: var(--faded-accent-soft);
+    color: var(--faded-accent-bright);
+    box-shadow: none;
+}
+
+html .TitleBar .Button.ParentalToggleButton._3arz-hc3FJ0QKXLPRUSaah:not(._2lStU4uLIW5pByb98vQdpO) ._34bQcTHo5QKzuujoEyU1tm {
+    color: var(--faded-accent-bright);
+}
+

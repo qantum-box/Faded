@@ -1,0 +1,6 @@
+/* Downloads button: Off */
+html:root {
+    --faded-top-downloads-display: none;
+    --faded-bottom-downloads-display: none;
+    --faded-scrolltop-dl-bottom: calc(var(--faded-dock-inset) + 4px);
+}

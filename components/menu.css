@@ -1,0 +1,977 @@
+/* ==========================================================================
+   components/menu.css — menus, dropdowns, tooltips.
+
+   Steam menus are separate windows (Steam / View / Games…, context menus,
+   Supernav on the tabs, DialogDropDown lists). Their <html> is .ContextMenuPopup,
+   <body> is .ContextMenuPopupBody; html and body are transparent, so the
+   rounding is visible. Imported via popup.css (a Patch in skin.json).
+
+   Steam (captured via CDP 2026-10-04).contextMenu > .contextMenuContents     — the menu box
+       .contextMenuItem[.MenuItem][.disabled] — an item
+       hr.MenuItem.Separator                  — a separator
+   Steam's item hover is a light fill ".DesktopUI ._1n7W…:hover" (0,3,0),
+   for a disabled one — (0,4,0); Steam holds the box with rules up to (0,2,1),
+   so ours is html body .contextMenu.ContextMenuPosition (0,2,2).
+   Keyboard highlight is a hash class, see selectors.css.
+
+   This is the only place with a translucent surface.
+   ========================================================================== */
+
+/* Card Nav (author 2026-10-14): the box unfolds down from its
+   top edge, then the items rise one after another (below). A clip, not
+   height or scale: Steam measures the menu box (with transform) when it
+   appears and sizes the window from it — with scale(0.97) the window came
+   out ~3 % narrower than the menu and the rounded right edge was clipped
+   (2026-10-04); clip-path doesn't change the measured box. */
+@keyframes faded-menu-cascade-box {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes faded-menu-cascade-item {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes faded-menu-fade-box {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes faded-menu-fade-item {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes faded-menu-morph-slide {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--faded-menu-slide-x, 0px), -8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes faded-menu-morph-scale {
+    from {
+        transform: scale(0.985);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes faded-menu-morph-box {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--faded-menu-slide-x, 0px), -8px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes faded-menu-morph-item {
+    from {
+        opacity: 0;
+        transform: translate3d(calc(var(--faded-menu-slide-x, 0px) * 0.45), -4px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Menu box
+   -------------------------------------------------------------------------- */
+
+html.ContextMenuPopup,
+html.ContextMenuPopup body,
+html.ContextMenuPopup body.ContextMenuPopupBody,
+html.ContextMenuPopup #popup_target {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+.faded-menu,
+html body .contextMenu:is(.ContextMenuPosition, .SubMenu) {
+    padding: var(--faded-space-1);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.09);
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-surface-translucent);
+    background-clip: padding-box;
+    box-shadow: var(--faded-shadow-menu);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    overscroll-behavior: contain;
+    overflow: hidden;
+}
+
+/* Steam keeps popup windows (Supernav, Account, Root, Notifications) alive in
+   memory with .visible permanently attached even while hidden. All animations
+   below hang on html.faded-menu-open (toggled by js/menu-motion.js via
+   double-rAF on visibility/open) or non-popup inline mounts, using GPU-only
+   transform + opacity. Zero clip-path width issues, zero dead .ready selector. */
+.faded-menu,
+html:not(.faded-menu-js):not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]),
+html.faded-menu-open:not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    animation: faded-menu-cascade-box calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html.faded-menu-open:not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]):is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    animation: faded-menu-cascade-box calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Submenus (tagged by js/menu-gap.js): keep overflow visible so the
+   transparent hover bridge spans the visual gap cleanly on both sides
+   with zero dead pixels during slow or diagonal pointer movement. */
+html body .contextMenu.ContextMenuPosition[data-faded-sub] {
+    animation: none !important;
+    clip-path: none !important;
+    overflow: visible !important;
+}
+
+html body .contextMenu.ContextMenuPosition[data-faded-sub]::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    bottom: -10px;
+    width: 16px;
+    pointer-events: auto;
+    background: transparent;
+}
+
+html body .contextMenu.ContextMenuPosition[data-faded-sub="right"]::before {
+    left: -14px;
+}
+
+html body .contextMenu.ContextMenuPosition[data-faded-sub="left"]::before {
+    right: -14px;
+}
+
+/* Pre-open hold state while the popup window waits for double-rAF on the
+   live paint clock so the entrance never flashes or skips frame 0. */
+html.faded-menu-js:not(.faded-menu-open):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    opacity: 0;
+    animation: none;
+}
+
+html.faded-menu-js:not(.faded-menu-open):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]):is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    opacity: 0;
+    animation: none;
+}
+
+html.faded-menu-js:not(.faded-menu-open):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]) body .contextMenu:not([data-faded-sub]) :is(.contextMenuContents > :is(.contextMenuItem, hr.Separator), .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem)) {
+    opacity: 0;
+    animation: none;
+}
+
+/* Cascade (default): staggered GPU translate3d + opacity on items. */
+html:not(.faded-menu-js):not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]) body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html.faded-menu-open:not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]) body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator) {
+    animation: faded-menu-cascade-item calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(24ms * var(--faded-motion, 1) + var(--faded-menu-i, 0) * 18ms * var(--faded-motion, 1));
+}
+
+/* Mode 2 — Fade: calm unison dissolve (no translate, no stagger). */
+html:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]):not(.faded-menu-js):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]),
+html:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    animation: faded-menu-fade-box calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]).faded-menu-open:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    animation: faded-menu-fade-box calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]):not(.faded-menu-js) body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]).faded-menu-open body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator) {
+    animation: faded-menu-fade-item calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: 0ms;
+}
+
+/* Mode 3 — Morph: directional slide (Supernav tab index delta) + subtle scale
+   on inner contents so Steam's measured outer box width never shrinks. */
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]):not(.faded-menu-js):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]),
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    animation: faded-menu-morph-slide calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]):not(.faded-menu-js):not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) > .contextMenuContents,
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) > .contextMenuContents {
+    transform-origin: top center;
+    animation: faded-menu-morph-scale calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]).faded-menu-open:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    transform-origin: top center;
+    animation: faded-menu-morph-box calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]):not(.faded-menu-js) body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]).faded-menu-open body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator) {
+    animation: faded-menu-morph-item calc(200ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(16ms * var(--faded-motion, 1) + var(--faded-menu-i, 0) * 10ms * var(--faded-motion, 1));
+}
+
+/* Mode 4 — Off: instant display, zero animation. */
+html:is(.faded-menu-anim-off, [data-faded-menu-anim="off"]) body .contextMenu.ContextMenuPosition,
+html:is(.faded-menu-anim-off, [data-faded-menu-anim="off"]) body .contextMenu.ContextMenuPosition > .contextMenuContents,
+html:is(.faded-menu-anim-off, [data-faded-menu-anim="off"]) body .contextMenu .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:is(.faded-menu-anim-off, [data-faded-menu-anim="off"]) body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem,
+html:is(.faded-menu-anim-off, [data-faded-menu-anim="off"]) body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+html body .contextMenu .contextMenuContents > :nth-child(2) { --faded-menu-i: 1; }
+html body .contextMenu .contextMenuContents > :nth-child(3) { --faded-menu-i: 2; }
+html body .contextMenu .contextMenuContents > :nth-child(4) { --faded-menu-i: 3; }
+html body .contextMenu .contextMenuContents > :nth-child(5) { --faded-menu-i: 4; }
+html body .contextMenu .contextMenuContents > :nth-child(6) { --faded-menu-i: 5; }
+html body .contextMenu .contextMenuContents > :nth-child(7) { --faded-menu-i: 6; }
+html body .contextMenu .contextMenuContents > :nth-child(8) { --faded-menu-i: 7; }
+html body .contextMenu .contextMenuContents > :nth-child(9) { --faded-menu-i: 8; }
+html body .contextMenu .contextMenuContents > :nth-child(n + 10) { --faded-menu-i: 9; }
+
+html .contextMenu .contextMenuContents {
+    background: var(--faded-transparent);
+    border-radius: max(2px, calc(var(--faded-radius-lg) - var(--faded-space-1)));
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Items
+   -------------------------------------------------------------------------- */
+
+.faded-menu__item,
+html .contextMenu .contextMenuContents .contextMenuItem {
+    padding: var(--faded-space-2) var(--faded-space-3);
+    border-radius: max(2px, calc(var(--faded-radius-lg) - var(--faded-space-1)));
+    background: transparent;
+    color: var(--faded-fg);
+    font-size: var(--faded-text-body);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+.faded-menu__item:hover,
+html body .contextMenu .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]),
+html body.DesktopUI .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]),
+html body .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) {
+    background-image: none !important;
+    background-color: rgb(from var(--faded-ink) r g b / 0.11) !important;
+    background-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 18%, rgb(from var(--faded-ink) r g b / 0.09)) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Keep nested labels and submenu arrows razor-sharp on hover/active/focus */
+html body .contextMenu .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) *,
+html body.DesktopUI .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) * {
+    color: var(--faded-fg) !important;
+}
+
+html body .contextMenu .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) svg,
+html body .contextMenu .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) svg :is(path, polygon, polyline, rect, circle),
+html body.DesktopUI .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) svg,
+html body.DesktopUI .contextMenuItem:not(.disabled):not(.ContextMenuAction):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-, [aria-expanded="true"]) svg :is(path, polygon, polyline, rect, circle) {
+    fill: var(--faded-fg) !important;
+}
+
+html body .contextMenu .contextMenuItem.disabled,
+html body .contextMenu .contextMenuItem.disabled:is(:hover, :focus, .active, .Active, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-),
+html body.DesktopUI .contextMenuItem.disabled:is(:hover, :focus, .active, .Active, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-) {
+    background: transparent !important;
+    color: var(--faded-fg-subtle) !important;
+}
+
+/* An action item in the game context menu (right-click in the library list;
+   the menu is drawn inside the main window). Steam.ContextMenuAction
+   with an action class: "green" (.Play, .Launch, .Stream, .Connect,
+   .PlayMusic) and "blue" (.Install, .Download, .Update, .Resume…),
+   gradients (0,3,0), on hover (0,3,1), uppercase text. Captured 2026-10-06.
+   Like on the game page: "Play" is bright (--faded-play-fill),
+   other actions use the regular accent. The label isn't uppercase, like
+   the "Play" button (components/button.css). */
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction {
+    background: var(--faded-cta-bg);
+    box-shadow: var(--faded-shadow-cta);
+    color: var(--faded-cta-fg);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction:not(.disabled):is(:hover, :focus) {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: var(--faded-shadow-cta-hover);
+    color: var(--faded-cta-fg);
+}
+
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction:is(.Play, .Launch, .Stream, .Connect, .PlayMusic) {
+    background: var(--faded-cta-bg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction:is(.Play, .Launch, .Stream, .Connect, .PlayMusic):not(.disabled):is(:hover, :focus) {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction svg :is(path, polygon, rect, circle) {
+    fill: currentColor;
+}
+
+/* The action is separated from the regular items below */
+html .contextMenu .contextMenuContents .contextMenuItem.ContextMenuAction + .contextMenuItem {
+    margin-top: var(--faded-space-1);
+}
+
+/* Separator — a thin line with margins */
+.faded-menu__separator,
+html .contextMenu .contextMenuContents hr.Separator {
+    /* width: auto — Steam has width: 100% (hash (0,2,0)): together with our
+       side padding the line stuck out of the box by 16 px, Steam measured
+       the menu including it, and the window came out narrower than the box */
+    width: auto;
+    height: var(--faded-hairline);
+    margin: var(--faded-space-1) var(--faded-space-2);
+    border: none;
+    background: var(--faded-border);
+}
+
+/* The friends menus separate every item with a border-top (Steam: white 5 %);
+   on our rounded items it curved at both ends. The items are spaced and
+   highlighted on hover — no lines between them, like the other menus. */
+html .contextMenu .contextMenuContents .contextMenuItem {
+    border-top-color: var(--faded-transparent);
+}
+
+/* --------------------------------------------------------------------------
+   The "Add a Game" menu (.AddGameMenu — from the "+" button):
+   "Add a Non-Steam Game…", "Activate a Product on Steam…",
+   "Browse the Steam Store…".
+   Single-piece matte Faded menu card scoped strictly to
+   html.faded-addgame-popup (toggled by js/menu-motion.js — zero :has()).
+   -------------------------------------------------------------------------- */
+
+html.faded-addgame-popup,
+html.faded-addgame-popup body,
+html.faded-addgame-popup #popup_target {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+html.faded-addgame-popup #popup_target {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+html.faded-addgame-popup body .contextMenu.ContextMenuPosition {
+    width: 264px !important;
+    min-width: 264px !important;
+    max-width: 264px !important;
+    box-sizing: border-box !important;
+    padding: 6px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    border-radius: 12px !important;
+    background: #111216 !important;
+    background: color-mix(in srgb, var(--faded-bg-elevated, #111216) 97%, transparent) !important;
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.36) !important;
+    overflow: hidden !important;
+}
+
+html.faded-color-flat.faded-addgame-popup body .contextMenu.ContextMenuPosition {
+    background: var(--faded-bg-elevated, #111216) !important;
+}
+
+html.faded-addgame-popup .contextMenu .AddGameMenu.contextMenuContents {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    background: transparent !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+}
+
+html.faded-addgame-popup body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 41px !important;
+    height: 41px !important;
+    padding: 0 12px 0 38px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-addgame-popup body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem::before {
+    content: none !important;
+    display: none !important;
+}
+
+html.faded-addgame-popup body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    background: rgb(from var(--faded-ink) r g b / 0.72);
+    -webkit-mask: var(--faded-menu-item-icon, var(--faded-icon-plus)) center / contain no-repeat;
+    mask: var(--faded-menu-item-icon, var(--faded-icon-plus)) center / contain no-repeat;
+    pointer-events: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-addgame-popup .contextMenu .AddGameMenu > .contextMenuItem:nth-child(2) { --faded-menu-item-icon: var(--faded-icon-key); }
+html.faded-addgame-popup .contextMenu .AddGameMenu > .contextMenuItem:nth-child(3) { --faded-menu-item-icon: var(--faded-icon-store-line); }
+
+html.faded-addgame-popup body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem:not(.disabled):is(:hover, :focus, :focus-visible, :focus-within, .active, .Active, .Focused, .gpfocus, ._1Zkw8Hwe0PE-, .KeQUqD1Sdrg-, .I9gEZvVo2Eg-, .o-m6qQ4jCNo-) {
+    background-image: none !important;
+    background-color: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-addgame-popup body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem:not(.disabled):is(:hover, :focus, :focus-visible, .active, .Active, .Focused, .gpfocus)::after {
+    background: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   "Reduce motion": no entrance animation
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .faded-menu,
+    html body .contextMenu.ContextMenuPosition,
+    html body .contextMenu.ContextMenuPosition > .contextMenuContents,
+    html body .contextMenu .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+    html .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   The account menu (the "Account Menu" window, .AccountMenuPopup): Steam paints the account name
+   and the Steam wallet balance light blue #4cb4ff (hash (0,2,0)).
+   The name is light, the balance is mono in accent.
+   -------------------------------------------------------------------------- */
+
+html .AccountMenuPopup .LogoutButton .AccountName {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-medium);
+}
+
+html .AccountMenuPopup .LogoutButton .WalletBalance {
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Privacy blur inside the menu (author 2026-10-14): "Account details: <login>"
+   and "My wallet <balance>" (.LogoutButton > .AccountName / .WalletBalance) —
+   blurred until the pointer is on the item. The login here is the sign-in
+   name, not the nickname, so with the setting on at all (options/privacy-*.css,
+   which reach this window too) both are blurred. Labels stay sharp. */
+html .AccountMenuPopup .LogoutButton :is(.AccountName, .WalletBalance) {
+    filter: blur(var(--faded-privacy-menu, 0px));
+    transition: filter var(--faded-dur-base) var(--faded-ease);
+}
+
+html .AccountMenuPopup .contextMenuItem:is(:hover, :focus-visible) .LogoutButton :is(.AccountName, .WalletBalance) {
+    filter: none;
+}
+
+/* The header menus (account, notifications) stood right against the header —
+   a gap below it (author 2026-10-14). Steam sizes the menu window from the
+   box, so the gap is a see-through strip inside the box (its top padding)
+   and the plate moves to the contents below it. Not to a ::before plate:
+   Chromium didn't paint the pseudo-element while the box's clip-path
+   animated — the menu was all but transparent for the whole unfold and the
+   plate popped in at the end (author 2026-10-14; frames: alpha 0–27 → 237,
+   the Steam menu with its own plate 74 → 236 as it unfolds). */
+html:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition {
+    padding: var(--faded-header-menu-gap) 0 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--faded-transparent) !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+html:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents,
+html.Account_Menu body .contextMenu.ContextMenuPosition > .contextMenuContents.AccountMenuPopup {
+    box-sizing: border-box !important;
+    padding: var(--faded-space-2) !important;   /* 12px outer = 4px inner + 8px pad */
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 12px !important;
+    background: rgb(from var(--faded-bg-elevated) r g b / 0.96) !important;
+    background-image: none !important;
+    background-clip: padding-box !important;
+    box-shadow: var(--faded-highlight-top) !important;
+    overflow: hidden !important;
+    isolation: isolate;
+}
+
+html.Account_Menu body .contextMenu .contextMenuContents .contextMenuItem {
+    border-radius: 4px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Menu box size (verified via CDP 2026-10-04)
+
+   1. The right rounding was clipped on every menu: the box padding was added
+      to the width (content-box), while Steam sizes the menu window to the content —
+      the box came out 8 px wider than the window (916 vs 910, the account one 314 vs 308).
+   2. Tab menus ("Store", "Library"… — the "… Supernav" windows) and the account menu
+      were wider than the text: Steam sets an inline min-width (seen 908 px).
+      Steam fits the menu window to the measured box width, so
+      sizing to content gives a window as wide as the longest label + equal
+      padding on the left and right (the item padding). The inline style can only be
+      overridden with !important. Dropdowns (DialogDropDown) are left alone:
+      there min-width is the field width, as it should be.
+   -------------------------------------------------------------------------- */
+
+html body .contextMenu.ContextMenuPosition {
+    box-sizing: border-box;
+}
+
+html:is([class*="_Supernav"], .Account_Menu) body .contextMenu.ContextMenuPosition {
+    width: max-content;
+    min-width: 0 !important;
+}
+
+/* SuperNav dropdown menus (Profile, Store, Library, Community): keep the opaque
+   smoked-glass plate and rounded corners, and inherit all 4 silky animation modes
+   (Cascade / Fade / Morph / Off) without any animation kill-switch. */
+html[class*="_Supernav"] body .contextMenu.ContextMenuPosition {
+    padding: var(--faded-space-2) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 12px !important;
+    background: rgb(from var(--faded-bg-elevated) r g b / 0.96) !important;
+    background-image: none !important;
+    background-clip: padding-box !important;
+    box-shadow: var(--faded-highlight-top) !important;
+    overflow: hidden !important;
+}
+
+html[class*="_Supernav"] body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    background: transparent !important;
+    border-radius: 4px !important;
+}
+
+html[class*="_Supernav"] body .contextMenu .contextMenuContents .contextMenuItem {
+    border-radius: 4px !important;
+}
+
+html[class*="_Supernav"] body .contextMenu .contextMenuContents > :is(.contextMenuItem, hr.Separator) {
+    color: var(--faded-fg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Client tooltips (.HoverPosition > .TextToolTip; captured via
+   CDP 2026-10-04, hovering the "Downloads" gear). Steam: a light
+   plate with a radial gradient, dark text, Motiva Sans, hash (0,1,0).
+   A tooltip is one of the places with a translucent surface.
+   -------------------------------------------------------------------------- */
+
+html .HoverPosition .TextToolTip {
+    padding: var(--faded-space-1) var(--faded-space-2);
+    border: none;
+    border-radius: 4px;
+    background: var(--faded-surface-translucent);
+    box-shadow: var(--faded-shadow-menu);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-meta);
+}
+
+/* --------------------------------------------------------------------------
+   The notifications dropdown (the bell in the header; the "Notifications Menu" window,
+   screenshots 8 and 10). Inside our .contextMenu box Steam draws its own.NotificationsMenu — a 1 px #000 border, two inset shadows, square corners and
+   a gray-blue radial background. Together with our rounded box it
+   read as a double frame (author's fix 2026-10-07) — the inner one is removed.
+   Cards use the .AllNotificationsTemplate template (regular — black 20 %,
+   unread .Unread — #3d4450 with a border, hover — #474f5c), the type
+   icon and time #8b929a / #67707b, the "new" dot is green #57a11c.
+   Classes are readable names from Steam's CSS module (next to the hash), Steam's
+   strength is (0,1,0)…(0,2,0). Verified 2026-10-07.
+   -------------------------------------------------------------------------- */
+
+html.Notifications_Menu body .contextMenu.ContextMenuPosition > .contextMenuContents,
+html .contextMenu .contextMenuContents.NotificationsMenu {
+    box-sizing: border-box;
+    padding: var(--faded-space-2) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 14px !important;
+    background: rgba(11, 13, 20, 0.96) !important;
+    background-image: none !important;
+    background-clip: padding-box;
+    box-shadow: var(--faded-highlight-top) !important;
+    overflow: hidden !important;
+}
+
+/* Keep all inner structural wrappers borderless and transparent so only the
+   single outer 14px smoked-glass frame renders. */
+html .NotificationsMenu > div,
+html .NotificationsMenu .NotificationHeader + div {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html .NotificationsMenu .NotificationHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faded-space-2);
+    padding: 4px 4px 10px 6px !important;
+    margin: 0 0 6px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html .NotificationsMenu .NotificationHeader .AllNotificationsTitle {
+    color: var(--faded-fg);
+    font-size: 13.5px;
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: -0.01em;
+}
+
+/* "View all": gray-blue #3d4450 (hover #67707b) → secondary */
+html .NotificationsMenu .NotificationHeader .AllNotificationsButton {
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 6px;
+    background-color: rgb(from var(--faded-ink) r g b / 0.07);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12px;
+    font-weight: var(--faded-weight-medium);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .NotificationsMenu .NotificationHeader .AllNotificationsButton:hover {
+    background-color: rgb(from var(--faded-ink) r g b / 0.13);
+    box-shadow: none;
+}
+
+html .NotificationsMenu .EmptyNotificationsCtn .EmptyNotificationsTitle {
+    color: var(--faded-fg);
+}
+
+html .NotificationsMenu .EmptyNotificationsCtn .EmptyNotificationsBody {
+    color: var(--faded-fg-subtle);
+}
+
+/* Scrollable body below the header: flush left with header, clean right/bottom
+   breathing room so cards and scrollbar never crowd the outer 14px frame. */
+html .NotificationsMenu .NotificationHeader + div {
+    margin: 0 !important;
+    padding: 2px 2px 4px 0 !important;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+}
+
+/* The list: cards with a gap and rounding. Steam draws a card with one of
+   its notification templates (module 75883, verified 2026-10-14).AllNotificationsTemplate (older), .StandardTemplateDesktop (wishlist sale,
+   inventory item… — black 50 % / unread #323640, 11 px #8b929a captions,
+   (0,1,0)…(0,2,0)), .PinnedTemplateDesktop (pinned on top) — all three get
+   the same Faded card. The type line is .Header > .Icon + .Title +
+   .Timestamp / .TimestampDesktop; the art — .AppLogo or .StandardLogoDimensions. */
+html .NotificationsMenu .NotificationsMenuEntriesContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+html .NotificationsMenu .NotificationMenuItem {
+    margin: 0 0 6px 0;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+html .NotificationsMenu .NotificationMenuItem:last-child {
+    margin-bottom: 0;
+}
+
+html .NotificationsMenu .NotificationMenuItem:hover {
+    background: var(--faded-transparent);
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) {
+    position: relative;
+    box-sizing: border-box;
+    padding: 8px 10px !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: rgb(from var(--faded-ink) r g b / 0.045) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .NotificationsMenu .PinnedTemplateDesktop {
+    margin: 0 0 8px 0 !important;
+    background: rgb(from var(--faded-ink) r g b / 0.065) !important;
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.105) !important;
+}
+
+/* Unread — an accent backing plus the accent mark on the left */
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop).Unread {
+    padding-left: 12px !important;
+    background: color-mix(in oklab, var(--faded-accent) 14%, rgb(from var(--faded-ink) r g b / 0.04)) !important;
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop).Unread:hover {
+    background: color-mix(in oklab, var(--faded-accent) 21%, rgb(from var(--faded-ink) r g b / 0.06)) !important;
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop).Unread::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    width: var(--faded-home-mark-width);
+    height: var(--faded-home-mark-height);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent);
+    box-shadow: var(--faded-home-mark-glow);
+    transform: translateY(-50%);
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .StandardNotificationDescription,
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop).Unread .StandardNotificationDescription {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .StandardNotificationSubText {
+    color: var(--faded-fg-muted);
+}
+
+/* The sale price inside the subtext: Steam paints it white inline
+   (style="color: rgb(255, 255, 255)") — only !important beats an inline
+   style. The discounted price is green, mono, as everywhere in the store. */
+html .NotificationsMenu .StandardNotificationSubText span[style*="color"] {
+    color: var(--faded-ok) !important;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The "icon · type · time" line */
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) :is(.Title, .Header) {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) :is(.Timestamp, .TimestampDesktop) {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .Icon,
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .Icon svg {
+    color: var(--faded-accent-bright);
+    fill: var(--faded-accent-bright);
+}
+
+/* The cover/logo on the left (12px card - 8px pad = 4px inner) */
+html .NotificationsMenu .AllNotificationsTemplate .AppLogo > img,
+html .NotificationsMenu :is(.StandardTemplateDesktop, .PinnedTemplateDesktop) .StandardLogoDimensions img:not([style*="position"]) {
+    border: none;
+    border-radius: 2px;
+    box-shadow: 0 4px 14px var(--faded-shadow-near);
+}
+
+/* The "new" dot: green with a glow → accent */
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .NewIndicator {
+    filter: drop-shadow(0 0 4px var(--faded-accent-glow));
+}
+
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .NewIndicator svg {
+    color: var(--faded-accent-bright);
+}
+
+/* The dot sits absolutely at the top right (10 px in) — over the end of
+   the mono time; the type line makes room for it */
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop):has(> .NewIndicator) .Header {
+    padding-right: var(--faded-space-3);
+}
+
+/* Card Nav: the header and the cards follow the selected Menu animation mode */
+html.faded-menu-open:not(.faded-menu-anim-fade):not([data-faded-menu-anim="fade"]):not(.faded-menu-anim-morph):not([data-faded-menu-anim="morph"]):not(.faded-menu-anim-off):not([data-faded-menu-anim="off"]) body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: faded-menu-cascade-item calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(24ms * var(--faded-motion, 1) + var(--faded-notice-i, 0) * 18ms * var(--faded-motion, 1));
+}
+
+html.faded-menu-open:is(.faded-menu-anim-fade, [data-faded-menu-anim="fade"]) body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: faded-menu-fade-item calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: 0ms;
+}
+
+html.faded-menu-open:is(.faded-menu-anim-morph, [data-faded-menu-anim="morph"]) body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: faded-menu-morph-item calc(200ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(16ms * var(--faded-motion, 1) + var(--faded-notice-i, 0) * 10ms * var(--faded-motion, 1));
+}
+
+@keyframes faded-notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--faded-cardnav-notice-rise));
+    }
+}
+
+html .NotificationsMenu .NotificationMenuItem:nth-child(1) { --faded-notice-i: 1; }
+html .NotificationsMenu .NotificationMenuItem:nth-child(2) { --faded-notice-i: 2; }
+html .NotificationsMenu .NotificationMenuItem:nth-child(3) { --faded-notice-i: 3; }
+html .NotificationsMenu .NotificationMenuItem:nth-child(4) { --faded-notice-i: 4; }
+html .NotificationsMenu .NotificationMenuItem:nth-child(n + 5) { --faded-notice-i: 5; }
+
+/* Native popup surfaces crop external shadows to a rectangular OS window.
+   Keep the rounded material and subtle edge only on the actual plate — never
+   on the invisible outer gap wrapper of Account/Notifications menus. */
+/* The Add a Game FAB has separate circles/pills and must have no outer rim. */
+html.ContextMenuPopup:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not(:has(> .AddGameMenu)) {
+    border: 1px solid var(--faded-border-hover);
+    box-shadow: var(--faded-highlight-top);
+    background-clip: padding-box;
+}
+
+/* Linux/Wayland popup compositing: do not paint a square backing behind
+   the rounded menu. Applies only to separate Steam context-menu windows. */
+html.faded-linux.ContextMenuPopup,
+html.faded-linux.ContextMenuPopup body,
+html.faded-linux.ContextMenuPopup body.ContextMenuPopupBody {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+/* Keep rounded menu geometry without the large external dark shadow that
+   reaches the rectangular boundary of the native popup window. */
+html.faded-linux.ContextMenuPopup:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition {
+    border: 1px solid var(--faded-border-hover) !important;
+    box-shadow: none !important;
+    background-clip: padding-box;
+}
+
+/* Account/notifications draw the actual rounded plate on their contents. */
+html.faded-linux.ContextMenuPopup:is(.Account_Menu, .Notifications_Menu) body
+.contextMenu.ContextMenuPosition > .contextMenuContents {
+    box-shadow: none !important;
+    background-clip: padding-box;
+}
+
+/* --------------------------------------------------------------------------
+   Linux fix: menu windows are not truly transparent here, so everything that
+   is painted outside the window box shows as black — the soft menu shadow
+   (black strip/corners on the notifications and account menus), the
+   see-through gap above the header menus, and the unfold clip. Steam also
+   sizes the window from the box before the padding / clip settle, which cut
+   off the bottom of the View / Friends menus (the status list stopped at
+   "Offline"). Flat, shadowless menus with no extra top gap and no clip
+   animation fit the window exactly.
+   -------------------------------------------------------------------------- */
+
+html.faded-linux body .contextMenu.ContextMenuPosition,
+html.faded-linux.faded-menu-js:not(.faded-menu-open) body .contextMenu.ContextMenuPosition,
+html.faded-linux .faded-menu {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    max-height: var(--faded-linux-menu-max-height, 100vh) !important;
+    max-width: var(--faded-linux-menu-max-width, 100vw);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+html.faded-linux:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition {
+    padding: 0 !important;
+}
+
+html.faded-linux:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents,
+html.faded-linux .contextMenu .contextMenuContents,
+html.faded-linux .contextMenu .contextMenuContents.NotificationsMenu {
+    box-shadow: none !important;
+}
+
+html.faded-linux body .contextMenu .contextMenuContents {
+    max-height: var(--faded-linux-menu-max-height, 100vh) !important;
+    max-width: var(--faded-linux-menu-max-width, 100vw);
+    box-sizing: border-box;
+    overflow: auto;
+}
+
+html.faded-linux body .contextMenu .contextMenuContents > :is(.contextMenuItem, hr.Separator) {
+    animation: none !important;
+}
+
+html.faded-linux.faded-menu-js:not(.faded-menu-open) body .contextMenu :is(.contextMenuContents > :is(.contextMenuItem, hr.Separator), .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem)) {
+    opacity: 1 !important;
+}
+
+/* Steam sizes the menu window from the contents box and ignores the outer
+   box's own padding, so the bottom 8 px of every menu (the last item —
+   "Offline", "Steam Replay", "Charts") fell outside the window. All spacing
+   lives inside .contextMenuContents instead; the outer box has none. */
+html.faded-linux body .contextMenu.ContextMenuPosition {
+    padding: 0 !important;
+    background: var(--faded-transparent);
+    border-radius: 0;
+}
+
+html.faded-linux body .contextMenu.ContextMenuPosition > .contextMenuContents:not(.AddGameMenu) {
+    padding: var(--faded-space-2) !important;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-surface-translucent);
+}

@@ -1,0 +1,74 @@
+/* Compact What's New: Compact text-only news cards (theme settings -> "Elements"). */
+
+html .EventRowCarousel .PartnerEventRowCapsule_Container .PartnerEventRowCapsule_MainImageContainer,
+html .EventRowCarousel .PartnerEventRowCapsule_Container img.SQgIESHEBZ8-,
+html .EventRowCarousel .PartnerEventRowCapsule_Container .xfHcU-u2wr8- {
+    display: none !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule.Panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: var(--faded-space-1, 4px) !important;
+    height: auto !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule_Container {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    height: auto !important;
+    min-height: 76px !important;
+    max-height: 112px !important;
+    padding: var(--faded-space-3, 12px) !important;
+    box-sizing: border-box !important;
+    border-radius: var(--faded-radius-md, 8px) !important;
+    background: var(--faded-bg-raised) !important;
+    border: 1px solid var(--faded-border) !important;
+    overflow: hidden !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule_Container .EventSummaryContainer,
+html .EventRowCarousel .PartnerEventRowCapsule_Container ._3tZX7A6YJ4s- {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: var(--faded-space-1, 4px) !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    overflow: hidden !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule_Container .EventSummaryType,
+html .EventRowCarousel .PartnerEventRowCapsule_Container ._3WDDgKauxfw- {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+    color: var(--faded-accent-bright) !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule_Container .EventSummaryText,
+html .EventRowCarousel .PartnerEventRowCapsule_Container .xIprSwMzyC0- {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-height: 2.8em !important;
+    line-height: 1.4 !important;
+    color: var(--faded-fg) !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule .GameIconAndName {
+    margin: var(--faded-space-1, 4px) 0 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html .EventRowCarousel .PartnerEventRowCapsule .Ib1aAtF3hU0- {
+    margin: 0 !important;
+    padding: 0 !important;
+}

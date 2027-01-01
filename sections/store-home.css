@@ -1,0 +1,1013 @@
+/* ==========================================================================
+   Store loading indicator: a small orbit with a breathing center, using the
+   same accent and transform/opacity motion as Faded's other loading states.
+   Replaces Steam's cyan three-bar throbber without changing loading logic.
+   ========================================================================== */
+html body.v6 .LoadingThrobber {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    margin: 24px auto;
+}
+html body.v6 .LoadingThrobber > .Bar { display: none; }
+html body.v6 .LoadingThrobber::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--faded-accent-soft);
+    border-top-color: var(--faded-accent);
+    border-inline-end-color: var(--faded-light-2);
+    border-radius: 50%;
+    animation: faded-store-orbit var(--faded-dur-spin) linear infinite;
+}
+html body.v6 .LoadingThrobber::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: var(--faded-accent);
+    animation: faded-store-breathe var(--faded-dur-pulse) var(--faded-ease-ambient) infinite alternate;
+}
+@keyframes faded-store-orbit { to { transform: rotate(360deg); } }
+@keyframes faded-store-breathe { from { opacity: .35; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+    html body.v6 .LoadingThrobber::before,
+    html body.v6 .LoadingThrobber::after { animation: none; }
+}
+
+/* ==========================================================================
+   store-home.css — the store home page (store.steampowered.com/),
+   imported from webkit.css after store.css. Captured via CDP 2026-10-12.
+
+   The palette, prices, purchase buttons, the hover card and the old
+   "Home sections" rules stay in store.css (they are shared with other store
+   pages). Here — the showcase itself, top to bottom:
+     1. Shared parts: section titles, carousel arrows and dots, covers.
+     2. Motion: cursor spotlight + border glow on large blocks (js/store-home.js
+        sets the coordinates; without it the glows shine from the top), cover
+        glare, a pop-up on scroll (CSS scroll-driven animations).
+     2b. The ad banners (takeover, takeunder) — cards in the content column.
+     3. "Featured & Recommended" — the wide main carousel.
+     4. "Specials & events".
+     5. "Your personal calendar".
+     6. The discovery queue banner, wishlist / DLC, the tabs band.
+   Hash parts of the React blocks — selectors.css ("Store home").
+
+   Interactive effects: Spotlight
+   Card + Border Glow (the rim lights up by the cursor), Glare Hover, Scroll
+   Reveal (a pop-up tied to the scroll), Depth Carousel (the side capsules turned away),
+   Magnet (arrows lean toward the cursor), Shiny Text, Star Border, Dot Grid.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared parts
+   -------------------------------------------------------------------------- */
+
+/* Section titles. Steam: Motiva 600 white, clamp(1rem, 1.75cqi, 1.5rem).
+   Faded: the H2 level and an accent mark in front (decoration only —
+   the text is Steam's). The calendar title (hash classes) — selectors.css. */
+html body.v6 :is(.home_section_title, #discounts_and_events_title, .home_page_content .home_title, .home_content .single_title) {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    color: var(--faded-fg);
+    text-shadow: none;
+}
+
+html body.v6 :is(.home_section_title, #discounts_and_events_title, #content_more .home_content > h2) {
+    position: relative;
+    padding-left: calc(var(--faded-home-mark-width) + var(--faded-space-3));
+}
+
+html body.v6 :is(.home_section_title, #discounts_and_events_title, #content_more .home_content > h2)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--faded-home-mark-width);
+    height: var(--faded-home-mark-height);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent);
+    box-shadow: var(--faded-home-mark-glow);
+    transform: translateY(-50%);
+}
+
+/* "Featured & Recommended" — the page headline: large bold Inter with the
+   gradient (the serif didn't suit the store — author's fix 2026-10-12) */
+html body.v6 #home_maincap_v7 .home_title {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-home-title-size);
+    font-weight: var(--faded-home-title-weight);
+    letter-spacing: var(--faded-tracking-display);
+    line-height: var(--faded-leading-heading);
+    text-transform: none;
+    background: var(--faded-text-gradient);
+    background-clip: text;
+    color: var(--faded-transparent);
+}
+
+/* Staggered Text (js/store-home.js wraps the letters): on opening the page
+   each letter drops in from above out of a blur, one after another. The
+   gradient moves onto the letters — it's vertical, so every letter gets the
+   same one; the padding keeps descenders inside the clip. The blur runs
+   once, on ~25 letters. */
+@keyframes faded-split-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--faded-split-shift)));
+    }
+}
+
+html body.v6 #home_maincap_v7 .home_title.faded-split {
+    background: none;
+}
+
+html body.v6 #home_maincap_v7 .faded-split-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+html body.v6 #home_maincap_v7 .faded-split-char {
+    display: inline-block;
+    padding-bottom: var(--faded-split-descender);
+    margin-bottom: calc(-1 * var(--faded-split-descender));
+    background: var(--faded-text-gradient);
+    background-clip: text;
+    color: var(--faded-transparent);
+    animation: faded-split-in var(--faded-split-dur) var(--faded-ease) calc(var(--faded-split-i, 0) * var(--faded-split-stagger)) backwards;
+}
+
+/* Until the script splits it, the title is not shown as plain text — the script
+   comes only at full load (~2 s), and the plain title flashed, vanished and came
+   back letter by letter (author 2026-10-12). No script — it fades in after
+   --faded-split-fallback-delay; reduced motion — never hidden. */
+@keyframes faded-split-fallback {
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html body.v6 #home_maincap_v7 #home_featured_and_recommended:not(.faded-split, .faded-split-skip) {
+        opacity: 0;
+        animation: faded-split-fallback var(--faded-dur-base) var(--faded-ease) var(--faded-split-fallback-delay) forwards;
+    }
+}
+
+/* The page opened hidden (js/store-home.js): the letters wait on the first frame */
+html body.v6 #home_maincap_v7 .faded-split-wait .faded-split-char {
+    animation-play-state: paused;
+}
+
+html body.v6 #home_maincap_v7 .home_title_ctn {
+    align-items: flex-end;
+    margin-bottom: var(--faded-space-3);
+}
+
+/* The old carousels' arrows (.carousel_container .arrow > div — Steam's
+   cut_arrow.svg): a round player-material button with a chevron; it leans
+   toward the cursor (js/store-home.js, --faded-magnet-x/y). */
+html body.v6 .carousel_container .arrow {
+    opacity: 1;
+}
+
+html body.v6 .carousel_container .arrow > div {
+    position: relative;
+    width: var(--faded-home-arrow);
+    height: var(--faded-home-arrow);
+    border-radius: var(--faded-radius-md);
+    background: rgba(14, 15, 18, 0.88);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+/* Steam rotates the left one (and back for RTL) — the chevron does it instead */
+html body.v6 .carousel_container .arrow.left > div,
+html body.v6 .carousel_container .arrow.left > div:dir(rtl) {
+    transform: translate(var(--faded-magnet-x, 0), var(--faded-magnet-y, 0));
+}
+
+html body.v6 .carousel_container .arrow > div::before,
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--faded-home-arrow-icon);
+    height: var(--faded-home-arrow-icon);
+    background: var(--faded-fg);
+    -webkit-mask: var(--faded-icon-chevron) center / contain no-repeat;
+    mask: var(--faded-icon-chevron) center / contain no-repeat;
+}
+
+html body.v6 .carousel_container .arrow.left > div::before,
+html body.v6 .CarouselBtnLeft::after {
+    transform: scaleX(-1);
+}
+
+html body.v6 .carousel_container .arrow:hover > div {
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+html body.v6 .carousel_container .arrow:active > div {
+    transform: translate(var(--faded-magnet-x, 0), var(--faded-magnet-y, 0)) scale(var(--faded-press-scale));
+}
+
+/* The React carousels (pure-react-carousel: Specials, the calendar…) —
+   the same button drawn by the arrow's pseudo-elements, Steam's SVG hidden */
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight) > svg {
+    display: none;
+}
+
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--faded-home-arrow);
+    height: var(--faded-home-arrow);
+    border-radius: var(--faded-radius-md);
+    background: rgba(14, 15, 18, 0.88);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight)::before,
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight)::after {
+    translate: var(--faded-magnet-x, 0) var(--faded-magnet-y, 0);
+    transition:
+        translate var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 :is(.CarouselBtnLeft, .CarouselBtnRight):hover::before {
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+/* Carousel dots: old (.carousel_thumbs > div) and React (.carousel__dot) —
+   short pills, the current one stretches and glows with the accent */
+html body.v6 .carousel_container .carousel_thumbs > div,
+html body.v6 .carousel__dot::before {
+    width: var(--faded-home-dot-width);
+    max-width: none;
+    height: var(--faded-home-dot-height);
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-surface-active);
+    transition:
+        width var(--faded-dur-base) var(--faded-ease),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .carousel_container .carousel_thumbs > div {
+    flex: none;
+}
+
+html body.v6 .carousel_container .carousel_thumbs > div:hover,
+html body.v6 .carousel__dot:hover::before {
+    background-color: var(--faded-fg-subtle);
+}
+
+html body.v6 .carousel_container .carousel_thumbs > div.focus,
+html body.v6 .carousel__dot--selected::before {
+    width: var(--faded-home-dot-width-active);
+    background-color: var(--faded-accent);
+    box-shadow: var(--faded-home-dot-glow);
+}
+
+html body.v6 .carousel__dot > svg {
+    display: none;
+}
+
+html body.v6 .carousel__dot {
+    display: inline-grid;
+    place-items: center;
+    width: auto;
+    padding: var(--faded-space-1) 2px;
+    background: none;
+}
+
+html body.v6 .carousel__dot::before {
+    content: "";
+    display: block;
+}
+
+/* React carousels: the tray glides between pages on expo-out
+   (Steam jumps; pure-react-carousel moves the tray by transform) */
+html body.v6 .carousel__slider-tray {
+    transition: transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+/* Covers in the old capsules: rounding, a lift, the cover zooms in its frame
+   and a glare sweeps across it (Glare Hover). Transform and opacity only —
+   these are many. */
+html body.v6 :is(a.sale_capsule, a.content_hub_capsule_ctn) {
+    border-radius: var(--faded-radius-lg);
+    box-shadow: var(--faded-shadow-cover);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 :is(a.sale_capsule, a.content_hub_capsule_ctn):hover {
+    transform: translateY(var(--faded-lift-md));
+    box-shadow: var(--faded-shadow-cover-hover);
+}
+
+html body.v6 a.sale_capsule .capsule_image_ctn {
+    overflow: hidden;
+}
+
+html body.v6 :is(a.sale_capsule .capsule_image_ctn, a.content_hub_capsule_ctn)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--faded-home-glare);
+    transform: translateX(var(--faded-shine-from));
+    pointer-events: none;
+}
+
+html body.v6 :is(a.sale_capsule:hover .capsule_image_ctn, a.content_hub_capsule_ctn:hover)::after {
+    transform: translateX(var(--faded-shine-to));
+    transition: transform var(--faded-home-shine-dur) var(--faded-ease);
+}
+
+html body.v6 :is(a.sale_capsule .sale_capsule_image, a.content_hub_capsule_ctn > img) {
+    transition: transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+html body.v6 :is(a.sale_capsule:hover .sale_capsule_image, a.content_hub_capsule_ctn:hover > img) {
+    transform: scale(var(--faded-home-zoom));
+}
+
+/* --------------------------------------------------------------------------
+   2. Motion: lightweight positioning (cursor spotlight, mix-blend-mode, and
+   scroll-driven animation-timeline: view() removed for smooth 60fps scrolling)
+   -------------------------------------------------------------------------- */
+
+html body.v6 :is(
+    #home_maincap_v7 .store_main_capsule.focus,
+    #module_discounts_and_events .carousel__inner-slide a,
+    .personal_calendar_ctn .carousel__inner-slide > div,
+    .home_discounts_block,
+    .community_recommendation_app,
+    .home_content.single,
+    .tab_preview.focus
+) {
+    position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   2b. The ad banners. The "takeover" (a game launch, a sale) — Steam paints
+   a 1920 × 450 picture (or a looping video over it) across the whole window
+   width, the sides filled with the art's color and faded by gradients
+   (a flat green strip for half a screen — author 2026-10-14), plus a copy
+   of the picture behind the store menu. Faded: a card in the content column,
+   like the main capsule. Steam's DOM (captured 2026-10-14, Planet Zoo 2).menu_takeover_background > img             — the copy behind the menu
+     .home_page_body_ctn.has_takeover (relative)
+       .store_bg_overlay > .gradient_left/right  — the side fades, z 800
+       #takeover_videos.fullscreen-bg            — absolute; the video takeover.promo_link > video.fullscreen-bg__video  (1850 × 450, max-height inline)
+       .static_takeover_ctn                      — height 0, the picture inside.page_background_holder                 — absolute, background-image inline
+       .home_page_takeover_link                  — in flow, 450 px, the click area
+         a.home_page_takeover_sizer > img        — blank.gif
+   The containers (.fullscreen-bg, .static_takeover_ctn) become frames of
+   the card size (clip, round, cast the shadow) stacked in one place; the
+   picture and the video inside are the art — it settles from a zoom on
+   opening and zooms in under the cursor. The link is laid over the frames
+   with the same size and carries Border Glow (below). Opening: the card
+   rises out of a fade while the art settles and the light runs once around
+   the rim; scrolling away: it shrinks and dims (a view timeline, compositor
+   only). Classes, not #takeover_videos — an id in :is() would outweigh the
+   link's own rules.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .menu_takeover_background:has(~ .home_page_body_ctn.has_takeover),
+html body.v6 .has_takeover > .store_bg_overlay {
+    display: none;
+}
+
+html body.v6 .has_takeover > :is(.fullscreen-bg, .static_takeover_ctn, .home_page_takeover_link) {
+    width: min(var(--faded-home-takeover-width), 100% - 2 * var(--faded-home-takeover-gutter));
+    height: auto;
+    aspect-ratio: var(--faded-home-takeover-ratio);
+    border-radius: var(--faded-radius-xl);
+}
+
+html body.v6 .has_takeover > :is(.fullscreen-bg, .static_takeover_ctn) {
+    position: absolute;
+    top: var(--faded-home-takeover-gap);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    overflow: hidden;
+    isolation: isolate;
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+/* The picture is the bottom frame: it holds the plate and the shadow; the
+   video frame above it is see-through until the video paints */
+html body.v6 .has_takeover > .static_takeover_ctn {
+    background: rgba(16, 17, 21, 0.72);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .has_takeover > .fullscreen-bg {
+    z-index: 1;
+}
+
+html body.v6 .has_takeover > .home_page_takeover_link {
+    z-index: 2;
+    margin: var(--faded-home-takeover-gap) auto 0;
+}
+
+html body.v6 .has_takeover > .home_page_takeover_link > .home_page_takeover_sizer,
+html body.v6 .has_takeover > .fullscreen-bg > .promo_link {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+/* The art: Steam shows it at its own size (1920 / 1850 px, centered) —
+   cover the card instead; the art is composed around the center, the
+   sides go */
+html body.v6 .has_takeover .static_takeover_ctn > .page_background_holder {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+}
+
+/* Steam centers the video with margin-left: 50% + translateX(-50%); the zoom
+   replaced that transform and the video slid half a card to the right
+   (author 2026-10-14) — the card frames it now, both go */
+html body.v6 .has_takeover .fullscreen-bg .fullscreen-bg__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    margin-left: 0;
+    object-fit: cover;
+    transform: none;
+}
+
+html body.v6 .has_takeover :is(.static_takeover_ctn > .page_background_holder, .fullscreen-bg .fullscreen-bg__video) {
+    transition: transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+/* A light shade at the bottom edge so the card sits on the dark page */
+html body.v6 .has_takeover > :is(.fullscreen-bg, .static_takeover_ctn)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to top, var(--faded-shadow-near), var(--faded-transparent) 40%);
+    pointer-events: none;
+}
+
+/* Hover — the link lies over the frames, so they learn it from their next
+   sibling (a narrow :has on a couple of elements, no attribute inside) */
+html body.v6 .has_takeover > .static_takeover_ctn:has(~ .home_page_takeover_link:hover) {
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+html body.v6 .has_takeover > .static_takeover_ctn:has(~ .home_page_takeover_link:hover) > .page_background_holder,
+html body.v6 .has_takeover > .fullscreen-bg:has(~ .home_page_takeover_link:hover) .fullscreen-bg__video {
+    transform: scale(var(--faded-home-zoom));
+}
+
+@keyframes faded-takeover-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--faded-home-takeover-shift));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html body.v6 .has_takeover > :is(.fullscreen-bg, .static_takeover_ctn, .home_page_takeover_link) {
+        animation: faded-takeover-in var(--faded-dur-enter) var(--faded-ease) backwards;
+    }
+}
+
+/* The "takeunder" (an event banner under the main carousel, 1200 × 190,
+   background on the link itself): already in the column — a card too */
+html body.v6 a.home_page_takeunder {
+    position: relative;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: var(--faded-shadow-card);
+    transition:
+        box-shadow var(--faded-dur-base) var(--faded-ease),
+        transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 a.home_page_takeunder:hover {
+    box-shadow: var(--faded-shadow-card-hover);
+    transform: translateY(var(--faded-lift-md));
+}
+
+/* --------------------------------------------------------------------------
+   3. "Featured & Recommended" (#home_maincap_v7): the main capsule is a large
+   card; in the wide mode (≥ 1400 px) Steam shows the neighbors at the sides,
+   desaturated and masked — we turn them away in perspective (Depth Carousel)
+   and slide the new capsule in from the side Steam turned to
+   (the arrow under the cursor — .arrow_hover_next / _prev on the wide carousel —
+   tells the side; autoplay just fades in; Steam swaps .focus instantly).
+   -------------------------------------------------------------------------- */
+
+html body.v6 #home_maincap_v7 .store_main_capsule {
+    overflow: hidden;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: var(--faded-shadow-card);
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule.focus:hover {
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .info {
+    padding: var(--faded-space-2);
+    background: var(--faded-raised-bg);
+    box-shadow: none;
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .app_name {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    color: var(--faded-fg);
+}
+
+/* Screenshot thumbnails: rounded, dimmed until hovered (Steam: opacity .6) */
+html body.v6 #home_maincap_v7 .store_main_capsule .screenshots > div {
+    border-radius: var(--faded-radius-md);
+    box-shadow: none;
+    transition:
+        opacity var(--faded-dur-base) var(--faded-ease-hover),
+        transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .screenshots > div:hover {
+    transform: translateY(var(--faded-lift-sm)) scale(var(--faded-home-zoom));
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .reason .main {
+    font-weight: var(--faded-weight-regular);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .reason .main .tags > span {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface-active);
+    color: var(--faded-fg-muted);
+    font-size: var(--faded-text-meta);
+}
+
+html body.v6 #home_maincap_v7 .store_main_capsule .info .discount_block {
+    align-self: flex-end;
+}
+
+@keyframes faded-home-page-in {
+    from {
+        opacity: 0;
+        transform: translateX(var(--faded-home-page-from, 0)) scale(var(--faded-appear-scale));
+    }
+}
+
+@keyframes faded-home-fade-in {
+    from { opacity: 0; }
+}
+
+html body.v6 #home_maincap_v7:is(.go-next, .arrow_hover_next) { --faded-home-page-from: var(--faded-home-page-shift); }
+html body.v6 #home_maincap_v7:is(.go-prev, .arrow_hover_prev) { --faded-home-page-from: calc(-1 * var(--faded-home-page-shift)); }
+
+html body.v6 #home_maincap_v7 .store_main_capsule.focus {
+    animation: faded-home-page-in calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+@media screen and (min-width: 1400px) {
+    html body.v6 #home_maincap_v7.carousel_wide_mode {
+        overflow-x: clip;
+    }
+
+    html body.v6 #home_maincap_v7.carousel_wide_mode .carousel_items {
+        container-type: inline-size;
+    }
+
+    /* Steam.carousel_wide_mode .carousel_container .next (0,3,0) */
+    html body.v6 #home_maincap_v7.carousel_wide_mode .carousel_container .store_main_capsule.next {
+        transform: translateX(calc(100cqi + var(--faded-space-8, 40px))) var(--faded-home-depth) rotateY(calc(-1 * var(--faded-home-side-turn))) scale(var(--faded-home-side-scale));
+        transform-origin: left center;
+        animation: faded-home-fade-in var(--faded-dur-enter) var(--faded-ease);
+    }
+
+    html body.v6 #home_maincap_v7.carousel_wide_mode .carousel_container .store_main_capsule.prev {
+        transform: translateX(calc(-100% - var(--faded-space-8, 40px))) var(--faded-home-depth) rotateY(var(--faded-home-side-turn)) scale(var(--faded-home-side-scale));
+        transform-origin: right center;
+        animation: faded-home-fade-in var(--faded-dur-enter) var(--faded-ease);
+    }
+
+    html body.v6 #home_maincap_v7.carousel_wide_mode .carousel_container .store_main_capsule:is(.next, .prev) {
+        box-shadow: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. "Specials & events" (#module_discounts_and_events, React): tiles are
+   cards with a rounded cover that zooms under the cursor; the event label and
+   the price strip — selectors.css. The block's own plate is our card surface
+   (Steam's --dark-ctn-bg, remapped in store.css).
+   -------------------------------------------------------------------------- */
+
+html body.v6 #module_discounts_and_events .carousel__slider {
+    border-radius: var(--faded-radius-xl);
+    box-shadow: var(--faded-shadow-panel);
+}
+
+html body.v6 #module_discounts_and_events .carousel__inner-slide a {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-bg-elevated);
+    box-shadow: var(--faded-shadow-cover);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 #module_discounts_and_events .carousel__inner-slide a:hover {
+    transform: translateY(var(--faded-lift-md));
+    box-shadow: var(--faded-shadow-cover-hover);
+}
+
+html body.v6 #module_discounts_and_events .carousel__inner-slide a img {
+    transition:
+        opacity var(--faded-dur-base) var(--faded-ease-hover),
+        transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+html body.v6 #module_discounts_and_events .carousel__inner-slide a:hover img {
+    transform: scale(var(--faded-home-zoom));
+}
+
+/* --------------------------------------------------------------------------
+   5. "Your personal calendar" (.personal_calendar_ctn, React). Steam's
+   backdrop is a big calendar-grid SVG at 35 % behind a side mask; ours is a
+   dot grid (Dot Grid) that lights up in the accent around the cursor — the
+   lit copy is the block's ::before, masked to a circle at --faded-spot-x/y
+   (js/store-home.js). Day columns, "Today" and the badge — selectors.css.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .personal_calendar_background {
+    background:
+        radial-gradient(circle, var(--faded-home-grid-dot-color) var(--faded-home-grid-dot), var(--faded-transparent) calc(var(--faded-home-grid-dot) + 0.5px))
+        0 0 / var(--faded-home-grid-step) var(--faded-home-grid-step);
+    opacity: 1;
+}
+
+html body.v6 .personal_calendar_ctn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle, var(--faded-home-grid-dot-lit) var(--faded-home-grid-dot), var(--faded-transparent) calc(var(--faded-home-grid-dot) + 0.5px))
+        0 0 / var(--faded-home-grid-step) var(--faded-home-grid-step);
+    -webkit-mask: radial-gradient(var(--faded-home-grid-lit) circle at var(--faded-spot-x) var(--faded-spot-y), #fff, transparent);
+    mask: radial-gradient(var(--faded-home-grid-lit) circle at var(--faded-spot-x) var(--faded-spot-y), #fff, transparent);
+    opacity: 0;
+    transition: opacity var(--faded-dur-enter) var(--faded-ease-hover);
+    pointer-events: none;
+}
+
+html body.v6 .personal_calendar_ctn:hover::before {
+    opacity: 1;
+}
+
+html body.v6 .personal_calendar_ctn > .home_pagecontent_ctn {
+    position: relative;
+    z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   6. The discovery queue banner ("View your queue", React: a wall of covers
+   drifting under .WidgetHeaderCtn — Steam: a square #386483 plate and a
+   purple → blue gradient), wishlist / DLC, the tabs band.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .main_content_ctn .Panel:has(> .WidgetHeaderCtn) {
+    overflow: clip;
+    contain: layout paint;
+    isolation: isolate;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-bg-elevated);
+    box-shadow: var(--faded-shadow-card);
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .main_content_ctn .Panel:has(> .WidgetHeaderCtn):hover {
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+html body.v6 .main_content_ctn .Panel:has(> .WidgetHeaderCtn) > :not(.WidgetHeaderCtn) {
+    background: var(--faded-bg-elevated);
+}
+
+/* Pause Steam's continuous diagonal cover-art marquee inside the Discovery Queue
+   banner so tilted high-res tiles stop causing frame drops/freezes while keeping
+   the exact diagonal artwork layout intact */
+html body.v6 .main_content_ctn .Panel:has(> .WidgetHeaderCtn) > :not(.WidgetHeaderCtn),
+html body.v6 .main_content_ctn .Panel:has(> .WidgetHeaderCtn) > :not(.WidgetHeaderCtn) * {
+    animation-play-state: paused !important;
+    will-change: auto !important;
+}
+
+html body.v6 .main_content_ctn .WidgetHeaderCtn {
+    background: var(--faded-home-queue-shade);
+}
+
+html body.v6 .main_content_ctn .WidgetHeaderCtn > :first-child {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+}
+
+html body.v6 .main_content_ctn .WidgetHeaderCtn > :nth-child(2) {
+    color: var(--faded-fg-muted);
+    font-weight: var(--faded-weight-regular);
+}
+
+/* Wishlist / DLC: panels like the rest of the page */
+html body.v6 .home_discounts_block {
+    padding: var(--faded-space-2);
+    border-radius: var(--faded-radius-xl);
+}
+
+html body.v6 .home_discounts_block a.sale_capsule {
+    border-radius: var(--faded-radius-md);
+}
+
+/* The tabs band: Steam paints a full-width card strip — a hairline
+   divider on top instead */
+html body.v6 .home_tab_section .home_tab_bg_ctn {
+    background: var(--faded-divider) top / 100% var(--faded-hairline) no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   7. Carousels below: categories, recently updated, creators,
+   "Community recommends", the tab lists.
+   -------------------------------------------------------------------------- */
+
+/* Categories: crisp smoked-glass pill over genre art — avoids 15+ simultaneous
+   backdrop-filter blur passes during Store Home scrolling */
+html body.v6 .content_hub_capsule_ctn .label {
+    border-radius: var(--faded-radius-md);
+    background: rgba(12, 13, 16, 0.82);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+    color: var(--faded-fg);
+    font-size: var(--faded-text-meta);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-label);
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .content_hub_capsule_ctn:hover .label {
+    transform: translateY(var(--faded-lift-md));
+}
+
+html body.v6 .recently_updated_desc {
+    color: var(--faded-fg-muted);
+}
+
+/* Creators: the publisher's avatar is an icon container */
+html body.v6 .creator_capsule_ctn .curator_capsule_avatar {
+    border-radius: var(--faded-radius-md);
+    box-shadow: none;
+}
+
+html body.v6 .creator_capsule_ctn .curator_capsule_name {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+/* "Community recommends": the cover and the review are one large card */
+html body.v6 .community_recommendation_app {
+    overflow: hidden;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .community_recommendation_app .right_col {
+    padding: var(--faded-space-2);
+    background: var(--faded-raised-bg);
+}
+
+html body.v6 .community_recommendation_app .app_name {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .community_recommendation_app .review_box .content {
+    color: var(--faded-fg);
+    line-height: var(--faded-leading-body);
+}
+
+html body.v6 .community_recommendation_app .view_more a {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .community_recommendation_app .view_more a:hover {
+    color: var(--faded-fg);
+}
+
+html body.v6 .community_recommendation_app .persona_name a {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .community_recommendation_app .playerAvatar {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .community_recommendation_app .hours {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tab lists ("New & Trending"…): rows lift a little toward the cursor,
+   the release date is mono */
+html body.v6 a.tab_row_item {
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 a.tab_row_item:hover {
+    transform: translateX(var(--faded-nudge));
+}
+
+html body.v6 a.tab_row_item .tab_item_title {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 a.tab_row_item .tab_item_tags {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 a.tab_row_item .tab_item_release_date {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6 .tab_preview .tab_title {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .tab_preview .tags > a {
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .tab_preview .screenshot {
+    border-radius: var(--faded-radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   8. The infinite feed below (#content_more: tag rows, single-game panels)
+   and the footer. Steam renders the footer before the feed (it sits in the
+   flow above .home_ctn), so the feed grows under it — we move it to the end.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .home_page_body_ctn {
+    display: flex;
+    flex-direction: column;
+}
+
+html body.v6 .home_page_body_ctn > div:has(footer#footer) {
+    order: 1;
+}
+
+/* Tag rows: "Games tagged …" — Steam's link blue (#67c1f5) → the accent */
+html body.v6 #content_more .home_content > h2 {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+}
+
+html body.v6 #content_more .home_content > h2 a {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 #content_more .home_content > h2 a:hover {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 #content_more .home_content > h2 .header_inline {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 #content_more a.home_content_item {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    box-shadow: var(--faded-shadow-cover);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 #content_more a.home_content_item:hover {
+    transform: translateY(var(--faded-lift-md));
+    box-shadow: var(--faded-shadow-cover-hover);
+}
+
+html body.v6 #content_more a.home_content_item .capsule_image_ctn img {
+    transition: transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+html body.v6 #content_more a.home_content_item:hover .capsule_image_ctn img {
+    transform: scale(var(--faded-home-zoom));
+}
+
+/* Single-game panels ("Because you recently played …"): an Faded card,
+   the big capsule and screenshots rounded, the reason muted */
+html body.v6 .home_content.single {
+    padding: var(--faded-space-2);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .home_content.single .single_title {
+    font-size: var(--faded-text-h1);
+    letter-spacing: var(--faded-tracking-h1);
+}
+
+html body.v6 .home_content.single .home_content_reason {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .home_content.single .home_content_reason a {
+    color: var(--faded-fg);
+}
+
+html body.v6 .home_content.single .capsule_image_ctn {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .home_content.single .screenshots .screenshot {
+    border-radius: var(--faded-radius-md);
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .home_content.single .screenshots .screenshot:hover {
+    transform: scale(var(--faded-home-zoom));
+}
+
+html body.v6 .home_content.single .single_buttonbar .btnv6_white_transparent {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    box-shadow: var(--faded-shadow-secondary);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .home_content.single .single_buttonbar .btnv6_white_transparent:hover {
+    background: var(--faded-surface-hover);
+}
+
+html body.v6 .home_content.single .single_buttonbar .btnv6_white_transparent > span {
+    border-color: var(--faded-transparent);
+    color: var(--faded-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body.v6 #home_maincap_v7 .faded-split-char,
+    html body.v6 #home_maincap_v7 .store_main_capsule:is(.focus, .next, .prev),
+    html body.v6 :is(
+        .title_grid,
+        .home_tabs_row_ctn,
+        #content_more .home_content > h2,
+        .main_content_ctn .Panel:has(> .WidgetHeaderCtn),
+        .paging_capsules .carousel_items > .focus > *,
+        .carousel__slide--visible,
+        .home_discount_games_ctn > *,
+        a.tab_row_item,
+        .home_content_items > *,
+        .gp_contiguous_singles > .home_content_single_ctn
+    ) {
+        animation: none;
+    }
+
+    html body.v6 :is(a.sale_capsule .capsule_image_ctn, a.content_hub_capsule_ctn)::after {
+        display: none;
+    }
+}

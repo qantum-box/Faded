@@ -1,0 +1,24 @@
+/* ==========================================================================
+   root-colors.css — Faded 3-color palette editable in Millennium settings.
+   Listed in skin.json as RootColors. Opaque #hex only, no trailing comments.
+   All surface layers, hovers, borders, muted text and gradient light spots
+   are computed automatically from these 3 colors in colors.css.
+   ========================================================================== */
+
+:root {
+    /*
+     * @name Background
+     * @description Base canvas color. Panels, cards and hover surfaces derive automatically. (Minimalist dark example: #000000)
+     */
+    --faded-user-bg: #08080A;
+    /*
+     * @name Text & secondary
+     * @description Primary text, icons, muted copy and hairline borders. (Minimalist white example: #F5F5F5)
+     */
+    --faded-user-fg: #F5F3F0;
+    /*
+     * @name Accent
+     * @description Buttons, active tabs, progress bars, focus rings and indicators. (Example: #8B7FF0, #E53935, #D97757)
+     */
+    --faded-user-accent: #8B7FF0;
+}

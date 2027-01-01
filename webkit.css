@@ -1,0 +1,124 @@
+/* ==========================================================================
+   webkit.css — entry point for web pages inside Steam
+   (the store at store.steampowered.com, the community at steamcommunity.com).
+   Attached via the Steam-WebKit field in skin.json.
+
+   These are separate documents that main.css never reaches — so the
+   foundation is imported here again.
+   ========================================================================== */
+
+@import url("./colors.css");
+@import url("./dynamic-accent.css");
+@import url("./color-mode.css");
+@import url("./tokens.css");
+@import url("./tokens-full.css");
+@import url("./tokens-webkit.css");
+@import url("./webkit-minimal.css");
+@import url("./base.css");
+/* web-fonts.css ("Motiva Sans" → Inter) is attached by skin.json when Font = Inter,
+   so selecting any other font in options/font-*.css is not overwritten here. */
+@import url("./background.css");
+
+@import url("./components/button.css");
+@import url("./components/input.css");
+@import url("./components/web-modal.css");
+@import url("./components/url-capsule.css");
+
+@import url("./sections/store.css");
+@import url("./sections/store-home.css");
+@import url("./sections/store-explore.css");
+@import url("./sections/store-search.css");
+@import url("./sections/store-wishlist.css");
+@import url("./sections/store-checkout.css");
+@import url("./sections/store-app.css");
+@import url("./sections/store-newshub.css");
+@import url("./sections/store-points.css");
+@import url("./sections/community.css");
+@import url("./sections/community-profile.css");
+@import url("./sections/community-inventory.css");
+@import url("./sections/community-market.css");
+@import url("./sections/community-gamecards.css");
+@import url("./sections/community-multibuy.css");
+@import url("./sections/community-workshop.css");
+@import url("./sections/community-notifications.css");
+@import url("./sections/content.css");
+@import url("./sections/plugins.css");
+@import url("./selectors-webkit.css");
+
+
+/* === FADED-PERF: STORE ROOT FLAGS (REPLACES body:has(> #StoreTemplate)) === */
+html.faded-store-ssr body .m0FGLQCyzgQ- .oQJ4ZJN3E6g- {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface-translucent);
+    color: var(--faded-fg);
+    text-shadow: none;
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html.faded-store-ssr body .h2hJmhz41JY- {
+    padding: var(--faded-space-3);
+    border-radius: var(--faded-radius-xl);
+}
+
+html.faded-store-ssr body .IShbIXSFzbI- h3 {
+    color: var(--faded-fg-subtle);
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+}
+
+html.faded-store-ssr body .IShbIXSFzbI- label {
+    color: var(--faded-fg-muted);
+}
+
+html.faded-store-ssr body .IShbIXSFzbI- input {
+    accent-color: var(--faded-accent);
+}
+
+html.faded-store-ssr body .oS2hPC3gY6k- {
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-cta-fg);
+    text-shadow: none;
+}
+
+html.faded-store-ssr body .oS2hPC3gY6k- > span {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html.faded-store-ssr body .oS2hPC3gY6k-:hover > span {
+    background: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+/* === FADED-SEAMLESS-TOPBAR: PIXEL-ANCHORED DEFAULT WEBKIT CANVAS === */
+:where(html) {
+    --faded-web-a1: var(--gd-accent, var(--faded-profile-accent, var(--faded-live-accent, color-mix(in srgb, var(--faded-fg) 18%, var(--faded-bg-base)))));
+    --faded-web-a2: var(--gd-accent-2, var(--faded-profile-accent-2, var(--faded-live-play-fill-to, var(--faded-web-a1))));
+    --faded-web-a3: var(--gd-accent-mid, var(--faded-profile-accent-mid, var(--faded-web-a1)));
+}
+
+html::before {
+    background-color: var(--faded-bg-deep, #050608);
+    background-image:
+        radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--faded-web-a1) 26%, transparent) 0%, transparent 72%),
+        radial-gradient(ellipse 72% max(520px, 48vh) at 88% calc(max(280px, 26vh) - var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--faded-web-a2) 16%, transparent) 0%, transparent 74%),
+        radial-gradient(ellipse 68% max(500px, 46vh) at 14% max(760px, 70vh), color-mix(in oklab, var(--faded-web-a3) 14%, transparent) 0%, transparent 76%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--faded-web-a1) 15%, var(--faded-bg-deep, #050608)) 0px,
+            color-mix(in oklab, var(--faded-web-a1) 9%, var(--faded-bg-deep, #050608)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
+            var(--faded-bg-deep, #050608) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+/* Eliminate top-edge vignette seam at y = 0 (alpha: 0 through top 140px) */
+html body::after {
+    background: linear-gradient(180deg, transparent 0px, transparent 140px, rgb(0 0 0 / 0.22) 100%);
+}
+
+html.faded-profile-seamless body::after {
+    content: none !important;
+}

@@ -1,0 +1,1048 @@
+/* ==========================================================================
+   sections/community-multibuy.css — Faded Market Multi-Buy v2
+   Strictly isolated to html.faded-market.faded-mkt-multibuy (/market/multibuy).
+   Does NOT affect /market/ home or /market/listings/ detail pages.
+   Guardrails: 0 backdrop-filter: blur(, 0 filter: blur(, 0 transition: all,
+   0 will-change, 0 root :has(), 0 raw white overlays (derived from --faded-ink).
+   ========================================================================== */
+
+html.faded-market.faded-mkt-multibuy {
+    --faded-mb-ink-dim: rgb(from var(--faded-ink) r g b / 0.44);
+    --faded-mb-ink-soft: rgb(from var(--faded-ink) r g b / 0.58);
+    --faded-mb-ink-mid: rgb(from var(--faded-ink) r g b / 0.76);
+    --faded-mb-ink-hi: rgb(from var(--faded-ink) r g b / 0.90);
+    --faded-mb-surface-low: rgb(from var(--faded-ink) r g b / 0.055);
+    --faded-mb-surface: rgb(from var(--faded-ink) r g b / 0.068);
+    --faded-mb-surface-hover: rgb(from var(--faded-ink) r g b / 0.115);
+    --faded-mb-cta-primary: rgb(from var(--faded-ink) r g b / 0.14);
+    --faded-mb-cta-primary-hover: rgb(from var(--faded-ink) r g b / 0.21);
+    --faded-mb-card-border: rgb(from var(--faded-ink) r g b / 0.06);
+    --faded-mb-input-border: rgb(from var(--faded-ink) r g b / 0.09);
+    --faded-mb-input-focus: rgb(from var(--faded-ink) r g b / 0.38);
+    --faded-mb-divider: rgb(from var(--faded-ink) r g b / 0.055);
+    --faded-mb-bar-bg: rgba(17, 18, 22, 0.91);
+    --faded-mb-card-bg: rgba(16, 17, 21, 0.84);
+    --faded-mb-shadow-bar: 0 12px 32px rgba(0, 0, 0, 0.34);
+    --faded-mb-shadow-card: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+html.faded-market.faded-mkt-multibuy::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html.faded-market.faded-mkt-multibuy body {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat.faded-market.faded-mkt-multibuy::before {
+    background: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+/* Always strip Steam's legacy #46602a green header wrapper on multibuy */
+html.faded-market.faded-mkt-multibuy .market_header_bg,
+html.faded-market.faded-mkt-multibuy #BG_top,
+html.faded-market.faded-mkt-multibuy .market_header_logo {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Ready state: hide legacy chrome and unrelated Market overlays */
+html.faded-market.faded-mkt-multibuy.faded-mb-ready :is(
+    .market_header_bg,
+    #BG_top,
+    .faded-mkt-ticker,
+    .faded-mkt-orb,
+    .faded-mkt-panel,
+    .faded-mkt-analyzer,
+    .market_multibuy > h2
+) {
+    display: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy.faded-mb-ready #BG_bottom {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 0 48px !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Main v2 shell */
+html.faded-market.faded-mkt-multibuy #faded-mb-shell {
+    box-sizing: border-box;
+    width: min(calc(100% - 64px), 1660px);
+    max-width: 1660px;
+    margin: 0 auto;
+    padding: 52px 0 48px;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    position: relative;
+    z-index: 2;
+}
+
+/* Header */
+html.faded-market.faded-mkt-multibuy .faded-mb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-avatar {
+    display: block;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: none;
+    box-shadow: none;
+    background: var(--faded-mb-surface);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-heading-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faded-mb-ink-soft);
+    line-height: 1.25;
+    margin-bottom: 3px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-sep {
+    color: var(--faded-mb-ink-dim);
+    user-select: none;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--faded-fg);
+    border: none;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-count {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--faded-mb-ink-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-back-link {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: var(--faded-mb-ink-soft);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-back-link:hover {
+    color: var(--faded-fg);
+    background: var(--faded-mb-surface-low);
+}
+
+/* Matte summary bar (~64px, borderless, zero blur) */
+html.faded-market.faded-mkt-multibuy .faded-mb-bar {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    min-height: 64px;
+    padding: 12px 22px;
+    margin-bottom: 22px;
+    border-radius: 12px;
+    border: none;
+    background: var(--faded-mb-bar-bg);
+    box-shadow: var(--faded-mb-shadow-bar);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-bar-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--faded-mb-ink-mid);
+    line-height: 1.35;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stat[hidden] {
+    display: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--faded-mb-ink-dim);
+    line-height: 1.2;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stat-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--faded-fg);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 2-column workspace (~70% list + ~30% sticky summary) */
+html.faded-market.faded-mkt-multibuy .faded-mb-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+    gap: 24px;
+    align-items: start;
+}
+
+/* Left List Card */
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card {
+    --faded-mb-cols: minmax(260px, 1fr) 124px 156px 68px;
+    box-sizing: border-box;
+    padding: 8px 20px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--faded-mb-card-border);
+    background: var(--faded-mb-card-bg);
+    box-shadow: var(--faded-mb-shadow-card);
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card #multibuy_ctn {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table,
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table thead,
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody {
+    display: block !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-family: var(--faded-font-ui) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table colgroup {
+    display: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table thead tr {
+    display: grid !important;
+    grid-template-columns: var(--faded-mb-cols) !important;
+    align-items: center !important;
+    column-gap: 16px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding: 12px 10px !important;
+    background: transparent !important;
+    border-bottom: 1px solid var(--faded-mb-divider);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table thead :is(th, td) {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--faded-mb-ink-dim) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table :is(thead .faded-mb-col-item, tbody .faded-mb-item-cell) {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table :is(thead .faded-mb-col-qty, tbody .faded-mb-qty-cell) {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table :is(thead .faded-mb-col-price, tbody .faded-mb-price-cell) {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table :is(thead .faded-mb-col-act, tbody .faded-mb-act-cell) {
+    justify-content: flex-end !important;
+    text-align: right !important;
+    width: auto !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody tr {
+    display: grid !important;
+    grid-template-columns: var(--faded-mb-cols) !important;
+    align-items: center !important;
+    column-gap: 16px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 76px !important;
+    padding: 12px 10px !important;
+    background: transparent !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--faded-mb-divider);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody tr:last-child {
+    border-bottom: none;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody tr:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.028) !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody td {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    vertical-align: middle !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody td :is(div, span, a):not(.market_multi_warning_tooltip) {
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+}
+
+/* Item cell */
+html.faded-market.faded-mkt-multibuy .faded-mb-item-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table img.market_listing_item_img {
+    float: none !important;
+    flex: 0 0 48px;
+    width: 48px !important;
+    height: 48px !important;
+    object-fit: contain;
+    border-radius: 7px;
+    padding: 2px;
+    background: rgba(10, 11, 15, 0.72) !important;
+    border: 1px solid var(--faded-mb-card-border) !important;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-item-meta {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--faded-fg);
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-item-name a {
+    color: var(--faded-fg) !important;
+    text-decoration: none;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-item-name a:hover {
+    text-decoration: underline;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-item-sub {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--faded-mb-ink-soft);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_qtyown_container {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--faded-mb-ink-soft);
+}
+
+/* Quantity stepper (- N +) wrapping Steam's REAL input.market_multi_quantity */
+html.faded-market.faded-mkt-multibuy .faded-mb-qty-cell {
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stepper {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--faded-mb-card-border);
+    background: var(--faded-mb-surface);
+    overflow: hidden;
+    transition: border-color var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-stepper:focus-within {
+    border-color: var(--faded-mb-input-focus);
+    background: rgb(from var(--faded-ink) r g b / 0.09);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-step-btn {
+    box-sizing: border-box;
+    width: 30px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--faded-mb-ink-mid);
+    font-family: var(--faded-font-ui);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-step-btn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card input.market_multi_quantity {
+    box-sizing: border-box !important;
+    width: 38px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Price input — strictly single clean focus ring, zero double border/outline */
+html.faded-market.faded-mkt-multibuy .faded-mb-price-cell {
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card input.market_multi_price {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-mb-input-border) !important;
+    background: var(--faded-mb-surface-low) !important;
+    background-color: var(--faded-mb-surface-low) !important;
+    background-image: none !important;
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    font-variant-numeric: tabular-nums !important;
+    transition: border-color var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card input.market_multi_price:is(:focus, :focus-visible) {
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+    border-color: var(--faded-mb-input-focus) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.09) !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card input.market_multi_price[style*="red"] {
+    border-color: var(--faded-live, #d86c6c) !important;
+}
+
+/* Action & live status cell (#buy_<nameid>_status sits beside ×, never overlapping) */
+html.faded-market.faded-mkt-multibuy .faded-mb-act-cell {
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-act-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 32px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    vertical-align: middle;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_throbber {
+    transform: scale(0.42);
+    margin: 0 !important;
+    vertical-align: middle;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_warning {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    vertical-align: middle;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_warning > img {
+    width: 18px !important;
+    height: 18px !important;
+    display: block;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-clear-btn {
+    box-sizing: border-box;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--faded-mb-ink-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-clear-btn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+}
+
+/* Native confirmation & polling status messages */
+html.faded-market.faded-mkt-multibuy .faded-mb-list-card :is(#market_buy_confirmation_required, #market_buy_commodity_throbber) {
+    margin: 12px 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgb(from var(--faded-ink) r g b / 0.045);
+    color: var(--faded-fg);
+    font-size: 13px;
+}
+
+/* Right Sticky Sipariş Özeti Card */
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card {
+    box-sizing: border-box;
+    position: sticky;
+    top: 20px;
+    padding: 22px 24px;
+    border-radius: 14px;
+    border: none;
+    background: var(--faded-mb-bar-bg);
+    box-shadow: var(--faded-mb-shadow-bar);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-title {
+    margin: 0 0 2px !important;
+    padding: 0 !important;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-align: left !important;
+    color: var(--faded-fg);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-sum-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-sum-label {
+    color: var(--faded-mb-ink-soft);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-sum-val {
+    color: var(--faded-fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-divider {
+    height: 1px;
+    background: var(--faded-mb-divider);
+    margin: 2px 0;
+}
+
+/* Relocated Steam #market_multibuy_billinginfo & #market_multibuy_commit */
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_billinginfo, #market_multibuy_commit) {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-align: left !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_commit {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_commit > span[style*="float"] {
+    float: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    text-align: left !important;
+    gap: 12px !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_order_total_container {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--faded-fg);
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_order_total_container > span:first-child {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--faded-mb-ink-hi);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card .market_whatsthis {
+    color: var(--faded-mb-ink-soft) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    border-bottom: 1px dotted var(--faded-mb-ink-dim) !important;
+    cursor: help !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_order_total_container .market_multi_warning {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--faded-mb-ink-soft) !important;
+    font-size: 12.5px !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multibuy_order_total {
+    float: none !important;
+    flex: 0 0 auto !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    color: var(--faded-fg) !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-insufficient {
+    margin: 0 !important;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--faded-mb-ink-soft);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-insufficient[hidden] {
+    display: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card .market_purchase_restrictions {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    float: none !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    background: var(--faded-mb-surface-low) !important;
+    color: var(--faded-mb-ink-soft) !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card .market_purchase_restrictions ul {
+    margin: 5px 0 0 !important;
+    padding-left: 16px !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card .market_purchase_restrictions li {
+    margin: 2px 0 !important;
+}
+
+/* SSA checkbox with optically centered checkmark (no !important on display so jQuery .hide() works) */
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa_container {
+    margin: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--faded-mb-ink-mid);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    vertical-align: middle;
+    border-radius: 5px;
+    border: 1.5px solid rgb(from var(--faded-ink) r g b / 0.28);
+    background: var(--faded-mb-surface-low);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa:checked {
+    background: rgb(from var(--faded-ink) r g b / 0.22);
+    border-color: rgb(from var(--faded-ink) r g b / 0.45);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa:checked::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 5px;
+    height: 9px;
+    border-right: 2px solid var(--faded-fg);
+    border-bottom: 2px solid var(--faded-fg);
+    transform: translateY(-1px) rotate(45deg);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa_label {
+    color: var(--faded-mb-ink-mid) !important;
+    font-size: 12.5px !important;
+    vertical-align: middle;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card #market_multi_accept_ssa_label a {
+    color: var(--faded-fg) !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Primary CTAs: Para Ekle / Sipariş Ver / Kapat — single flat matte surface, NO green inner span,
+   and NO !important on display so Steam's UpdateOrderTotal() .show()/.hide() works cleanly. */
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card .faded-mb-cta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin: 0 !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_addfunds, #market_multibuy_purchase, #market_multibuy_close) {
+    box-sizing: border-box !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 18px !important;
+    border: none !important;
+    border-radius: 9px !important;
+    background: var(--faded-mb-cta-primary) !important;
+    background-color: var(--faded-mb-cta-primary) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 42px !important;
+    text-align: center !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_addfunds, #market_multibuy_purchase, #market_multibuy_close):hover {
+    background: var(--faded-mb-cta-primary-hover) !important;
+    background-color: var(--faded-mb-cta-primary-hover) !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_addfunds, #market_multibuy_purchase, #market_multibuy_close) > span,
+html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_addfunds, #market_multibuy_purchase, #market_multibuy_close):is(:hover, :active) > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    text-shadow: none !important;
+    text-transform: none !important;
+    line-height: 1.2 !important;
+}
+
+/* Secondary inventory CTA */
+html.faded-market.faded-mkt-multibuy .faded-mb-inv-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 9px;
+    background: var(--faded-mb-surface-low);
+    color: var(--faded-mb-ink-hi);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-inv-btn:hover {
+    background: var(--faded-mb-surface-hover);
+    color: var(--faded-fg);
+}
+
+html.faded-market.faded-mkt-multibuy .faded-mb-footnote {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--faded-mb-ink-dim);
+}
+
+/* Flat / Minimalist theme parity */
+html.faded-color-flat.faded-market.faded-mkt-multibuy .faded-mb-bar,
+html.faded-color-flat.faded-market.faded-mkt-multibuy .faded-mb-summary-card {
+    background: var(--faded-bg-elevated);
+    box-shadow: none;
+    border: 1px solid var(--faded-border);
+}
+
+html.faded-color-flat.faded-market.faded-mkt-multibuy .faded-mb-list-card {
+    background: var(--faded-bg-raised);
+    border-color: var(--faded-border);
+    box-shadow: none;
+}
+
+/* Single calm focus-visible ring for multibuy controls (never double rings on price/qty inputs) */
+html.faded-market.faded-mkt-multibuy :is(a, button, #market_multi_accept_ssa):focus-visible {
+    outline: 2px solid rgb(from var(--faded-ink) r g b / 0.42);
+    outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 1120px) {
+    html.faded-market.faded-mkt-multibuy #faded-mb-shell {
+        width: calc(100% - 32px);
+    }
+}
+
+@media (max-width: 1080px) {
+    html.faded-market.faded-mkt-multibuy .faded-mb-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html.faded-market.faded-mkt-multibuy .faded-mb-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 760px) {
+    html.faded-market.faded-mkt-multibuy .faded-mb-list-card {
+        --faded-mb-cols: minmax(180px, 1fr) 104px 118px 52px;
+        padding-inline: 12px;
+    }
+
+    html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table :is(thead tr, tbody tr) {
+        column-gap: 10px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.faded-market.faded-mkt-multibuy .faded-mb-list-card .market_multi_table tbody tr,
+    html.faded-market.faded-mkt-multibuy .faded-mb-step-btn,
+    html.faded-market.faded-mkt-multibuy .faded-mb-clear-btn,
+    html.faded-market.faded-mkt-multibuy .faded-mb-inv-btn,
+    html.faded-market.faded-mkt-multibuy .faded-mb-back-link,
+    html.faded-market.faded-mkt-multibuy .faded-mb-summary-card :is(#market_multibuy_addfunds, #market_multibuy_purchase, #market_multibuy_close) {
+        transition-duration: 0ms;
+    }
+}

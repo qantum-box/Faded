@@ -1,0 +1,437 @@
+/* ==========================================================================
+   components/status.css — statuses, labels, badges, meta.
+
+   We don't replace or add to Steam's texts (no "//", ">", paths):
+   the author asked to keep the labels as in Steam, we only change the style.
+
+   Own classes.faded-status[--ok|--live|--warn]  — a dot + a word
+     .faded-status--pulse               — a "live" dot pulses slowly
+     .faded-label                       — a mono label above a heading
+     .faded-badge                       — a pill with an accent border
+     .faded-meta                        — a meta line, mono, tabular-nums
+
+   Steam (captured via CDP 2026-10-04), the "Play" bar on the game page.GameStat .PlayBarLabel        — the caption ("Last played") → label
+     .GameStat .PlayBarDetailLabel  — the value ("6.86 GB")      → meta
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Label and meta share mono typography.
+   We don't change the case of Steam's captions (Steam uses uppercase).
+   -------------------------------------------------------------------------- */
+
+.faded-label,
+.faded-status,
+html .GameStat .PlayBarLabel {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-medium);
+    letter-spacing: var(--faded-tracking-label);
+    color: var(--faded-fg-subtle);
+}
+
+.faded-label,
+.faded-status {
+    text-transform: lowercase;
+}
+
+.faded-meta,
+html .GameStat .PlayBarDetailLabel {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Status: a dot + a word (the state isn't conveyed by color alone)
+   -------------------------------------------------------------------------- */
+
+.faded-status {
+    --faded-status-color: var(--faded-fg-subtle);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faded-space-2);
+    color: var(--faded-fg-muted);
+}
+
+.faded-status::before {
+    content: "";
+    width: var(--faded-dot);
+    height: var(--faded-dot);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-status-color);
+}
+
+.faded-status--ok   { --faded-status-color: var(--faded-ok); }
+.faded-status--live { --faded-status-color: var(--faded-live); }
+.faded-status--warn { --faded-status-color: var(--faded-warn); }
+
+/* Pulse: opacity only; with --faded-motion: 0 the dot doesn't fade */
+@keyframes faded-pulse {
+    50% {
+        opacity: calc(1 - (1 - var(--faded-pulse-dim)) * var(--faded-motion));
+    }
+}
+
+.faded-status--pulse::before {
+    animation: faded-pulse var(--faded-dur-pulse) var(--faded-ease-ambient) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Badge
+   -------------------------------------------------------------------------- */
+
+.faded-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--faded-space-1) var(--faded-space-2);
+    border: var(--faded-hairline) solid var(--faded-border-accent);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-soft);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   Player avatars and statuses (game page, feed, friends).
+   Steam.avatarHolder img.avatar — a rgb(56,60,67) border and a shadow;
+   the player name.LabelHolder.ingame / .online / .offline .playerName,
+   in the feed — .ActorName.ingame .playerName.
+   The color meaning is kept: in game — ok, online — accent, offline — muted.
+   -------------------------------------------------------------------------- */
+
+html .avatarHolder img.avatar {
+    border-color: var(--faded-border-hover);
+    border-radius: var(--faded-radius-md);
+    box-shadow: none;
+}
+
+html :is(.LabelHolder, .ActorName).ingame .playerName {
+    color: var(--faded-ok);
+}
+
+html :is(.LabelHolder, .ActorName).online .playerName {
+    color: var(--faded-accent-bright);
+}
+
+html :is(.LabelHolder, .ActorName).offline .playerName {
+    color: var(--faded-fg-subtle);
+}
+
+html .LabelHolder :is(.richPresenceLabel .PlaytimeStatus, .playerNicknameBracket) {
+    color: var(--faded-fg-subtle);
+}
+
+/* The "in game …" / "last online …" line under the name: Steam has
+   "color: gray !important" there — we answer in kind, only here */
+html .LabelHolder .richPresenceLabel .PlaytimeStatus {
+    color: var(--faded-fg-subtle) !important;
+}
+
+/* Play time is mono, like the "Play" bar stats (author's request
+   2026-10-04): "31.3 hrs past 2 weeks" for friends, "You played 884.1 hrs"
+   in the review block, the screenshot time in the feed. Steam's text is unchanged. */
+html .LabelHolder .richPresenceLabel .PlaytimeStatus,
+html .AppDetailsSectionContainer .PlayedForTime,
+html .ActivityPublishedScreenshot .ActiveScreenshot .TimeStamp {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+}
+
+html .AppDetailsSectionContainer .PlayedForTime,
+html .ActivityPublishedScreenshot .ActiveScreenshot .TimeStamp {
+    color: var(--faded-fg-subtle);
+}
+
+/* Icons next to a friend's name (phone, Steam Deck, VR) and the away "Zzz":
+   Steam colors them with the "online" light blue via a (0,3,1) rule */
+html .LabelHolder.online .statusAndName .PersonaStatusIcon svg path,
+html .LabelHolder.online .statusAndName .SnoozeContainer .SnoozeZ {
+    fill: var(--faded-accent-bright);
+    color: var(--faded-accent-bright);
+}
+
+html .LabelHolder.ingame .statusAndName .PersonaStatusIcon svg path,
+html .LabelHolder.ingame .statusAndName .SnoozeContainer .SnoozeZ {
+    fill: var(--faded-ok);
+    color: var(--faded-ok);
+}
+
+/* "in game …" / "last online" under an offline friend's nickname: gray #6e6e6e (0,2,0) */
+html .LabelHolder.offline .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-fg-subtle);
+}
+
+/* The status strip right/below the avatar (.avatarHolder .avatarStatus):
+   Steam has a light-blue / lime "online" / "in game" gradient (0,2,0).
+   Same meaning: online — accent, in game — ok. */
+html .avatarHolder.online .avatarStatus {
+    background: var(--faded-accent-bright);
+}
+
+html .avatarHolder.ingame .avatarStatus {
+    background: var(--faded-ok);
+}
+
+/* --------------------------------------------------------------------------
+   The mini profile on hovering a friend (.miniProfileHoverInner.miniProfile —
+   friends list, chat, library). Steam's hash classes are duplicated by
+   readable ones.miniProfileContent, .miniProfilePlayer.in-game/.online/.offline,
+   .personaName(.hasNickname) > .personaNameLabel, .miniProfileGameContainer
+   (.miniProfileBackdropBlur) > .gameContent.persona > .gameState/.richPresence,
+   .featuredTitle/.featuredSubTitle. Steam's strength goes up to (0,6,0) (the "in game" name
+   with :not()), so the chains are long. The user's profile background and the
+   level ring colors (.friendPlayerLevel.lvl_N — Steam's level scale) are untouched.
+   Verified: 2026-10-04, the chat window, hovering a friend's tab.
+   -------------------------------------------------------------------------- */
+
+html .HoverPosition {
+    z-index: 9999 !important;
+}
+
+html .HoverPosition .miniProfile,
+html .miniProfileHoverInner.miniProfile {
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12);
+    border-radius: var(--faded-radius-lg);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html .miniProfile .miniProfileContent .miniProfilePlayer .avatarHolder {
+    border-radius: var(--faded-radius-md);
+    box-shadow: var(--faded-shadow-cover);
+}
+
+html .miniProfile .miniProfileContent .miniProfilePlayer.in-game .personaName .personaNameLabel {
+    color: var(--faded-ok);
+}
+
+html .miniProfile .miniProfileContent .miniProfilePlayer.online .personaName .personaNameLabel {
+    color: var(--faded-accent-bright);
+}
+
+html .miniProfile .miniProfileContent .miniProfilePlayer.offline .personaName .personaNameLabel {
+    color: var(--faded-fg-muted);
+}
+
+/* The second line — the real name under the alias */
+html .miniProfile .miniProfileContent .persona .personaName.hasNickname,
+html .miniProfile .miniProfileContent .persona .personaName.hasNickname .personaNameLabel,
+html .miniProfile .miniProfileContent .personaName .playerNicknameBracket {
+    color: var(--faded-fg-subtle);
+}
+
+/* Strips over the profile background (game, showcase): Steam has a dark gray
+   translucent gradient with blur — Faded's dark "material" */
+html .miniProfile .miniProfileContent .miniProfileBackdropBlur {
+    background: var(--faded-surface-translucent);
+}
+
+html .miniProfile .miniProfileGameContainer .gameContent.persona {
+    color: var(--faded-ok);
+}
+
+html .miniProfile .miniProfileGameContainer .gameContent.persona :is(.gameState, .richPresence) {
+    color: var(--faded-ok-mid);
+}
+
+html .miniProfile .miniProfileBottom .miniProfileFeaturedContainer .featuredLabels .featuredTitle {
+    color: var(--faded-fg);
+}
+
+html .miniProfile .miniProfileBottom .miniProfileFeaturedContainer .featuredLabels .featuredSubTitle {
+    color: var(--faded-fg-subtle);
+}
+
+/* The line under an "online" name (.LabelHolder.online .richPresenceLabel):
+   Steam has a muted light blue #4c91ac (0,2,0) — a muted accent
+   (the settings window, the account header; in the friends window — sections/friends.css) */
+html .LabelHolder.online .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-accent-mid);
+}
+
+/* A player name with the status right on the container (.PlayerName.online — "Family"
+   in settings; the .FakeFriend > .online preview — "Friends & Chat") */
+html :is(.PlayerName, .FakeFriend > .noContextMenu).online .statusAndName .playerName {
+    color: var(--faded-accent-bright);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu).ingame .statusAndName .playerName {
+    color: var(--faded-ok);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu).offline .statusAndName .playerName {
+    color: var(--faded-fg-subtle);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu) .playerNicknameBracket {
+    color: var(--faded-fg-subtle);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu).online .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-accent-mid);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu).ingame .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-ok);
+}
+
+html :is(.PlayerName, .FakeFriend > .noContextMenu).offline .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-fg-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   Friend status icons — our own, in the status color (author's request 2026-10-04):
+   "away / busy" (.SnoozeContainer — Steam has three jumping letters
+   .SnoozeZ) — a moon with a "z"; "on mobile" (.PersonaStatusIcon.MobilePhoneIcon —
+   Steam's svg) — an outline phone. The icons are masks from tokens.css, the color is
+   currentColor: in game — ok, online — accent. Steam puts the status class (.online /
+   .ingame) right on these elements. Other icons
+   (Steam Deck, VR…) are Steam's svg in the status color.
+   -------------------------------------------------------------------------- */
+
+html :is(.SnoozeContainer, .PersonaStatusIcon).online {
+    color: var(--faded-accent-bright);
+}
+
+html :is(.SnoozeContainer, .PersonaStatusIcon).ingame {
+    color: var(--faded-ok);
+}
+
+html :is(.SnoozeContainer, .PersonaStatusIcon).offline {
+    color: var(--faded-fg-subtle);
+}
+
+html .SnoozeContainer > .SnoozeZ,
+html .PersonaStatusIcon.MobilePhoneIcon > svg {
+    display: none;
+}
+
+html .SnoozeContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html :is(.SnoozeContainer, .PersonaStatusIcon.MobilePhoneIcon)::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: var(--faded-status-icon-size);
+    height: var(--faded-status-icon-size);
+    background-color: currentColor;
+    -webkit-mask: var(--faded-icon-snooze) center / contain no-repeat;
+    mask: var(--faded-icon-snooze) center / contain no-repeat;
+}
+
+html .PersonaStatusIcon.MobilePhoneIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html .PersonaStatusIcon.MobilePhoneIcon::before {
+    -webkit-mask-image: var(--faded-icon-mobile);
+    mask-image: var(--faded-icon-mobile);
+}
+
+/* The moon on the avatar — in a dark circle so it reads over the picture */
+html .avatarHolder .SnoozeContainer {
+    box-sizing: content-box;
+    width: var(--faded-status-icon-size);
+    min-width: var(--faded-status-icon-size);
+    height: var(--faded-status-icon-size);
+    min-height: var(--faded-status-icon-size);
+    padding: 0;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-bg-deep);
+    box-shadow: 0 0 0 var(--faded-hairline) var(--faded-border-strong);
+}
+
+html .avatarHolder .SnoozeContainer::before {
+    width: 75%;
+    height: 75%;
+}
+
+html .PersonaStatusIcon:is(.online, .ingame, .offline) svg path {
+    fill: currentColor;
+}
+
+/* The "now playing" line of a friend in game (.LabelHolder.ingame .richPresenceLabel,
+   Steam: #91c257 and dark green for "away", (0,3,0)) — Faded ok */
+html .LabelHolder.ingame .richPresenceContainer .richPresenceLabel,
+html .LabelHolder.ingame .richPresenceContainer .richPresenceLabel a {
+    color: var(--faded-ok);
+}
+
+html .LabelHolder.ingame.awayOrSnooze .richPresenceContainer .richPresenceLabel {
+    color: var(--faded-ok-mid);
+}
+
+/* The "friend is playing now" icon (.FriendIsPlaying svg, lime 70 %) */
+html .FriendIsPlaying svg :is(path, circle) {
+    fill: var(--faded-ok);
+}
+
+/* The status strip on friend thumbnails (.avatarHolder .avatarStatus.right / .bottom,
+   "Friends who played recently / previously" on the game page etc.): Steam has
+   a straight 2 px line flush with the avatar, it stuck out under the rounded corners
+   (author's fix 2026-10-05). We make a short rounded pill
+   with an offset — like an accent indicator. */
+html .avatarHolder {
+    position: relative;
+}
+
+html .avatarHolder > .avatarStatus {
+    border-radius: var(--faded-radius-full);
+}
+
+html .avatarHolder > .avatarStatus.right {
+    top: 25%;
+    right: calc(-1 * var(--faded-space-1));
+    width: var(--faded-indicator);
+    height: 50%;
+}
+
+html .avatarHolder > .avatarStatus.bottom {
+    bottom: calc(-1 * var(--faded-space-1));
+    left: 25%;
+    width: 50%;
+    height: var(--faded-indicator);
+}
+
+/* The mini profile from "Friends who play" on the library game page
+   (.HoverPosition > div > .miniProfile — without .miniProfileHoverInner,
+   so the rounding above didn't apply). At the bottom — the play time block
+   (.PlaytimeSection > .GameLogo + .PlaytimeContent > .TimePlayed):
+   Steam has a light-blue radial glow and teal digits #b5ffff, strength
+   up to (0,3,0). We make a warm accent glow from the left corner and a divider
+   line on top, digits in the main color, captions muted.
+   Verified: 2026-10-05, PEAK, hovering a friend in "Friends who play". */
+/* Playtime section inside embedded mini-profile hover cards */
+
+/* Only the full variant — a separate strip at the bottom with the game logo (the friend
+   isn't in game). When the friend is in game, Steam draws a compact variant without
+   the logo (a hash modifier: no background or padding) to the right of the logo,
+   under the status line — there our backing with a line read as a separate
+   lilac rectangle over the line (screenshot 6, 2026-10-07). */
+html .miniProfile .PlaytimeSection:has(> .GameLogo) {
+    border-top: 1px solid var(--faded-border);
+    background: radial-gradient(circle at left top, var(--faded-accent-glow) 0%, transparent 70%),
+                var(--faded-surface-translucent);
+}
+
+html .miniProfile .PlaytimeSection .PlaytimeContent {
+    color: var(--faded-fg-subtle);
+}
+
+html .miniProfile .PlaytimeSection .PlaytimeContent .TimePlayed {
+    color: var(--faded-fg);
+    font-weight: 600;
+}

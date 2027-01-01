@@ -1,0 +1,1676 @@
+{
+    "name": "Faded",
+    "author": "qantum_box",
+    "description": "A sleek dark minimalist theme for Steam with adaptive game-art accents, flat & gradient modes, and fluid 144fps performance.",
+    "version": "0.5.7",
+    "tags": [
+        "Dark",
+        "Warm",
+        "Minimal",
+        "WIP"
+    ],
+    "github": {
+        "owner": "qantum-box",
+        "repo_name": "Faded"
+    },
+    "RootColors": "root-colors.css",
+    "Steam-WebKit": "webkit-fast.css",
+    "Conditions": {
+        "Color mode": {
+            "description": "Choose between the default live dynamic gradient (uses active game/profile colors only; static Accent never leaks into backgrounds) or a flat minimalist 3-color UI built from Background, Text & secondary, and Accent.",
+            "tab": "Colors",
+            "default": "Gradient",
+            "values": {
+                "Gradient": {},
+                "Flat (Minimalist)": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/color-mode-flat.css"
+                    }
+                }
+            }
+        },
+        "Custom accent": {
+            "description": "Applies your chosen Accent color in Flat (Minimalist) mode. Turn off for a monochrome UI using only Background and Text & secondary. Automatically disabled in Gradient mode so static colors never tint live backgrounds.",
+            "tab": "Colors",
+            "default": "On",
+            "values": {
+                "On": {},
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/custom-accent-off.css"
+                    }
+                }
+            }
+        },
+        "System accent color": {
+            "description": "Optionally derive the theme's accent color from your Windows system accent color instead of the Accent picker.",
+            "tab": "Colors",
+            "default": "Off",
+            "values": {
+                "Off": {},
+                "Windows accent": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/system-accent.css"
+                    }
+                }
+            }
+        },
+        "Panel opacity": {
+            "description": "Adjusts the fill opacity of library and client glass panels over the blurred background art (100% keeps Faded's default balanced look; lower reveals more artwork, higher makes panels darker). Applies in Gradient mode; dropdown menus, Account Popup and Market search panels always stay 100% opaque.",
+            "tab": "Colors",
+            "default": 100,
+            "slider": {
+                "cssVariable": "--faded-setting-panel-opacity",
+                "min": 0,
+                "max": 180,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Font": {
+            "description": "The typeface used across the entire theme (Library, Store, Community, Friends and Settings).",
+            "tab": "Main",
+            "default": "Inter",
+            "values": {
+                "Inter": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "web-fonts.css"
+                    }
+                },
+                "Roboto": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-roboto.css"
+                    }
+                },
+                "Poppins": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-poppins.css"
+                    }
+                },
+                "Montserrat": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-montserrat.css"
+                    }
+                },
+                "Open Sans": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-open-sans.css"
+                    }
+                },
+                "Plus Jakarta Sans": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-plus-jakarta-sans.css"
+                    }
+                },
+                "DM Sans": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-dm-sans.css"
+                    }
+                },
+                "Outfit": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-outfit.css"
+                    }
+                },
+                "Nunito": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-nunito.css"
+                    }
+                },
+                "Space Grotesk": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/font-space-grotesk.css"
+                    }
+                }
+            }
+        },
+        "Corner roundness": {
+            "description": "Adjusts card, button and panel corner radius across the theme (default: 8px). Top bar control buttons stay fixed at 9px.",
+            "tab": "Main",
+            "default": 8,
+            "slider": {
+                "cssVariable": "--faded-setting-radius",
+                "min": 0,
+                "max": 16,
+                "step": 2,
+                "unit": "px"
+            }
+        },
+        "Preloader": {
+            "description": "The \"Sign in to Steam\" window shown while Steam starts. Classic: the cover grid in your accent hue and a comet ring. Terminal: falling hex glyphs and the Faded logo. Horizon: a glowing planet rim. Orbits: bits circling the mark. Aurora: soft aurora sheets. Frame: a beam running round the window and a heartbeat of dots. Glitter warp: a starfield flying out of the mark. Hacknet: scrolling Linux/Hacknet boot log stream with terminal prompt. All follow your selected theme colors; seen at the next Steam start.",
+            "tab": "Main",
+            "default": "Hacknet",
+            "values": {
+                "Classic": {},
+                "Terminal": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-terminal.css"
+                    }
+                },
+                "Horizon": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-horizon.css"
+                    }
+                },
+                "Orbits": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-orbits.css"
+                    }
+                },
+                "Aurora": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-aurora.css"
+                    }
+                },
+                "Frame": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-frame.css"
+                    }
+                },
+                "Glitter warp": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-glitter.css"
+                    }
+                },
+                "Hacknet": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/preloader-hacknet.css"
+                    }
+                }
+            }
+        },
+        "Startup screen": {
+            "description": "The loading screen shown while the main Steam window builds at startup. Line reveal: a vertical light slit opening into Steam. Hacknet boot (default): a Hacknet / Linux kernel & systemd boot log stream following real Steam startup steps. Seen at the next Steam start.",
+            "tab": "Main",
+            "default": "Hacknet boot",
+            "values": {
+                "Line reveal": {},
+                "Hacknet boot": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/boot-hacknet.css"
+                    }
+                }
+            }
+        },
+        "Top bar": {
+            "description": "Where the Store, Library, Community and profile tabs sit in the top bar.",
+            "tab": "Top Bar",
+            "default": "Center",
+            "values": {
+                "Center": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/tabs-center.css"
+                    }
+                },
+                "Left": {}
+            }
+        },
+        "Compact header": {
+            "description": "Compact: the menus, the tabs and the account buttons share one line.",
+            "tab": "Top Bar",
+            "default": "Normal",
+            "values": {
+                "Normal": {},
+                "Compact": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            "^https://(store\\.steampowered|steamcommunity)\\.com/.*"
+                        ],
+                        "src": "options/header-compact.css"
+                    }
+                }
+            }
+        },
+        "Top menu reveal": {
+            "description": "How the top-left menus and header tabs appear. VHS hover: View, Friends, Games and Help stay hidden until you hover over the Faded wordmark, then reveal with a retro VHS RGB fade-in settling to crisp white text. Always visible: classic always-shown top menu items. Steam classic: native Steam 2-row header with Steam logo at top-left, uppercase text tabs (Store, Library, Community, Profile) on the left and compact dark quick buttons on the right.",
+            "tab": "Top Bar",
+            "default": "VHS hover",
+            "values": {
+                "VHS hover": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/menu-vhs.css"
+                    }
+                },
+                "Always visible": {},
+                "Steam classic": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            "^https://(store\\.steampowered|steamcommunity)\\.com/.*"
+                        ],
+                        "src": "options/menu-steam-classic.css"
+                    }
+                }
+            }
+        },
+        "Classic Steam menu": {
+            "description": "Controls the top-left Steam / View / Friends / Games / Help bar in Classic Steam mode. Hover on Steam: only Steam is visible until you hover over it. Always open: shows all 5 menu items at all times.",
+            "tab": "Top Bar",
+            "default": "Hover on Steam",
+            "values": {
+                "Hover on Steam": {},
+                "Always open": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/classic-menu-always.css"
+                    }
+                }
+            }
+        },
+        "Header wordmark": {
+            "description": "The \"Faded\" name at the top left of the window: the classic serif, calligraphy, or フェイデッド in katakana with a brush.",
+            "tab": "Top Bar",
+            "default": "Classic",
+            "values": {
+                "Classic": {},
+                "Calligraphy": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/wordmark-calligraphy.css"
+                    }
+                },
+                "Katakana brush": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/wordmark-syuku.css"
+                    }
+                },
+                "Katakana soft": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/wordmark-mai.css"
+                    }
+                }
+            }
+        },
+        "Top bar button size": {
+            "description": "Scales the top-right bar icon buttons and account pill proportionally (75% compact to 120% large; 100% keeps Faded's default 42x28 px size).",
+            "tab": "Top Bar",
+            "default": 100,
+            "slider": {
+                "cssVariable": "--faded-setting-topbar-btn-size",
+                "min": 75,
+                "max": 120,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Top bar button spacing": {
+            "description": "Sets the spacing between the top-right bar icon buttons and account pill (2px tight to 10px airy; 5px default).",
+            "tab": "Top Bar",
+            "default": 5,
+            "slider": {
+                "cssVariable": "--faded-setting-topbar-btn-gap",
+                "min": 2,
+                "max": 10,
+                "step": 1,
+                "unit": "px"
+            }
+        },
+        "Top bar button opacity": {
+            "description": "Controls the fill transparency and border visibility of the top bar icons, account pill and active tab capsule (0% fully clear, 100% strong frosted tint).",
+            "tab": "Top Bar",
+            "default": 20,
+            "slider": {
+                "cssVariable": "--faded-setting-topbar-btn-opacity",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Notification style": {
+            "description": "Visual style of Steam desktop notification toasts. Glass: Faded smoked translucent card. Minimal: flat matte surface with zero distractions. Accent Bar: rounded vertical accent strip on the left. Compact: slimmer single-band notification bar.",
+            "tab": "Notifications",
+            "default": "Glass",
+            "values": {
+                "Glass": {},
+                "Minimal": {
+                    "TargetCss": {
+                        "affects": [
+                            ".DesktopToastContainer",
+                            "^notificationtoasts_.*",
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/toast-style-minimal.css"
+                    }
+                },
+                "Accent Bar": {
+                    "TargetCss": {
+                        "affects": [
+                            ".DesktopToastContainer",
+                            "^notificationtoasts_.*",
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/toast-style-accent.css"
+                    }
+                },
+                "Compact": {
+                    "TargetCss": {
+                        "affects": [
+                            ".DesktopToastContainer",
+                            "^notificationtoasts_.*",
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/toast-style-compact.css"
+                    }
+                }
+            }
+        },
+        "Notification background": {
+            "description": "Shows your cached Steam Mini-Profile image, GIF or video behind desktop notification toasts (reuses the Friends List cache with zero extra network requests).",
+            "tab": "Notifications",
+            "default": "Off",
+            "values": {
+                "Off": {},
+                "On": {
+                    "TargetCss": {
+                        "affects": [
+                            ".DesktopToastContainer",
+                            "^notificationtoasts_.*",
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/toast-bg-on.css"
+                    }
+                }
+            }
+        },
+        "Notification background vertical": {
+            "description": "Vertical focal crop position (0% top to 100% bottom) of the Mini-Profile background on desktop notifications.",
+            "tab": "Notifications",
+            "default": 50,
+            "slider": {
+                "cssVariable": "--faded-setting-notif-bg-y",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Notification background horizontal": {
+            "description": "Horizontal focal crop position (0% left to 100% right) of the Mini-Profile background on desktop notifications.",
+            "tab": "Notifications",
+            "default": 50,
+            "slider": {
+                "cssVariable": "--faded-setting-notif-bg-x",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Notification background opacity": {
+            "description": "Controls the vividness and opacity of the Mini-Profile background image or video on desktop notifications (15% subtle to 85% vivid).",
+            "tab": "Notifications",
+            "default": 50,
+            "slider": {
+                "cssVariable": "--faded-setting-notif-bg-opacity",
+                "min": 15,
+                "max": 85,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Notification opacity": {
+            "description": "Controls the dark smoked-glass scrim opacity over the Mini-Profile background on desktop notifications (lower shows more artwork, higher increases text contrast).",
+            "tab": "Notifications",
+            "default": 56,
+            "slider": {
+                "cssVariable": "--faded-setting-toast-tint",
+                "min": 20,
+                "max": 85,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Game list side": {
+            "description": "Choose whether the library game list sits on the left or right.",
+            "tab": "Library",
+            "default": "Left",
+            "values": {
+                "Left": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/faded-list-left.css"
+                    }
+                },
+                "Right": {}
+            }
+        },
+        "Game page sidebar": {
+            "description": "Places the achievements, friends and DLC column on the right (default) or left side of the game page.",
+            "tab": "Library",
+            "default": "Right",
+            "values": {
+                "Right": {},
+                "Left": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/gamepage-sidebar-left.css"
+                    }
+                }
+            }
+        },
+        "Play bar alignment": {
+            "description": "Horizontal alignment of the Play button, game stats, and action links bar on library game pages (default: Left).",
+            "tab": "Library",
+            "default": "Left",
+            "values": {
+                "Left": {},
+                "Center": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/playbar-center.css"
+                    }
+                },
+                "Right": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/playbar-right.css"
+                    }
+                }
+            }
+        },
+        "Game info box": {
+            "description": "Show the game information panel only when toggled with the info icon, or keep it always expanded.",
+            "tab": "Library",
+            "default": "On click",
+            "values": {
+                "On click": {},
+                "Always open": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/game-info-always.css"
+                    }
+                }
+            }
+        },
+        "Game banner size": {
+            "description": "Standard keeps Faded's default hero height. Tall gives the game page banner extra vertical space.",
+            "tab": "Library",
+            "default": "Standard",
+            "values": {
+                "Standard": {},
+                "Tall": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/banner-tall.css"
+                    }
+                }
+            }
+        },
+        "Game banner focus": {
+            "description": "Horizontal crop alignment for the game page hero banner artwork.",
+            "tab": "Library",
+            "default": "Center",
+            "values": {
+                "Center": {},
+                "Left": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/banner-align-left.css"
+                    }
+                },
+                "Right": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/banner-align-right.css"
+                    }
+                }
+            }
+        },
+        "Game banner badges": {
+            "description": "Keep collection tags and HLTB info visible on the library game banner, or reveal them on hover only.",
+            "tab": "Library",
+            "default": "Always visible",
+            "values": {
+                "Always visible": {},
+                "On hover": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/banner-badges-hover.css"
+                    }
+                }
+            }
+        },
+        "Game banner brightness": {
+            "description": "Adjusts brightness of the hero banner image on library game pages (default: 100%).",
+            "tab": "Library",
+            "default": 100,
+            "slider": {
+                "cssVariable": "--faded-setting-banner-brightness",
+                "min": 40,
+                "max": 100,
+                "step": 10,
+                "unit": "%"
+            }
+        },
+        "Library cover glare": {
+            "description": "Show or hide Steam's built-in glossy shine overlay on library game covers.",
+            "tab": "Library",
+            "default": "Hide",
+            "values": {
+                "Show": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/show-cover-glare.css"
+                    }
+                },
+                "Hide": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-cover-glare.css"
+                    }
+                }
+            }
+        },
+        "Sidebar friend icon": {
+            "description": "Show or hide the small friend activity icon on rows in the library game list.",
+            "tab": "Library",
+            "default": "Show",
+            "values": {
+                "Show": {},
+                "Hide": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-sidebar-friend-icon.css"
+                    }
+                }
+            }
+        },
+        "Window controls": {
+            "description": "Visibility of the Minimize, Maximize and Close buttons at the top right corner of the window.",
+            "tab": "Elements",
+            "default": "Show",
+            "values": {
+                "Show": {},
+                "Hover only": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/win-controls-hover.css"
+                    }
+                },
+                "Hide": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/win-controls-hide.css"
+                    }
+                }
+            }
+        },
+        "Navigation buttons": {
+            "description": "Show or hide the Back and Forward arrows in the top bar.",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-nav-arrows.css"
+                    }
+                }
+            }
+        },
+        "Wallet visibility": {
+            "description": "The wallet balance next to the account name in the top bar.",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-wallet.css"
+                    }
+                }
+            }
+        },
+        "Steam News visibility": {
+            "description": "The Steam news (megaphone) button in the top bar.",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-news.css"
+                    }
+                }
+            }
+        },
+        "URL visibility": {
+            "description": "The address capsule over store and community pages, top left (takes a Steam restart to reach the pages).",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^https://(store\\.steampowered|steamcommunity)\\.com/.*"
+                        ],
+                        "src": "options/hide-url.css"
+                    }
+                }
+            }
+        },
+        "Friends button": {
+            "description": "Where the Friends button appears: both top and bottom, only top bar, only bottom bar, or off.",
+            "tab": "Elements",
+            "default": "Top and bottom",
+            "values": {
+                "Top and bottom": {},
+                "Top bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/friends-btn-top.css"
+                    }
+                },
+                "Bottom bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/friends-btn-bottom.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/friends-btn-off.css"
+                    }
+                }
+            }
+        },
+        "Downloads button": {
+            "description": "Where the Downloads button appears: both top and bottom, only top bar, only bottom bar, or off.",
+            "tab": "Elements",
+            "default": "Top and bottom",
+            "values": {
+                "Top and bottom": {},
+                "Top bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/downloads-btn-top.css"
+                    }
+                },
+                "Bottom bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/downloads-btn-bottom.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/downloads-btn-off.css"
+                    }
+                }
+            }
+        },
+        "Add Game button": {
+            "description": "Where the Add a Game (+) button appears: both top and bottom, only top bar, only bottom bar, or off.",
+            "tab": "Elements",
+            "default": "Top and bottom",
+            "values": {
+                "Top and bottom": {},
+                "Top bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/addgame-btn-top.css"
+                    }
+                },
+                "Bottom bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/addgame-btn-bottom.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/addgame-btn-off.css"
+                    }
+                }
+            }
+        },
+        "What's New visibility": {
+            "description": "The \"What's New\" shelf at the top of the library home.",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-whats-new.css"
+                    }
+                }
+            }
+        },
+        "Compact What's New": {
+            "description": "Turns the library \"What's New\" shelf into compact text-only cards without banner images.",
+            "tab": "Elements",
+            "default": "Standard",
+            "values": {
+                "Standard": {},
+                "Compact": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/whats-new-compact.css"
+                    }
+                }
+            }
+        },
+        "Add Shelf visibility": {
+            "description": "The \"Add shelf\" row at the bottom of the library home.",
+            "tab": "Elements",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hide-add-shelf.css"
+                    }
+                }
+            }
+        },
+        "Scrollbars": {
+            "description": "Show Faded scrollbars or hide scrollbar tracks completely (mouse wheel and keyboard scrolling still work).",
+            "tab": "Elements",
+            "default": "Show",
+            "values": {
+                "Show": {},
+                "Hide": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/hide-scrollbars.css"
+                    }
+                }
+            }
+        },
+        "Store clutter": {
+            "description": "Clean mode hides the Valve footer, store gamepage broadcasts, cart recommendations, digital product notice and Follow creators blocks.",
+            "tab": "Elements",
+            "default": "Show all",
+            "values": {
+                "Show all": {},
+                "Clean": {
+                    "TargetCss": {
+                        "affects": [
+                            "^https://store\\.steampowered\\.com/.*"
+                        ],
+                        "src": "options/store-clean.css"
+                    }
+                }
+            }
+        },
+        "Store search view toggle": {
+            "description": "Adds a List / Grid view switcher button to the Store search bar and remembers your choice.",
+            "tab": "Elements",
+            "default": "Off",
+            "values": {
+                "Off": {},
+                "On": {
+                    "TargetCss": {
+                        "affects": [
+                            "^https://store\\.steampowered\\.com/search/.*"
+                        ],
+                        "src": "options/search-view-toggle.css"
+                    }
+                }
+            }
+        },
+        "Badges 2-column grid": {
+            "description": "Displays the Community Badges page in a compact 2-column card grid inside the profile container.",
+            "tab": "Elements",
+            "default": "Off",
+            "values": {
+                "Off": {},
+                "On": {
+                    "TargetCss": {
+                        "affects": [
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/badges-grid.css"
+                    }
+                }
+            }
+        },
+        "Friends on startup": {
+            "description": "Prevent Steam from automatically popping up the Friends List window every time Steam starts. Clicking the Friends button manually still opens it normally.",
+            "tab": "Friends list",
+            "default": "Hide on startup",
+            "values": {
+                "Hide on startup": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container",
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/friends-startup-hide.css"
+                    }
+                },
+                "Show (Steam default)": {}
+            }
+        },
+        "Friends list wallpaper": {
+            "description": "Show your equipped Steam profile or mini-profile wallpaper behind the friends list with a dark readability scrim. Off uses the pure Faded Gradient or Flat background.",
+            "tab": "Friends list",
+            "default": "On",
+            "values": {
+                "On": {},
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-wallpaper-off.css"
+                    }
+                }
+            }
+        },
+        "Friends background": {
+            "description": "The pattern behind the friends list: a halftone wave of dots, softly blinking squares, or only the light spots. Drawn at a few frames a second, paused while the window is hidden; one still frame on Performance: Low.",
+            "tab": "Friends list",
+            "default": "Halftone wave",
+            "values": {
+                "Halftone wave": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-bg-halftone.css"
+                    }
+                },
+                "Blinking squares": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-bg-squares.css"
+                    }
+                },
+                "Off": {}
+            }
+        },
+        "Friends background opacity": {
+            "description": "How visible the pattern behind the friends list is.",
+            "tab": "Friends list",
+            "default": 25,
+            "slider": {
+                "cssVariable": "--faded-setting-fl-bg-opacity",
+                "min": 5,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Friends profile opacity": {
+            "description": "How transparent the profile bar at the top of the friends list is (0% is solid smoked glass, 100% is completely transparent).",
+            "tab": "Friends list",
+            "default": 35,
+            "slider": {
+                "cssVariable": "--faded-setting-fl-profile-opacity",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Friends list layout": {
+            "description": "Only the list density: regular or compact. As in Steam keeps Steam's density setting. Game banners are controlled separately below.",
+            "tab": "Friends list",
+            "default": "As in Steam",
+            "values": {
+                "As in Steam": {},
+                "Regular": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-list-normal.css"
+                    }
+                },
+                "Dense": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-list-compact.css"
+                    }
+                }
+            }
+        },
+        "In-game friends card": {
+            "description": "Show or completely hide the \"In-game Friends\" card section in the friends list. To keep in-game friends visible without artwork banners, turn off \"Friends game banners\" below.",
+            "tab": "Friends list",
+            "default": "On",
+            "values": {
+                "On": {},
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-ingame-off.css"
+                    }
+                }
+            }
+        },
+        "Friends game banners": {
+            "description": "Show game artwork and compact game/lobby cards in the friends list. Off uses plain Steam rows and group headings, keeping names, game status and party information.",
+            "tab": "Friends list",
+            "default": "On",
+            "values": {
+                "On": {},
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-banners-off.css"
+                    }
+                }
+            }
+        },
+        "Offline friends": {
+            "description": "The friends list's offline group: a grid of faces (the name shows on hover) or Steam's list.",
+            "tab": "Friends list",
+            "default": "Faces",
+            "values": {
+                "Faces": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-offline-faces.css"
+                    }
+                },
+                "List": {}
+            }
+        },
+        "Friend search": {
+            "description": "The search in the Friends tab. Magnifier: a round button that stretches into a field when clicked. Command line: always a field, monospace, with a \"›\" prompt and the number of friends found.",
+            "tab": "Friends list",
+            "default": "Magnifier",
+            "values": {
+                "Magnifier": {},
+                "Command line": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-search-cmd.css"
+                    }
+                }
+            }
+        },
+        "Group chats section": {
+            "description": "Show or hide the Group Chats section at the bottom of the Friends list.",
+            "tab": "Friends list",
+            "default": "Show",
+            "values": {
+                "Show": {},
+                "Hide": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-hide-groups.css"
+                    }
+                }
+            }
+        },
+        "Chat message style": {
+            "description": "Keep classic Faded chat lines or group friend chat messages into rounded surface bubbles.",
+            "tab": "Friends list",
+            "default": "Classic",
+            "values": {
+                "Classic": {},
+                "Bubbles": {
+                    "TargetCss": {
+                        "affects": [
+                            ".friendsui-container"
+                        ],
+                        "src": "options/friends-chat-bubbles.css"
+                    }
+                }
+            }
+        },
+        "Performance": {
+            "description": "How much the theme moves on its own. Full: everything as designed (already tuned to cost as little as it can). Balanced (default): fewer moving elements on and around items — no light following the cursor around store blocks and library panels, no shimmer on Play, no glares or light sweeps, 3D tilt covers lift instead, the Cinematic description stays still, the background light spots stand still; menus, hovers, page transitions, trailers, the store backgrounds (30 frames a second) and the glass notifications stay. Low: no Faded motion and no heavy effects at all — every look stays, but nothing the theme added moves (only Steam's own animations remain); the light spots are one still picture, no backdrop blur, no glass on notifications, no animated store backgrounds, no trailers playing behind the Cinematic page.",
+            "tab": "Animations",
+            "default": "Balanced",
+            "values": {
+                "Full": {},
+                "Balanced": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".friendsui-container",
+                            ".ModalDialogPopup",
+                            "^https://(store\\.steampowered|steamcommunity)\\.com/.*",
+                            "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
+                        ],
+                        "src": "options/perf-balanced.css"
+                    }
+                },
+                "Low": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/perf-low.css"
+                    }
+                }
+            }
+        },
+        "Menu animation": {
+            "description": "Entrance animation for Supernav tab menus (Store, Library, Community, Profile), Account Menu, context menus and notifications. Cascade: smooth slide with staggered items. Fade: calm unison dissolve. Morph: directional slide & subtle scale between tabs. Off: instant display with zero animation.",
+            "tab": "Animations",
+            "default": "Cascade",
+            "values": {
+                "Cascade": {},
+                "Fade": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/menu-anim-fade.css"
+                    }
+                },
+                "Morph": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/menu-anim-morph.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/menu-anim-off.css"
+                    }
+                }
+            }
+        },
+        "Library scrolling": {
+            "description": "Mouse-wheel motion in the left library game list only. Standard (default): Steam scrolling. Soft: optional short, smooth easing. Cinematic: optional longer glide with short, fading motion trails away from the cursor; the area around the cursor stays sharp. Keyboard and scrollbar dragging stay native; Low performance and reduced motion use Standard.",
+            "tab": "Animations",
+            "default": "Standard",
+            "values": {
+                "Standard": {},
+                "Soft": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/scroll-soft.css"
+                    }
+                },
+                "Cinematic": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/scroll-cinematic.css"
+                    }
+                }
+            }
+        },
+        "Game list text scroll": {
+            "description": "Smoothly scrolls truncated game titles in the library sidebar on hover (GPU transform only; honors Low performance and reduced motion).",
+            "tab": "Animations",
+            "default": "Off",
+            "values": {
+                "Off": {},
+                "On hover": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/sidebar-marquee.css"
+                    }
+                }
+            }
+        },
+        "Library covers": {
+            "description": "How game covers in the library (Home shelves, collections) react to the cursor. 3D tilt: the cover turns toward the cursor in 3D with a moving glare. Lift: it rises a little. Zoom: the art zooms in its frame with a glare sweep.",
+            "tab": "Animations",
+            "default": "3D tilt",
+            "values": {
+                "3D tilt": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/covers-tilt.css"
+                    }
+                },
+                "Lift": {},
+                "Zoom": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/covers-zoom.css"
+                    }
+                }
+            }
+        },
+        "Cover press": {
+            "description": "What a library cover does while you hold the mouse button on it. Press: it sinks a little. Ripple: rings of accent light run out from the press point. Charge: an accent line runs round its edge and the cover lights up once it closes. Off: nothing.",
+            "tab": "Animations",
+            "default": "Press",
+            "values": {
+                "Press": {},
+                "Ripple": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hold-ripple.css"
+                    }
+                },
+                "Charge": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hold-charge.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/hold-off.css"
+                    }
+                }
+            }
+        },
+        "Cursor glow": {
+            "description": "A soft accent glow under the cursor on large library blocks (game page panels, What's New, collections).",
+            "tab": "Animations",
+            "default": "yes",
+            "values": {
+                "yes": {},
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/spotlight-off.css"
+                    }
+                }
+            }
+        },
+        "Cursor glow radius": {
+            "description": "The size of the cursor glow, in pixels.",
+            "tab": "Animations",
+            "default": 160,
+            "slider": {
+                "cssVariable": "--faded-setting-spot-size",
+                "min": 60,
+                "max": 400,
+                "step": 20,
+                "unit": "px"
+            }
+        },
+        "Millennium settings layout": {
+            "description": "Open theme and plugin settings in the default side panel or as a centered modal dialog.",
+            "tab": "Advanced",
+            "default": "Sidebar",
+            "values": {
+                "Sidebar": {},
+                "Centered modal": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/millennium-centered.css"
+                    }
+                }
+            }
+        },
+        "Privacy blur": {
+            "description": "Blurs the wallet balance (or the account name and the balance) in the top-right account button until you hover over it; inside its menu the login and the balance are blurred until hovered — handy for streams and screenshots.",
+            "tab": "Advanced",
+            "default": "Balance",
+            "values": {
+                "Balance": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            "^Account Menu$"
+                        ],
+                        "src": "options/privacy-balance.css"
+                    }
+                },
+                "Name and balance": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            "^Account Menu$"
+                        ],
+                        "src": "options/privacy-account.css"
+                    }
+                },
+                "Off": {}
+            }
+        },
+        "VAC ban badge": {
+            "description": "Show or hide VAC/game ban status notices on Steam profile pages.",
+            "tab": "Advanced",
+            "default": "Show",
+            "values": {
+                "Show": {},
+                "Hide all": {
+                    "TargetCss": {
+                        "affects": [
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/vac-hide-all.css"
+                    }
+                }
+            }
+        },
+        "Language": {
+            "description": "The language of the theme's settings and labels. Auto (default) follows your Steam client language (falls back to English for unlisted languages). Takes effect at once; Steam's own text is not changed.",
+            "tab": "Language",
+            "default": "Auto",
+            "values": {
+                "Auto": {},
+                "English": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-en.css"
+                    }
+                },
+                "Türkçe": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-tr.css"
+                    }
+                },
+                "Русский": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-ru.css"
+                    }
+                },
+                "简体中文": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-zh-CN.css"
+                    }
+                },
+                "Español": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-es.css"
+                    }
+                },
+                "Português - Brasil": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-pt-BR.css"
+                    }
+                },
+                "Deutsch": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-de.css"
+                    }
+                },
+                "日本語": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-ja.css"
+                    }
+                },
+                "Français": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-fr.css"
+                    }
+                },
+                "한국어": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-ko.css"
+                    }
+                },
+                "Polski": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            ".ModalDialogPopup",
+                            ".friendsui-container",
+                            "^https://store\\.steampowered\\.com/.*",
+                            "^https://steamcommunity\\.com/.*"
+                        ],
+                        "src": "options/lang-pl.css"
+                    }
+                }
+            }
+        }
+    },
+    "Patches": [
+        {
+            "MatchRegexString": ".*",
+            "TargetJs": "js/dynamic-accent.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetCss": "main-client-fast.css",
+            "TargetJs": "js/client-main.js"
+        },
+        {
+            "MatchRegexString": ".ModalDialogPopup",
+            "TargetCss": "main-modal.css",
+            "TargetJs": "js/client-modal.js"
+        },
+        {
+            "MatchRegexString": ".friendsui-container",
+            "TargetCss": "main-friends.css",
+            "TargetJs": "js/client-friends.js"
+        },
+        {
+            "MatchRegexString": ".ContextMenuPopup",
+            "TargetCss": "popup-fast.css",
+            "TargetJs": "js/client-menu-motion.js"
+        },
+        {
+            "MatchRegexString": ".DesktopToastContainer",
+            "TargetCss": "toast.css",
+            "TargetJs": "js/client-toast.js"
+        },
+        {
+            "MatchRegexString": "^notificationtoasts_.*",
+            "TargetCss": "toast.css",
+            "TargetJs": "js/client-toast.js"
+        },
+        {
+            "MatchRegexString": "^SP Overlay:.*",
+            "TargetCss": "overlay.css"
+        },
+        {
+            "MatchRegexString": "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$",
+            "TargetCss": "login.css",
+            "TargetJs": "js/client-classes.js"
+        },
+        {
+            "MatchRegexString": "^https://store\\.steampowered\\.com/app/.*",
+            "TargetJs": "js/store-app.js"
+        },
+        {
+            "MatchRegexString": "^https://store\\.steampowered\\.com/(\\?.*)?$",
+            "TargetJs": "js/store-home.js"
+        },
+        {
+            "MatchRegexString": "^https://store\\.steampowered\\.com/search/.*",
+            "TargetJs": "js/store-search.js"
+        },
+        {
+            "MatchRegexString": "^https://store\\.steampowered\\.com/wishlist(?:/|\\?|#|$).*",
+            "TargetCss": "sections/store-wishlist-preload.css",
+            "TargetJs": "js/store-wishlist.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/(id|profiles)/[^/]+/home.*",
+            "TargetJs": "js/community-activity.js"
+        },
+        {
+            "MatchRegexString": "^https://(store\\.steampowered|steamcommunity)\\.com/.*",
+            "TargetJs": "js/pin-slots.js"
+        },
+        {
+            "MatchRegexString": "^https://(store\\.steampowered|steamcommunity)\\.com/.*",
+            "TargetJs": "js/url-capsule.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/(id|profiles)/[^/]+/screenshots.*",
+            "TargetJs": "js/content-shelves.js"
+        },
+        {
+            "MatchRegexString": "^https://(store\\.steampowered\\.com|steamcommunity\\.com)/.*",
+            "TargetJs": "js/screen-accent-page.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/market.*",
+            "TargetCss": "sections/community-market-preload.css",
+            "TargetJs": "js/faded-market.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/(id|profiles)/[^/]+/gamecards/\\d+(?:/|\\?|#|$).*",
+            "TargetCss": "sections/community-gamecards-preload.css",
+            "TargetJs": "js/community-gamecards.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/market/multibuy(?:/|\\?|#|$).*",
+            "TargetCss": "sections/community-multibuy-preload.css",
+            "TargetJs": "js/market-multibuy.js"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/faded-cache.js"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/faded-library.js"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/library-hero-gif.js"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/faded-nonsteam.js"
+        }
+    ]
+}

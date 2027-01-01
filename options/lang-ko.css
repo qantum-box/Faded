@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Language: 한국어 (theme settings → "Language" tab).
+   Explicit marker so js/settings-l10n.js and lazy-loaded UI modules resolve
+   "ko" regardless of Steam's client language.
+   ========================================================================== */
+
+html:root {
+    --faded-lang: ko;
+    --gd-lang: ko;
+}

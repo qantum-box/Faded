@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Offline friends: Faces compact square avatar grid.
+   Option files load before the theme entry: selectors carry an extra :root.
+   Scoped with :not(.faded-fl-offline-list) so live switching to List reverts
+   cleanly to the 1-column list in sections/friends-list.css.
+   ========================================================================== */
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) {
+    --faded-fl-offline-mode: faces;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends > .groupList {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 52px)) !important;
+    justify-content: start !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friendCategoryContainer {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    min-height: 46px !important;
+    max-height: 56px !important;
+    padding: 4px !important;
+    gap: 0 !important;
+    border-radius: 10px !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend::before {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend .avatarHolder {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    flex: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend .labelHolder {
+    display: none !important;
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend img.avatar {
+    filter: grayscale(0.45) brightness(0.84);
+    transition: filter var(--faded-dur-fast, 120ms) var(--faded-ease-hover, ease);
+}
+
+html:is(.MillenniumWindow_FriendsList, .faded-friends-list):root:not(.faded-fl-offline-list) .friendGroup.offlineFriends .friend:hover img.avatar {
+    filter: none;
+}

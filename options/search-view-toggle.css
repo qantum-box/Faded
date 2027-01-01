@@ -1,0 +1,5 @@
+/* Store search view toggle: On (theme settings -> "Elements"). */
+
+html:root {
+    --faded-search-view-toggle: 1;
+}

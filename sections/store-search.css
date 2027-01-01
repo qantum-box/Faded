@@ -1,0 +1,892 @@
+/* ==========================================================================
+   sections/store-search.css — the store search page
+   (store.steampowered.com/search/, body.v6.search_page; captured 2026-10-12).
+   The base look (field, sorting, rows, filter blocks) is in sections/store.css
+   (§4); here — the redesign of 2026-10-12 and its motion (js/store-search.js).
+
+     .page_header_ctn            — Steam's cluster_bg.png (a blue band)
+       #termsnone .pagesubheader — "All products" (no query)
+     #search_resultsRows > a.search_result_row
+       .search_capsule img + .responsive_search_name_combined (a grid:
+         .search_name / .search_platforms / .search_released /
+         .search_reviewscore .search_review_summary.positive|mixed|negative
+         (PNG thumbs) / .search_price_discount_combined .discount_block
+         (.discount_pct + .discount_prices .discount_original_price /
+         .discount_final_price[.free]))
+     .rightcol .block .block_content
+       .range_container .range_container_inner input#price_range[type=range]
+         (0..13) + #price_range_display ("Any price")
+       .tab_filter_control_row[.checked] > .tab_filter_control
+         .tab_filter_control_checkbox (a PNG sprite) .tab_filter_control_label
+         .tab_filter_control_count; tags: + .tab_filter_control_not (an <img> minus)
+
+   The price bug: Steam's grid gives the price column minmax(…, ~4 %) — with
+   our mono figures "2 199,00₴" became ".000" and "Free" "1ТНО" (the column was
+   34 px and the discount block clips). The grid is ours now: the price column
+   is max-content.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The backdrop: the aurora (js/store-search.js) instead of the blue band
+   -------------------------------------------------------------------------- */
+
+html body.v6.search_page .page_header_ctn {
+    padding-bottom: var(--faded-search-header-pad);   /* Steam: 70 px for its band — too much air under the title (author) */
+    background: none;
+}
+
+.faded-aurora {
+    position: fixed;
+    z-index: var(--faded-z-texture);
+    inset: 0 0 auto;
+    height: var(--faded-aurora-band);
+    background:
+        radial-gradient(62% 85% at 28% 0%, color-mix(in srgb, var(--faded-accent) 22%, transparent), transparent 72%),
+        radial-gradient(56% 78% at 74% 4%, color-mix(in srgb, var(--faded-light-2) 18%, transparent), transparent 74%);
+    pointer-events: none;
+}
+
+.faded-aurora canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   "All products" — large and bold; Fold Text with the script
+   -------------------------------------------------------------------------- */
+
+@keyframes faded-fold-in {
+    from {
+        opacity: 0;
+        transform: rotateX(var(--faded-fold-angle));
+        --faded-fold-crease: var(--faded-fold-crease-from);
+    }
+    to {
+        --faded-fold-crease: 0;
+    }
+}
+
+@keyframes faded-fold-fallback {
+    to { opacity: 1; }
+}
+
+@property --faded-fold-crease {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+html body.v6.search_page #termsnone .pagesubheader {
+    margin: var(--faded-space-2) 0 var(--faded-space-2);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-search-title-size);
+    font-weight: var(--faded-search-title-weight);
+    letter-spacing: var(--faded-tracking-fold);
+    line-height: var(--faded-leading-fold);
+    text-transform: none;
+    color: var(--faded-fg);
+}
+
+/* Not shown as plain text before the script splits it (it comes at full load) */
+@media (prefers-reduced-motion: no-preference) {
+    html body.v6.search_page #termsnone .pagesubheader:not(.faded-fold, .faded-fold-skip) {
+        opacity: 0;
+        animation: faded-fold-fallback var(--faded-dur-base) var(--faded-ease) var(--faded-split-fallback-delay) forwards;
+    }
+}
+
+html body.v6.search_page #termsnone .pagesubheader .faded-fold-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+html body.v6.search_page #termsnone .pagesubheader .faded-fold-seg {
+    display: inline-block;
+    perspective: var(--faded-fold-perspective);
+    transform-style: preserve-3d;
+}
+
+html body.v6.search_page #termsnone .pagesubheader .faded-fold-piece {
+    position: relative;
+    display: inline-block;
+    padding-bottom: var(--faded-split-descender);
+    margin-bottom: calc(-1 * var(--faded-split-descender));
+    background: var(--faded-text-gradient);
+    background-clip: text;
+    color: var(--faded-transparent);
+    transform-origin: 50% 0%;
+    backface-visibility: hidden;
+    animation: faded-fold-in var(--faded-fold-dur) var(--faded-ease-fold) calc(var(--faded-fold-i, 0) * var(--faded-fold-stagger)) backwards;
+}
+
+/* The crease shadow while a letter swings down */
+html body.v6.search_page #termsnone .pagesubheader .faded-fold-piece::after {
+    content: "";
+    position: absolute;
+    inset: -0.08em -0.02em;
+    border-radius: 0.08em;
+    background: var(--faded-fold-crease-shade);
+    mix-blend-mode: multiply;
+    opacity: var(--faded-fold-crease);
+    pointer-events: none;
+}
+
+html body.v6.search_page #termsnone .pagesubheader.faded-fold-wait .faded-fold-piece {
+    animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+   The query field: one search capsule — a magnifier, the field, "Search"
+   inside on the right. Steam puts its hint into the field's value ("enter
+   search term or tag", bright like a typed query); js/store-search.js marks it
+   .faded-term-hint so it reads as a placeholder.
+   -------------------------------------------------------------------------- */
+
+/* Top search bar & sort alignment */
+html body.v6.search_page .searchbar {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px 12px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page .searchbar > :is(.clear_ctn, div[style*="clear"]) {
+    display: none !important;
+}
+
+html body.v6.search_page .searchbar .sortbox {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    float: none !important;
+    height: auto !important;
+    margin: 0 0 0 auto !important;
+}
+
+html body.v6.search_page .searchbar .dselect_container button.trigger {
+    box-sizing: border-box !important;
+    height: 36px !important;
+    padding: 0 28px 0 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background-color: var(--faded-bg-raised) !important;
+    line-height: 34px !important;
+}
+
+html body.v6.search_page .searchbar_left {
+    position: relative;
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    display: flex;
+    align-items: center;
+    gap: var(--faded-space-2);
+    min-width: 240px !important;
+    max-width: none !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 4px 0 calc(var(--faded-space-3) + var(--faded-search-icon) + var(--faded-space-2));
+    border: 1px solid var(--faded-border) !important;
+    border-radius: 8px !important;
+    background: var(--faded-bg-raised) !important;
+    box-sizing: border-box !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.search_page .searchbar_left::before {
+    content: "";
+    position: absolute;
+    left: var(--faded-space-3);
+    top: 50%;
+    width: var(--faded-search-icon);
+    height: var(--faded-search-icon);
+    background: var(--faded-fg-subtle);
+    -webkit-mask: var(--faded-icon-search) center / contain no-repeat;
+    mask: var(--faded-icon-search) center / contain no-repeat;
+    transform: translateY(-50%);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+    pointer-events: none;
+}
+
+html body.v6.search_page .searchbar_left:hover {
+    background: var(--faded-bg-hover);
+}
+
+html body.v6.search_page .searchbar_left:focus-within {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-bg-hover) !important;
+    box-shadow: 0 0 0 2px var(--faded-accent-soft) !important;
+}
+
+html body.v6.search_page .searchbar_left:focus-within::before {
+    background: var(--faded-accent-bright);
+}
+
+html body.v6.search_page .searchbar_left #term {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    color: var(--faded-fg);
+}
+
+html body.v6.search_page .searchbar_left #term:focus {
+    box-shadow: none;
+}
+
+html body.v6.search_page .searchbar_left #term.faded-term-hint {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6.search_page .searchbar_left > button.btnv6_blue_hoverfade {
+    flex: none;
+    height: 28px !important;
+    margin: 0;
+    padding: 0 14px !important;
+    border-radius: 6px !important;
+    background: var(--faded-cta-bg);
+    box-shadow: none !important;
+    color: var(--faded-cta-fg) !important;
+}
+
+html body.v6.search_page .searchbar_left > button.btnv6_blue_hoverfade:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: none !important;
+    color: var(--faded-cta-fg) !important;
+}
+
+html body.v6.search_page .searchbar_left > button.btnv6_blue_hoverfade > span {
+    padding: 0;
+    background: none;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    line-height: 28px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Result rows: our grid (the price fix), rounded capsules, review thumbs
+   -------------------------------------------------------------------------- */
+
+html body.v6.search_page .search_result_row {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.search_page .search_result_row:hover {
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* Owned rows: readable balanced contrast instead of Steam's 0.3 washout */
+html body.v6.search_page .search_result_row.ds_flagged.ds_owned,
+html body.v6.search_page .search_result_row.ds_owned {
+    opacity: 1 !important;
+}
+
+html body.v6.search_page .search_result_row.ds_owned .search_capsule {
+    opacity: 0.85 !important;
+    transition: opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6.search_page .search_result_row.ds_owned:hover .search_capsule {
+    opacity: 1 !important;
+}
+
+html body.v6.search_page .search_result_row.ds_owned .search_name .title {
+    color: var(--faded-fg-muted) !important;
+}
+
+html body.v6.search_page .search_result_row.ds_owned:hover .search_name .title {
+    color: var(--faded-fg) !important;
+}
+
+html body.v6.search_page .search_result_row .search_capsule {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 6px !important;
+}
+
+html body.v6.search_page .search_result_row .search_capsule img {
+    display: block;
+    border-radius: 6px !important;
+}
+
+html body.v6.search_page .search_result_row :is(.ds_flag, .ds_flag.ds_owned_flag, .ds_flag.ds_wishlist_flag),
+html body.v6.search_page .search_result_row.ds_collapse_flag :is(.ds_flag, .ds_flag.ds_owned_flag, .ds_flag.ds_wishlist_flag) {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    top: 4px !important;
+    left: 4px !important;
+    padding: 2px 7px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background: rgb(from var(--faded-bg-deep) r g b / 0.90) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+
+html body.v6.search_page .search_result_row .ds_options > div {
+    border-radius: 4px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background-color: rgb(from var(--faded-bg-deep) r g b / 0.84) !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page .search_result_row .responsive_search_name_combined {
+    grid-template-columns: minmax(0, 1fr) auto auto max-content;
+    column-gap: var(--faded-space-4);
+    padding-right: var(--faded-space-3);
+}
+
+html body.v6.search_page .search_result_row .search_name .title {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-medium);
+}
+
+html body.v6.search_page .search_result_row .search_released {
+    justify-self: end;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+}
+
+/* The review thumb: Steam's blue / brown PNG → our thumb in the status colors */
+html body.v6.search_page .search_result_row .search_review_summary {
+    background: var(--faded-warn);
+    -webkit-mask: var(--faded-icon-thumb) center / var(--faded-search-thumb) no-repeat;
+    mask: var(--faded-icon-thumb) center / var(--faded-search-thumb) no-repeat;
+}
+
+html body.v6.search_page .search_result_row .search_review_summary.positive {
+    background: var(--faded-ok);
+}
+
+html body.v6.search_page .search_result_row .search_review_summary.negative {
+    background: var(--faded-live);
+    transform: rotate(180deg);
+}
+
+/* The price column: right-aligned, as wide as its figures */
+html body.v6.search_page .search_result_row .search_price_discount_combined {
+    width: auto;
+    justify-self: end;
+    align-self: center;
+}
+
+html body.v6.search_page .search_result_row .search_discount_block {
+    overflow: visible;
+    align-items: center;
+    gap: var(--faded-space-2);
+    background: none;
+}
+
+/* Discount badge unified identically with sections/store-app.css */
+html body.v6.search_page .search_result_row .search_discount_block .discount_pct,
+html body.v6.search_page .discount_block.search_discount_block .discount_pct {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 26px !important;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+    border: 1px solid color-mix(in oklab, var(--faded-ok) 28%, transparent) !important;
+    background: color-mix(in oklab, var(--faded-ok) 18%, var(--faded-bg-base)) !important;
+    color: var(--faded-ok) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+}
+
+html body.v6.search_page .search_result_row .search_discount_block .discount_prices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: auto;
+    padding: 0;
+    background: none;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html body.v6.search_page .search_result_row .search_discount_block .discount_original_price,
+html body.v6.search_page .search_result_row .search_discount_block .discount_final_price {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    line-height: 1.25 !important;
+}
+
+html body.v6.search_page .search_result_row .search_discount_block .discount_original_price {
+    font-size: var(--faded-text-label);
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6.search_page .search_result_row .search_discount_block .discount_final_price {
+    font-size: var(--faded-text-body);
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+}
+
+/* Currency sign aligned cleanly on the same baseline as digits */
+html body.v6.search_page .search_result_row .discount_prices .faded-cur {
+    display: inline !important;
+    margin: 0 2px 0 0 !important;
+    vertical-align: baseline !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-weight: var(--faded-weight-regular) !important;
+    color: inherit !important;
+    opacity: 0.78 !important;
+}
+
+html body.v6.search_page .search_result_row .search_discount_block .discount_final_price.free {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-medium);
+    color: var(--faded-ok);
+}
+
+/* --------------------------------------------------------------------------
+   Filters: checkboxes (drawn tick), the exclude minus
+   -------------------------------------------------------------------------- */
+
+html body.v6.search_page .tab_filter_control_checkbox {
+    box-sizing: border-box;
+    width: var(--faded-check-size);
+    height: var(--faded-check-size);
+    flex: none;
+    border: var(--faded-hairline) solid var(--faded-check-border);
+    border-radius: var(--faded-check-radius);
+    background: var(--faded-surface);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6.search_page .tab_filter_control_row:hover .tab_filter_control_checkbox {
+    transform: scale(var(--faded-check-hover));
+}
+
+html body.v6.search_page .tab_filter_control_row:active .tab_filter_control_checkbox {
+    transform: scale(var(--faded-check-press));
+}
+
+html body.v6.search_page .tab_filter_control_row.checked .tab_filter_control_checkbox {
+    border-color: var(--faded-cta-border);
+    background: var(--faded-cta-bg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+/* The tick (js/store-search.js puts the SVG in) */
+html body.v6.search_page .tab_filter_control_checkbox .faded-check {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: var(--faded-check-inset);
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+html body.v6.search_page .tab_filter_control_checkbox .faded-check path {
+    fill: none;
+    stroke: var(--faded-cta-fg);
+    stroke-width: var(--faded-check-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--faded-check-out) var(--faded-ease);
+}
+
+html body.v6.search_page .tab_filter_control_row.checked .tab_filter_control_checkbox .faded-check path {
+    stroke-dashoffset: 0;
+    transition-duration: var(--faded-check-in);
+}
+
+/* Exclude a tag ("−"): Steam's <img> → our minus; excluded — live red */
+html body.v6.search_page .tab_filter_control_not {
+    border-radius: var(--faded-radius-xs);
+    background: var(--faded-fg-subtle);
+    -webkit-mask: var(--faded-icon-minus) center / 12px no-repeat;
+    mask: var(--faded-icon-minus) center / 12px no-repeat;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6.search_page .tab_filter_control_not img {
+    opacity: 0;
+}
+
+html body.v6.search_page .tab_filter_control_not:hover {
+    background: var(--faded-fg);
+}
+
+html body.v6.search_page .tab_filter_control_not.checked {
+    background: var(--faded-live);
+}
+
+/* Right filter panel: full-width search inputs, clean row gap & Faded card parity */
+html body.v6.search_page .rightcol .block {
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page .rightcol .block .block_content :is(#LanguageSuggest, #TagSuggest, .search_filter_suggest, input[type="text"]) {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 32px !important;
+    margin: 6px 0 4px !important;
+    padding: 0 10px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page .rightcol .block .block_content :is(#LanguageSuggest, #TagSuggest, .search_filter_suggest, input[type="text"]):focus {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-bg-hover) !important;
+    box-shadow: 0 0 0 2px var(--faded-accent-soft) !important;
+    outline: none !important;
+}
+
+html body.v6.search_page .rightcol .tab_filter_control_row {
+    box-sizing: border-box !important;
+    margin: 0 0 4px !important;
+    padding: 2px 4px !important;
+    border-radius: 7px !important;
+    border: 1px solid transparent !important;
+}
+
+html body.v6.search_page .rightcol .tab_filter_control_row.checked {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   The price slider: slim Faded track & balanced 14px thumb (zero cyan glow)
+   -------------------------------------------------------------------------- */
+
+html body.v6.search_page #price_range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100% !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(to right, var(--faded-flat-accent, var(--faded-fg)), var(--faded-flat-accent, var(--faded-fg))) 0 0 / var(--faded-range-pct, 100%) 100% no-repeat, var(--faded-bg-high) !important;
+    box-shadow: none !important;
+    outline: none;
+}
+
+html body.v6.search_page #price_range::-webkit-slider-runnable-track {
+    height: 4px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page #price_range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px !important;
+    height: 14px !important;
+    margin-top: -5px !important;
+    border: 2px solid var(--faded-bg-elevated) !important;
+    border-radius: 50% !important;
+    background: var(--faded-fg) !important;
+    box-shadow: 0 1px 4px var(--faded-shadow-near) !important;
+    cursor: grab;
+    transition: box-shadow var(--faded-dur-fast) var(--faded-ease-hover), transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6.search_page #price_range:hover::-webkit-slider-thumb,
+html body.v6.search_page #price_range:focus-visible::-webkit-slider-thumb {
+    background: var(--faded-fg) !important;
+    box-shadow: 0 0 0 3px var(--faded-accent-soft), 0 1px 4px var(--faded-shadow-near) !important;
+}
+
+html body.v6.search_page #price_range:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    transform: scale(0.92);
+}
+
+html body.v6.search_page .range_display {
+    margin-top: 8px;
+    text-align: center;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    letter-spacing: var(--faded-tracking-label);
+    color: var(--faded-fg-muted);
+}
+
+html.faded-color-flat body.v6.search_page :is(.searchbar, .search_results_filtered_warning, .rightcol .block, .searchbar_left, .searchbar .dselect_container button.trigger) {
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html body.v6.search_page .range_container,
+html.faded-price-slider body.v6.search_page .range_container {
+    box-sizing: border-box !important;
+    padding: 8px 4px 4px !important;
+}
+
+html body.v6.search_page .range_container_inner,
+html.faded-price-slider body.v6.search_page .range_container_inner {
+    position: relative !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 6px 6px 2px !important;
+}
+
+html body.v6.search_page #price_range_display,
+html.faded-price-slider body.v6.search_page #price_range_display {
+    position: static !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    overflow: visible !important;
+    clip-path: none !important;
+    text-align: center !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.3 !important;
+}
+
+/* Hide off-center floating pendulum badge; use full-width centered readout below */
+html body.v6.search_page .faded-price-badge {
+    display: none !important;
+}
+
+/* The badge: pivots below itself (Motion: originY 1.5) — a pendulum on the thumb */
+.faded-price-badge {
+    position: absolute;
+    bottom: calc(100% + var(--faded-badge-gap));
+    width: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.faded-price-badge-label {
+    flex: none;   /* the badge box is 0 wide — don't let the label shrink into it */
+    display: inline-flex;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-raised);
+    box-shadow: 0 4px 12px var(--faded-shadow-near);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-semibold);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    transform-origin: 50% 150%;
+    transform: translateX(var(--faded-badge-shift, 0px)) rotate(var(--faded-badge-rot, 0deg));
+}
+
+@keyframes faded-roll-in {
+    from {
+        opacity: 0;
+        transform: translateY(70%);
+    }
+}
+
+.faded-price-badge .faded-roll {
+    display: inline-block;
+}
+
+.faded-price-badge .faded-roll.faded-cur {
+    margin-left: var(--faded-cur-gap);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-regular);
+    opacity: 0.75;
+}
+
+.faded-price-badge .faded-roll.is-new {
+    animation: faded-roll-in var(--faded-roll-dur) ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body.v6.search_page .tab_filter_control_checkbox,
+    html body.v6.search_page .tab_filter_control_checkbox .faded-check path {
+        transition: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Opt-in List / Grid view toggle (options/search-view-toggle.css + js/store-search.js)
+   Inert unless user enables "Store search view toggle" and switches to Grid.
+   -------------------------------------------------------------------------- */
+
+.faded-search-view-toggle {
+    order: 3 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faded-space-1, 4px);
+    height: 30px;
+    margin-inline-start: var(--faded-space-3, 12px);
+    padding: 2px;
+    border-radius: var(--faded-radius-md, 8px);
+    background: var(--faded-bg-elevated);
+    vertical-align: middle;
+}
+
+.faded-search-view-toggle .faded-sv-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: max(2px, calc(var(--faded-radius-md, 8px) - 2px));
+    background: transparent;
+    color: var(--faded-fg-muted);
+    cursor: pointer;
+    transition:
+        background-color var(--faded-dur-fast, 120ms) var(--faded-ease-hover, ease-out),
+        color var(--faded-dur-fast, 120ms) var(--faded-ease-hover, ease-out);
+}
+
+.faded-search-view-toggle .faded-sv-btn:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+.faded-search-view-toggle .faded-sv-btn.is-active {
+    background: var(--faded-accent-soft);
+    color: var(--faded-accent-bright);
+}
+
+.faded-search-view-toggle .faded-sv-btn:focus-visible {
+    outline: 2px solid var(--faded-accent-ring);
+    outline-offset: 1px;
+}
+
+.faded-search-view-toggle .faded-sv-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container #search_resultsRows {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: var(--faded-space-3, 12px) !important;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: var(--faded-space-2, 8px);
+    height: auto !important;
+    margin: 0 !important;
+    padding: var(--faded-space-3, 12px) !important;
+    border: 0;
+    border-radius: var(--faded-radius-lg, 12px) !important;
+    background: var(--faded-bg-raised) !important;
+    overflow: hidden;
+    transition: background-color var(--faded-dur-fast, 120ms) var(--faded-ease-hover, ease-out);
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row:hover {
+    background: var(--faded-bg-hover) !important;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row .search_capsule {
+    width: 100% !important;
+    flex: none;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row .search_capsule img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    border-radius: max(2px, calc(var(--faded-radius-lg, 12px) - var(--faded-space-3, 12px) + 4px));
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row .responsive_search_name_combined {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: var(--faded-space-1, 4px);
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 1;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row .search_price_discount_combined {
+    margin-top: auto;
+    width: auto !important;
+    align-self: flex-end;
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6.search_page.faded-search-grid #search_result_container .search_result_row .search_released {
+    color: var(--faded-fg-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+    html body.v6.search_page.faded-search-grid #search_result_container #search_resultsRows {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}

@@ -1,0 +1,563 @@
+/* ==========================================================================
+   community-inventory.css — Item Inventory (steamcommunity.com/.../inventory/),
+   imported through webkit.css.
+
+   Faded smoked-glass overhaul: soft translucent game tabs, recessed item slots
+   without harsh white borders, calm smoked-glass inspector panel, and pill
+   controls matching Faded's library and market pages.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Header buttons — Trade Offers (primary pill), More… (secondary pill)
+   -------------------------------------------------------------------------- */
+
+html .inventory_links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html .new_trade_offer_btn.btn_darkblue_white_innerfade,
+html .new_trade_offer_btn.btn_darkblue_white_innerfade > span {
+    border-radius: var(--faded-radius-md) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--faded-cta-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .new_trade_offer_btn.btn_darkblue_white_innerfade {
+    background: var(--faded-cta-bg) !important;
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.2), 0 8px 20px -10px rgba(0, 0, 0, 0.72) !important;
+    transition:
+        background var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .new_trade_offer_btn.btn_darkblue_white_innerfade:hover {
+    background: var(--faded-cta-bg-hover) !important;
+    border-color: transparent !important;
+    transform: translateY(-1px);
+}
+
+html #inventory_more_trigger {
+    border: none !important;
+    border-radius: var(--faded-radius-md) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    color: var(--faded-fg-muted) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #inventory_more_trigger:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.1) !important;
+    border-color: transparent !important;
+    color: var(--faded-fg) !important;
+}
+
+html #inventory_more_trigger,
+html #inventory_more_trigger .trigger_text,
+html #inventory_more_trigger > * {
+    color: inherit;
+    font-family: var(--faded-font-ui);
+}
+
+/* --------------------------------------------------------------------------
+   Game Selector Card (#games_list_public) — 20px smoked glass + 10px tiles
+   -------------------------------------------------------------------------- */
+
+html #games_list_public,
+html .games_list_separator {
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018)) !important;
+    color: var(--faded-fg);
+}
+
+html #games_list_public {
+    overflow: hidden;
+    padding: 10px;
+    box-sizing: border-box;
+    border: none !important;
+    border-radius: var(--faded-radius-xl) !important;
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085);
+}
+
+html .games_list_separator {
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    font-family: var(--faded-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html button.games_list_separator.actionable {
+    width: 100%;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    color: var(--faded-fg-muted);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html button.games_list_separator.actionable:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    color: var(--faded-fg);
+}
+
+html #games_list_public .games_list_tabs_ctn {
+    background: none !important;
+    gap: 8px;
+}
+
+html .games_list_tab {
+    padding: 6px 10px 6px 6px;
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.036) !important;
+    color: var(--faded-fg-muted) !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .games_list_tab :is(.games_list_tab_name, .games_list_tab_number) {
+    color: inherit !important;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .games_list_tab .games_list_tab_number {
+    opacity: 0.65;
+}
+
+html .games_list_tab:hover {
+    border-color: transparent !important;
+    background: rgb(from var(--faded-ink) r g b / 0.075) !important;
+    color: var(--faded-fg) !important;
+}
+
+html .games_list_tab.active,
+html .games_list_tab.active:hover {
+    border-color: transparent !important;
+    background: color-mix(in srgb, var(--faded-accent) 18%, rgb(from var(--faded-ink) r g b / 0.04)) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--faded-accent) 34%, rgb(from var(--faded-ink) r g b / 0.16)) !important;
+    color: var(--faded-fg) !important;
+}
+
+html .games_list_tab img {
+    border-radius: 4px;
+}
+
+html .games_list_tab_separator {
+    background: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Main Inventory Shell & Item Grid (#tabcontent_inventory)
+   -------------------------------------------------------------------------- */
+
+html #tabcontent_inventory {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding: 12px !important;
+    border: none !important;
+    border-radius: var(--faded-radius-xl) !important;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.048), rgb(from var(--faded-ink) r g b / 0.016)) !important;
+    box-shadow: 0 22px 52px -26px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085) !important;
+    color: var(--faded-fg-muted);
+}
+
+@media screen and (min-width: 911px) {
+    html #tabcontent_inventory > :is(#context_selector, .filter_ctn, .view_inventory_page) {
+        padding-inline: 0 !important;
+    }
+
+    html #tabcontent_inventory #active_inventory_page.view_inventory_page:not(.inventory_msg_ctn) {
+        display: grid !important;
+        grid-template-columns: minmax(0, clamp(380px, 54%, 520px)) minmax(0, 1fr) !important;
+        column-gap: 12px !important;
+        align-items: start !important;
+        padding-block: 8px 4px !important;
+    }
+
+    html #tabcontent_inventory #active_inventory_page.view_inventory_page:not(.inventory_msg_ctn) > .inventory_page_left {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 520px !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        align-self: start !important;
+    }
+
+    html #tabcontent_inventory #active_inventory_page.view_inventory_page:not(.inventory_msg_ctn) > .inventory_page_right {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        float: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        align-self: start !important;
+    }
+
+    html #tabcontent_inventory #active_inventory_page.view_inventory_page:not(.inventory_msg_ctn) > [style*="clear"] {
+        display: none !important;
+    }
+}
+
+html #tabcontent_inventory :is(h1, h2, h3, .inventory_user_tab_name) {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html #inventories.trade_item_box {
+    border: none !important;
+    border-radius: var(--faded-radius-xl);
+    background: none !important;
+}
+
+html #inventories .itemHolder {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Recessed smoked item tiles — soft borders instead of stark Steam white outlines */
+html #inventories .item {
+    overflow: hidden;
+    contain: style;
+    border-radius: var(--faded-radius-lg) !important;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.052), rgb(from var(--faded-ink) r g b / 0.02)) !important;
+    background-image: none;
+    border-width: 1px !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        transform var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #inventories .item:hover {
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.095), rgb(from var(--faded-ink) r g b / 0.04)) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.12);
+}
+
+html #inventories .item.activeInfo {
+    background: color-mix(in srgb, var(--faded-accent) 16%, rgb(from var(--faded-ink) r g b / 0.06)) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--faded-accent) 72%, rgb(from var(--faded-ink) r g b / 0.25)) !important;
+}
+
+html #inventories .item img {
+    border-radius: 0;
+}
+
+/* Search & filter controls — keep wrapper transparent so #filter_control never renders box-in-box */
+html #tabcontent_inventory .filter_search_box {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html #tabcontent_inventory #filter_control {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.09) !important;
+    border-radius: var(--faded-radius-lg) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    box-shadow: none !important;
+    transition: border-color var(--faded-dur-fast) var(--faded-ease-hover), background-color var(--faded-dur-fast) var(--faded-ease-hover), box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html #tabcontent_inventory #filter_control:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    border-color: rgb(from var(--faded-ink) r g b / 0.15) !important;
+}
+
+html #tabcontent_inventory #filter_control:focus {
+    outline: none !important;
+    border-color: color-mix(in srgb, var(--faded-accent) 55%, rgb(from var(--faded-ink) r g b / 0.18)) !important;
+    box-shadow: var(--faded-shadow-input-focus) !important;
+}
+
+html #tabcontent_inventory #filter_control::placeholder {
+    color: var(--faded-fg-subtle);
+}
+
+html #tabcontent_inventory .filter_tag_button,
+html #tabcontent_inventory .btn_black {
+    border: none !important;
+    border-radius: var(--faded-radius-lg) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #tabcontent_inventory :is(.filter_tag_button, .btn_black):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.1) !important;
+    border-color: transparent !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Paging controls */
+html #tabcontent_inventory :is(.pagebtn, .pagecontrol_element) {
+    border: none !important;
+    border-radius: var(--faded-radius-md) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.05) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html #tabcontent_inventory .pagebtn:not(.disabled):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.1) !important;
+    color: var(--faded-fg) !important;
+}
+
+html #tabcontent_inventory .pagebtn.disabled {
+    color: var(--faded-fg-subtle) !important;
+    opacity: 0.45;
+}
+
+/* --------------------------------------------------------------------------
+   Right Item Info Inspector Panel — smoked glass + cleanly clipped corners
+   (covers both legacy #iteminfo0/#iteminfo1 and Steam's modern React ItemInfo)
+   -------------------------------------------------------------------------- */
+
+html .inventory_page_right {
+    border-radius: var(--faded-radius-xl) !important;
+}
+
+html .inventory_iteminfo,
+html #iteminfo0,
+html #iteminfo1,
+html ._2lajVjbyrA4lq9xF0X4NQW._3JCkAyd9cnB90tRcDLPp4W,
+html .inventory_page_right > div,
+html .inventory_page_right > div > div,
+html #active_inventory_page .inventory_page_right [style*="border"] {
+    border-radius: var(--faded-radius-xl) !important;
+    overflow: hidden !important;
+    background-clip: padding-box !important;
+    box-sizing: border-box !important;
+}
+
+html .inventory_iteminfo,
+html #iteminfo0,
+html #iteminfo1,
+html ._2lajVjbyrA4lq9xF0X4NQW._3JCkAyd9cnB90tRcDLPp4W,
+html .inventory_page_right > div > div:has(img),
+html #active_inventory_page .inventory_page_right [style*="border"]:has(img) {
+    border: none !important;
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklch, var(--faded-bg-raised, #161514) 92%, var(--faded-ink, #FFF6EC) 6%),
+        var(--faded-bg-elevated, #0E0D0C)
+    ) !important;
+    box-shadow:
+        0 18px 40px -20px rgb(0 0 0 / 0.78),
+        inset 0 1px 0 rgb(from var(--faded-ink, #FFF6EC) r g b / 0.08) !important;
+}
+
+/* Clip the top artwork header and bottom footer inside the rounded inspector card so square corners never bleed out */
+html .inventory_page_right > div > div:has(img) > div:first-child,
+html #active_inventory_page .inventory_page_right [style*="border"]:has(img) > div:first-child {
+    border-radius: calc(var(--faded-radius-xl) - 1px) calc(var(--faded-radius-xl) - 1px) 0 0 !important;
+    overflow: hidden !important;
+    background: radial-gradient(
+        ellipse 75% 75% at 50% 50%,
+        color-mix(in oklch, var(--faded-accent) 12%, rgb(from var(--faded-ink, #FFF6EC) r g b / 0.04)),
+        rgb(0 0 0 / 0.24)
+    ) !important;
+}
+
+html .inventory_page_right > div > div:has(img) > div:last-child,
+html #active_inventory_page .inventory_page_right [style*="border"]:has(img) > div:last-child {
+    border-radius: 0 0 calc(var(--faded-radius-xl) - 1px) calc(var(--faded-radius-xl) - 1px) !important;
+    overflow: hidden !important;
+}
+
+/* Remove Steam's inner rarity box border that doubled up against the outer card */
+html .inventory_iteminfo .item_desc_content,
+html #iteminfo0 .item_desc_content,
+html #iteminfo1 .item_desc_content {
+    padding: 12px !important;
+    border: none !important;
+    border-radius: calc(var(--faded-radius-xl) - 1px) !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html .item_desc_content .item_desc_icon {
+    border-radius: var(--faded-radius-md) !important;
+    overflow: hidden !important;
+    background: radial-gradient(
+        ellipse 70% 70% at 50% 50%,
+        color-mix(in oklch, var(--faded-accent) 10%, rgb(from var(--faded-ink, #FFF6EC) r g b / 0.04)),
+        rgb(0 0 0 / 0.22)
+    ) !important;
+    border: none !important;
+}
+
+html .item_desc_description .item_desc_game_info,
+html .item_desc_description .descriptor {
+    font-family: var(--faded-font-ui);
+    line-height: 1.5;
+}
+
+/* "Inspect in Game..." and secondary item action buttons (legacy & React Inventory) */
+html .item_desc_content .item_actions a,
+html .item_desc_content .item_actions a.btn_small,
+html ._3QKUrmKA1DptBhihc8GSAF.AjHMNGqS56A5oRpfyYhEz,
+html .inventory_page_right a[href^="steam://"] {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px !important;
+    height: 32px !important;
+    border: 1px solid rgb(from var(--faded-ink, #FFF6EC) r g b / 0.1) !important;
+    border-radius: var(--faded-radius-md) !important;
+    background: rgb(from var(--faded-ink, #FFF6EC) r g b / 0.07) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .item_desc_content .item_actions a > span,
+html .item_desc_content .item_actions a.btn_small > span {
+    padding: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+}
+
+html .item_desc_content .item_actions a:hover,
+html .item_desc_content .item_actions a.btn_small:hover,
+html ._3QKUrmKA1DptBhihc8GSAF.AjHMNGqS56A5oRpfyYhEz:hover,
+html .inventory_page_right a[href^="steam://"]:hover {
+    background: rgb(from var(--faded-ink, #FFF6EC) r g b / 0.13) !important;
+    border-color: rgb(from var(--faded-ink, #FFF6EC) r g b / 0.18) !important;
+}
+
+/* Market actions block ("View in Community Market" + "Sell") — Faded smoked glass */
+html .item_desc_content .item_market_actions {
+    margin-top: 12px !important;
+    padding: 4px !important;
+    border: none !important;
+    border-radius: var(--faded-radius-md) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.028) !important;
+    box-sizing: border-box;
+}
+
+html .item_desc_content .item_market_actions a.item_market_action_button,
+html .item_desc_content .item_market_actions a.btn_grey_white_innerfade,
+html .item_desc_content .item_market_actions a.btn_small {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: 32px !important;
+    padding: 0 14px !important;
+    border: none !important;
+    border-radius: 4px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.075) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    box-sizing: border-box;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .item_desc_content .item_market_actions a.item_market_action_button:hover,
+html .item_desc_content .item_market_actions a.btn_grey_white_innerfade:hover,
+html .item_desc_content .item_market_actions a.btn_small:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.14) !important;
+    border-color: transparent !important;
+    color: var(--faded-fg) !important;
+}
+
+/* "Sell" button (.item_market_action_button_green): calm elevated matte Faded CTA instead of olive-lime */
+html .item_desc_content .item_market_actions a.item_market_action_button_green {
+    border-color: transparent !important;
+    background: rgb(from var(--faded-ink) r g b / 0.13) !important;
+    color: var(--faded-fg) !important;
+    font-weight: 600 !important;
+}
+
+html .item_desc_content .item_market_actions a.item_market_action_button_green:hover {
+    border-color: transparent !important;
+    background: rgb(from var(--faded-ink) r g b / 0.20) !important;
+}
+
+/* Modern React Inventory market action buttons ("Topluluk Pazarı'nda Görüntüle" / "Sat") */
+html .inventory_page_right a._-56FHcFNl2U-.XSeLQJSkxyo-,
+html .inventory_page_right button._-56FHcFNl2U-.XSeLQJSkxyo- {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 32px !important;
+    padding: 0 14px !important;
+    border-radius: var(--faded-radius-md) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html .inventory_page_right a._-56FHcFNl2U-.XSeLQJSkxyo- {
+    background: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12) !important;
+}
+
+html .inventory_page_right a._-56FHcFNl2U-.XSeLQJSkxyo-:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.14) !important;
+    border-color: rgb(from var(--faded-ink) r g b / 0.20) !important;
+}
+
+html .inventory_page_right button._-56FHcFNl2U-.XSeLQJSkxyo- {
+    background: rgb(from var(--faded-ink) r g b / 0.14) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.16) !important;
+    font-weight: 600 !important;
+}
+
+html .inventory_page_right button._-56FHcFNl2U-.XSeLQJSkxyo-:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.22) !important;
+    border-color: rgb(from var(--faded-ink) r g b / 0.24) !important;
+}
+
+/* Strip Steam's legacy green/grey sprite caps & inner span fills inside market buttons */
+html .item_desc_content .item_market_actions .item_market_action_button_edge {
+    display: none !important;
+}
+
+html .item_desc_content .item_market_actions .item_market_action_button_contents,
+html .item_desc_content .item_market_actions a > span {
+    padding: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: inherit !important;
+    line-height: 1 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+}

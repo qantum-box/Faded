@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Preloader: Hacknet — Soft Linux terminal opening for the 700x440 Steam splash
+   ========================================================================== */
+
+@import url("../sections/login-presets.css");
+
+@keyframes faded-pl-hacknet-scroll {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-422px); }
+}
+
+@keyframes faded-pl-hacknet-glow {
+    0%, 100% { box-shadow: 0 0 18px color-mix(in srgb, var(--faded-accent) 22%, transparent), inset 0 0 14px color-mix(in srgb, var(--faded-accent) 10%, transparent); }
+    50%      { box-shadow: 0 0 26px color-mix(in srgb, var(--faded-accent) 36%, transparent), inset 0 0 20px color-mix(in srgb, var(--faded-accent) 18%, transparent); }
+}
+
+/* Completely hide Steam's blurred cover grid & stock blue APNG spinner */
+html:root .LoginAnimatedBackground,
+html:root .Login.AnimatedBackground::before {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+html:root .LoginStaticBackground,
+html:root .Login.AnimatedBackground {
+    isolation: isolate;
+    background: #06080d !important;
+}
+
+/* Soft scrolling left-aligned Faded Linux terminal stream */
+html:root .LoginStaticBackground::before,
+html:root .Login.AnimatedBackground::after {
+    content: "" !important;
+    position: fixed !important;
+    z-index: -1 !important;
+    inset: 0 0 -422px 0 !important;
+    background: var(--faded-accent-bright) !important;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20700%20422%27%20width%3D%27700%27%20height%3D%27422%27%3E%3Cg%20fill%3D%27%23000%27%20font-family%3D%27monospace%27%20font-size%3D%2711%27%3E%3Ctext%20x%3D%2718%27%20y%3D%2718%27%3E%5B0.000%5D%20FADED%2F%2FOS%20v0.5.7%20%3A%3A%20Linux%20Terminal%20Preloader%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2736%27%3E%5B0.005%5D%20vfs.mount%20%2Fsteamui%2Fskins%2FFaded%20(overlayfs%2C%20rw)%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2754%27%3E%5B0.010%5D%20parse%20skin.json%20-%26gt%3B%20patches%3D21%2C%20conditions%3D26%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2772%27%3E%5B0.015%5D%20load%20root-colors.css%20%2B%20colors.css%20%2B%20dynamic-accent.css%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2790%27%3E%5B0.020%5D%20load%20tokens.css%20-%26gt%3B%201003%20design%20tokens%20active%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27108%27%3E%5B0.025%5D%20load%20components%2Fnav.css%20%2B%20card.css%20%2B%20panel.css%20%2B%20menu.css%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27126%27%3E%5B0.030%5D%20load%20sections%2Ffaded-library.css%20%5B172.7%20KB%5D%20smoked%20glass%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27144%27%3E%5B0.035%5D%20load%20webkit.css%20-%26gt%3B%20Store%20%2F%20Community%20%2F%20Market%20%2F%20Workshop%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27162%27%3E%5B0.040%5D%20font.swap%20Inter-Variable.ttf%20%5B856%20KB%5D%20-%26gt%3B%20OK%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27180%27%3E%5B0.045%5D%20exec%20js%2Fclient-main.js%20-%26gt%3B%20bootstrapping%2017%20modules%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27198%27%3E%5B0.050%5D%20init%20js%2Ffaded-cache.js%20-%26gt%3B%2032MB%20GPU%20LRU%20%2B%20IDB%20600%20WebP%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27216%27%3E%5B0.055%5D%20init%20js%2Ffaded-library.js%20%5B193.8%20KB%5D%20dual-plane%20canvas%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27234%27%3E%5B0.060%5D%20alloc%20%23gd-art-prev%20%26amp%3B%20%23gd-art%20%26lt%3Bcanvas%20320x180%26gt%3B%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27252%27%3E%5B0.065%5D%20init%20js%2Fdynamic-accent.js%20-%26gt%3B%20atomic%20%3Aroot%20palette%20sync%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27270%27%3E%5B0.070%5D%20init%20js%2Flibrary-hero-gif.js%20-%26gt%3B%20IDB%3A%2F%2Ffaded-theme-media%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27288%27%3E%5B0.075%5D%20init%20js%2Ffaded-market.js%20-%26gt%3B%20CS2%20orderbook%20%26amp%3B%20TR%20search%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27306%27%3E%5B0.080%5D%20ipc.bind%20SharedJSContext%3A%3AappStore%20%26amp%3B%20BrowserView%20bridge%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27324%27%3E%5B0.085%5D%20gpu.chk%20%20Skia%2FANGLE%20D3D11%20%7C%20backdrop-filter%3D0%20-%26gt%3B%20PASS%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27342%27%3E%5B0.090%5D%20net.auth%20TLS%201.3%20handshake%20-%26gt%3B%20Valve%20CM%20relay%20verified%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27360%27%3E%5B0.095%5D%20%5B%20%20OK%20%20%5D%20Steam%20session%20ticket%20daemon%20authenticated%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27378%27%3E%5B0.100%5D%20%5B%20%20OK%20%20%5D%20Faded%20Desktop%20compositor%20ready%20(%26lt%3B%204.2ms)%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27396%27%3E%5B0.105%5D%20root%40faded-steam%3A~%23%20exec%20steam_client%20--theme%3DFaded%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 700px 422px repeat-y !important;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20700%20422%27%20width%3D%27700%27%20height%3D%27422%27%3E%3Cg%20fill%3D%27%23000%27%20font-family%3D%27monospace%27%20font-size%3D%2711%27%3E%3Ctext%20x%3D%2718%27%20y%3D%2718%27%3E%5B0.000%5D%20FADED%2F%2FOS%20v0.5.7%20%3A%3A%20Linux%20Terminal%20Preloader%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2736%27%3E%5B0.005%5D%20vfs.mount%20%2Fsteamui%2Fskins%2FFaded%20(overlayfs%2C%20rw)%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2754%27%3E%5B0.010%5D%20parse%20skin.json%20-%26gt%3B%20patches%3D21%2C%20conditions%3D26%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2772%27%3E%5B0.015%5D%20load%20root-colors.css%20%2B%20colors.css%20%2B%20dynamic-accent.css%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%2790%27%3E%5B0.020%5D%20load%20tokens.css%20-%26gt%3B%201003%20design%20tokens%20active%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27108%27%3E%5B0.025%5D%20load%20components%2Fnav.css%20%2B%20card.css%20%2B%20panel.css%20%2B%20menu.css%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27126%27%3E%5B0.030%5D%20load%20sections%2Ffaded-library.css%20%5B172.7%20KB%5D%20smoked%20glass%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27144%27%3E%5B0.035%5D%20load%20webkit.css%20-%26gt%3B%20Store%20%2F%20Community%20%2F%20Market%20%2F%20Workshop%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27162%27%3E%5B0.040%5D%20font.swap%20Inter-Variable.ttf%20%5B856%20KB%5D%20-%26gt%3B%20OK%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27180%27%3E%5B0.045%5D%20exec%20js%2Fclient-main.js%20-%26gt%3B%20bootstrapping%2017%20modules%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27198%27%3E%5B0.050%5D%20init%20js%2Ffaded-cache.js%20-%26gt%3B%2032MB%20GPU%20LRU%20%2B%20IDB%20600%20WebP%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27216%27%3E%5B0.055%5D%20init%20js%2Ffaded-library.js%20%5B193.8%20KB%5D%20dual-plane%20canvas%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27234%27%3E%5B0.060%5D%20alloc%20%23gd-art-prev%20%26amp%3B%20%23gd-art%20%26lt%3Bcanvas%20320x180%26gt%3B%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27252%27%3E%5B0.065%5D%20init%20js%2Fdynamic-accent.js%20-%26gt%3B%20atomic%20%3Aroot%20palette%20sync%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27270%27%3E%5B0.070%5D%20init%20js%2Flibrary-hero-gif.js%20-%26gt%3B%20IDB%3A%2F%2Ffaded-theme-media%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27288%27%3E%5B0.075%5D%20init%20js%2Ffaded-market.js%20-%26gt%3B%20CS2%20orderbook%20%26amp%3B%20TR%20search%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27306%27%3E%5B0.080%5D%20ipc.bind%20SharedJSContext%3A%3AappStore%20%26amp%3B%20BrowserView%20bridge%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27324%27%3E%5B0.085%5D%20gpu.chk%20%20Skia%2FANGLE%20D3D11%20%7C%20backdrop-filter%3D0%20-%26gt%3B%20PASS%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27342%27%3E%5B0.090%5D%20net.auth%20TLS%201.3%20handshake%20-%26gt%3B%20Valve%20CM%20relay%20verified%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27360%27%3E%5B0.095%5D%20%5B%20%20OK%20%20%5D%20Steam%20session%20ticket%20daemon%20authenticated%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27378%27%3E%5B0.100%5D%20%5B%20%20OK%20%20%5D%20Faded%20Desktop%20compositor%20ready%20(%26lt%3B%204.2ms)%3C%2Ftext%3E%3Ctext%20x%3D%2718%27%20y%3D%27396%27%3E%5B0.105%5D%20root%40faded-steam%3A~%23%20exec%20steam_client%20--theme%3DFaded%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 700px 422px repeat-y !important;
+    opacity: 0.30 !important;
+    will-change: transform;
+    pointer-events: none;
+    animation: faded-pl-hacknet-scroll 6.5s linear infinite !important;
+}
+
+/* Soft radial vignette + gentle CRT lines so center stays clean & easy on eyes */
+html:root .LoginStaticBackground::after {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: -1 !important;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 4px),
+        radial-gradient(320px 220px at 50% 52%, rgba(6, 8, 13, 0.88), rgba(6, 8, 13, 0.42) 68%, rgba(6, 8, 13, 0.72) 100%) !important;
+}
+
+html:root .Login .SpinnerLoaderContainer > img.Small {
+    opacity: 0 !important;
+}
+
+/* Soft matte terminal badge in the center */
+html:root .Login .SpinnerLoaderContainer::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 6px !important;
+    left: 50% !important;
+    width: 124px !important;
+    height: 88px !important;
+    border: 1px solid color-mix(in srgb, var(--faded-accent-bright) 45%, rgb(from var(--faded-ink) r g b / 0.12)) !important;
+    border-radius: 10px !important;
+    background: rgba(8, 10, 16, 0.88) !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    transform: translateX(-50%) !important;
+    animation: faded-pl-hacknet-glow 3s ease-in-out infinite !important;
+    pointer-events: none;
+}
+
+html:root .Login .SpinnerLoaderContainer::after {
+    content: "FADED//OS" !important;
+    position: absolute !important;
+    top: 6px !important;
+    left: 50% !important;
+    width: 124px !important;
+    height: 88px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    transform: translateX(-50%) !important;
+    font: 700 14px / 1 var(--faded-font-mono, monospace) !important;
+    letter-spacing: 0.10em !important;
+    color: var(--faded-accent-bright) !important;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--faded-accent) 45%, transparent) !important;
+}
+
+html:root .Login .LoadingStatus > .LoginStatus {
+    font-family: var(--faded-font-mono, monospace) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: rgba(226, 232, 240, 0.88) !important;
+}
+
+html:root .Login .LoadingStatus > .LoginStatus::before {
+    content: "root@faded:~# ";
+    color: var(--faded-accent-bright);
+}
+
+html:root .Login .LoadingStatus > .LoginStatus::after {
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: -0.18em;
+    border-radius: 1px;
+}
+
+html:root .Login .UserContainer > .PersonaName {
+    font-family: var(--faded-font-mono, monospace);
+    font-weight: 500;
+    letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:root .LoginStaticBackground::before,
+    html:root .Login.AnimatedBackground::after,
+    html:root .Login .SpinnerLoaderContainer::before,
+    html:root .Login .LoadingStatus > .LoginStatus::after {
+        animation: none !important;
+    }
+}

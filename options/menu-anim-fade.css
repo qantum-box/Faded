@@ -1,0 +1,19 @@
+/* options/menu-anim-fade.css — Startup preset for "Menu animation: Fade".
+   Gated with :not() so live-settings toggles (Cascade / Morph / Off) override immediately. */
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-morph):not(.faded-menu-anim-off) {
+    --faded-menu-anim: fade;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-morph):not(.faded-menu-anim-off).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    animation: faded-menu-fade-box calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-morph):not(.faded-menu-anim-off).faded-menu-open:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    animation: faded-menu-fade-box calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-morph):not(.faded-menu-anim-off).faded-menu-open body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-morph):not(.faded-menu-anim-off).faded-menu-open body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: faded-menu-fade-item calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+    animation-delay: 0ms !important;
+}

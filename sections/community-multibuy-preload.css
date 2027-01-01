@@ -1,0 +1,53 @@
+/* ==========================================================================
+   community-multibuy-preload.css — 0ms anti-FOUC backdrop & green banner
+   suppression for Steam Community Market Multi-Buy (/market/multibuy).
+   Attached via skin.json TargetCss so the stock #46602a banner never flashes.
+   Uses opacity/visibility (never display: none) with 2.5s CSS safety reveal.
+   ========================================================================== */
+
+html:not(.faded-mb-fallback)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html:not(.faded-mb-fallback) body,
+html:not(.faded-mb-fallback) .market_header_bg,
+html:not(.faded-mb-fallback) #BG_top,
+html:not(.faded-mb-fallback) .market_header_logo {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+@keyframes faded-mb-preload-reveal {
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+html:not(.faded-mb-ready):not(.faded-mb-fallback) :is(#BG_top, #BG_bottom, .market_header_bg) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    animation: faded-mb-preload-reveal 160ms ease 2.5s forwards;
+}
+
+html:is(.faded-mb-ready, .faded-mb-fallback) :is(#BG_top, #BG_bottom, .market_header_bg) {
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not(.faded-mb-ready):not(.faded-mb-fallback) :is(#BG_top, #BG_bottom, .market_header_bg) {
+        animation-duration: 0.01ms;
+    }
+}

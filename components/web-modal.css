@@ -1,0 +1,1263 @@
+/* ==========================================================================
+   components/web-modal.css — Steam's legacy web dialog on store and community
+   pages (ShowDialog / ShowAlertDialog: "How does it work?" on /explore/,
+   reports, confirmations…). Captured 2026-10-12 on /explore/.
+
+     .newmodal_background                — the black 0.8 backdrop
+     dialog.newmodal                     — #25282e + a gray radial gradient
+       .modal_top_bar                    — a 1 px cyan → blue line
+       .newmodal_header_border .newmodal_header
+         .newmodal_close (a 16 px PNG cross) + .title_text
+       .newmodal_content_border .newmodal_content (text #acb2b8)
+         .newmodal_buttons > .btn_grey_steamui / .btn_green_steamui > span
+
+   Faded: the raised panel of the client dialogs — the same accent line fading
+   to the edges on top (as .ModalPosition_TopBar in the client), Inter title,
+   our window cross, Faded buttons; the backdrop is the canvas scrim.
+   ========================================================================== */
+
+html .newmodal_background {
+    background: rgb(6 8 12 / 0.76);
+    opacity: 1 !important; /* Steam sets opacity: 0.8 inline — only !important beats it; the scrim has its own alpha */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html .newmodal,
+html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box;
+    max-width: min(640px, calc(100vw - 48px)) !important;
+    max-height: calc(100vh - 64px) !important;
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: 16px;
+    background: rgb(12 14 21 / 0.96);
+    box-shadow: 0 24px 56px -14px rgb(0 0 0 / 0.84);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* Preserve Steam's inline display:none on legacy hidden #modalContent shells */
+html #modalContent.modal_frame[style*="display: none"],
+html #modalContent.modal_frame[style*="display:none"] {
+    display: none !important;
+}
+
+html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) .modal_buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 14px;
+}
+
+html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) :is(.modal_close_link, .modal_external_link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--faded-radius-full);
+    background: transparent;
+    color: var(--faded-fg-muted);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) :is(.modal_close_link, .modal_external_link):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+    color: var(--faded-fg);
+}
+
+html .newmodal.faded-modal-headless :is(.modal_top_bar, .newmodal_header_border, .newmodal_header) {
+    display: none !important;
+}
+
+html .newmodal.faded-modal-headless > .newmodal_close {
+    top: 16px !important;
+    right: 18px !important;
+    z-index: 20 !important;
+}
+
+html .newmodal .modal_top_bar {
+    display: none !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    pointer-events: none !important;
+}
+
+html .newmodal .newmodal_header_border {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+html .newmodal .newmodal_header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 14px 56px 14px 20px;
+    border-bottom: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+html body .newmodal .newmodal_header .subtitle_text {
+    margin: 2px 0 0;
+    padding: 0;
+    color: rgb(from var(--faded-ink) r g b / 0.72);
+    font-family: var(--faded-font-ui);
+    line-height: 1.35;
+}
+
+html body .newmodal .newmodal_header .title_text {
+    margin: 0;
+    padding: 0;
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h2);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    line-height: 1.3;
+    text-transform: none;
+    color: var(--faded-fg);
+}
+
+/* The cross: circular button pinned top-right so even empty headers stay closable */
+html .newmodal .newmodal_close {
+    position: absolute !important;
+    top: 10px !important;
+    right: 12px !important;
+    z-index: 5;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: var(--faded-radius-full) !important;
+    background: transparent !important;
+    background-image: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .newmodal .newmodal_close::after {
+    content: "";
+    display: block;
+    width: var(--faded-web-modal-close, 14px);
+    height: var(--faded-web-modal-close, 14px);
+    background-color: var(--faded-fg-muted);
+    -webkit-mask: var(--faded-icon-win-close) center / contain no-repeat;
+    mask: var(--faded-icon-win-close) center / contain no-repeat;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .newmodal .newmodal_close:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10) !important;
+}
+
+html .newmodal .newmodal_close:hover::after {
+    background-color: var(--faded-fg);
+}
+
+html .newmodal:not(.faded-modal-headless) .newmodal_header > .newmodal_close {
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+    width: 30px !important;
+    height: 30px !important;
+}
+
+html .newmodal .newmodal_content_border {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+}
+
+html body .newmodal .newmodal_content {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    max-height: min(78vh, calc(100vh - 96px)) !important;
+    padding: 16px 20px 20px;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    font-family: var(--faded-font-ui);
+    line-height: var(--faded-leading-body);
+    color: var(--faded-fg-muted);
+}
+
+html .newmodal .newmodal_content::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
+}
+
+html .newmodal .newmodal_content::-webkit-scrollbar-track {
+    background: rgb(from var(--faded-ink) r g b / 0.04) !important;
+    border-radius: var(--faded-radius-full) !important;
+}
+
+html .newmodal .newmodal_content::-webkit-scrollbar-thumb {
+    min-height: 36px !important;
+    border: 0 !important;
+    border-radius: var(--faded-radius-full) !important;
+    background-color: rgb(from var(--faded-ink) r g b / 0.28) !important;
+}
+
+html .newmodal .newmodal_content::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(from var(--faded-ink) r g b / 0.46) !important;
+}
+
+html .newmodal:has(.report_profile_ctn) .newmodal_content {
+    padding: 16px 20px 0 !important;
+}
+
+html .newmodal :is(.newmodal_header, .newmodal_content) img,
+html .newmodal .playerAvatar img {
+    border-radius: 8px !important;
+}
+
+/* Buttons: grey — Faded secondary, green/blue — primary (accent-tinted, zero stock neon green or cyan-blue) */
+html body .newmodal .newmodal_buttons {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+html body .newmodal .newmodal_content_border > .newmodal_buttons {
+    margin: 0;
+    padding: 12px 20px 20px;
+}
+
+html body .newmodal .newmodal_buttons > *,
+html body .newmodal .newmodal_buttons .btn_medium {
+    margin: 0 !important;
+}
+
+html body .newmodal :is(
+    .btn_grey_steamui,
+    .btn_green_steamui,
+    .btn_blue_steamui,
+    .btnv6_lightblue_blue,
+    .btn_grey_white_innerfade,
+    .btn_green_white_innerfade,
+    .btnv6_blue_hoverfade
+),
+html body .newmodal :is(
+    .btn_grey_steamui,
+    .btn_green_steamui,
+    .btn_blue_steamui,
+    .btnv6_lightblue_blue,
+    .btn_grey_white_innerfade,
+    .btn_green_white_innerfade,
+    .btnv6_blue_hoverfade
+):is(:hover, :active, :focus) {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+html body .newmodal :is(.btn_grey_steamui, .btn_grey_white_innerfade) > span {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: rgb(from var(--faded-ink) r g b / 0.86) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-weight: var(--faded-weight-regular) !important;
+    text-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body .newmodal :is(.btn_grey_steamui, .btn_grey_white_innerfade):hover > span {
+    border-color: rgb(from var(--faded-ink) r g b / 0.16) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+}
+
+html body .newmodal :is(.btn_green_steamui, .btn_green_white_innerfade, .btn_blue_steamui, .btnv6_lightblue_blue) > span {
+    border: 1px solid color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 72%, rgb(from var(--faded-ink) r g b / 0.22)) !important;
+    border-radius: 8px !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 46%, rgb(from var(--faded-ink) r g b / 0.12)) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-weight: var(--faded-weight-medium) !important;
+    text-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body .newmodal :is(.btn_green_steamui, .btn_green_white_innerfade, .btn_blue_steamui, .btnv6_lightblue_blue):hover > span {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 82%, rgb(from var(--faded-ink) r g b / 0.28)) !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 56%, rgb(from var(--faded-ink) r g b / 0.16)) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+}
+
+html body .newmodal :is(.btn_green_steamui, .btn_green_white_innerfade, .btn_blue_steamui, .btnv6_lightblue_blue):active > span {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 62%, rgb(from var(--faded-ink) r g b / 0.18)) !important;
+    background-image: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Report Player / Content Report Modal (legacy WebKit .newmodal + React
+   ContentReportDialog hashes). Zero live backdrop-filter blur.
+   -------------------------------------------------------------------------- */
+
+html .sgMEGCsNg7c-,
+html .xYD7w5opIoc- {
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: 16px;
+    background: rgb(12 14 21 / 0.96);
+    box-shadow: 0 24px 56px -14px rgb(0 0 0 / 0.84);
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html .zSTkW-sxkis- .pxN-7GRnbkY- {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html .zSTkW-sxkis- .s682fjGpPIQ- {
+    border-radius: 999px;
+    color: var(--faded-fg-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+html .zSTkW-sxkis- .s682fjGpPIQ-:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+    color: var(--faded-fg);
+}
+
+html .newmodal :is(hr, [class*="divider"], [class*="separator"], [class*="report"] hr, [style*="border-bottom"]) {
+    border-color: rgb(from var(--faded-ink) r g b / 0.08) !important;
+}
+
+html .MYDCFFEGg8c-,
+html ._9j0LcDQixe0- p,
+html .newmodal .newmodal_content :is(
+    [class*="report"] p,
+    [class*="report"] h2,
+    [class*="report"] h3,
+    [class*="abuse"] p,
+    [class*="subtitle"],
+    [class*="prompt"],
+    [style*="#67c1f5"],
+    [style*="#54a5d4"]
+) {
+    color: rgb(from var(--faded-ink) r g b / 0.72) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html .OAZ8Ddq2FPI- {
+    gap: 8px;
+}
+
+html ._4dq-j-0CUvg-,
+html .newmodal .newmodal_content :is(
+    [class*="report_option"],
+    [class*="report_reason"],
+    [class*="report_choice"],
+    [class*="abuse_option"],
+    [class*="abuse_reason"],
+    .btn_darkblue_white_innerfade,
+    .report_btn
+) {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07) !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.045) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+html ._4dq-j-0CUvg- > .HbMISTx-iFQ- {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html ._4dq-j-0CUvg- > .Ev8urXxne8I- {
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+}
+
+html ._4dq-j-0CUvg-:hover,
+html .newmodal .newmodal_content :is(
+    [class*="report_option"],
+    [class*="report_reason"],
+    [class*="report_choice"],
+    [class*="abuse_option"],
+    [class*="abuse_reason"],
+    .btn_darkblue_white_innerfade,
+    .report_btn
+):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.095) !important;
+    border-color: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 36%, rgb(from var(--faded-ink) r g b / 0.14)) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body .newmodal :is(.gray_bevel, .gray_bevel.for_text_input, .gray_bevel.fullwidth, .newmodal_prompt_input) {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    line-height: normal !important;
+}
+
+html .ORVwIEo-c74-,
+html .lfQbTQ-7OOE- input.G2MvMU1rH-E-,
+html body .newmodal .newmodal_content :is(
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    input[type="email"],
+    input:not([type])
+) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12) !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-bg-deep, #050608) r g b / 0.72) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    outline: none !important;
+}
+
+html .ORVwIEo-c74-:focus,
+html .lfQbTQ-7OOE- input.G2MvMU1rH-E-:focus,
+html body .newmodal .newmodal_content :is(
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    input[type="email"],
+    input:not([type])
+):focus {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 58%, rgb(from var(--faded-ink) r g b / 0.20)) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+html .newmodal .newmodal_content input[type="checkbox"],
+html .xYD7w5opIoc- input[type="checkbox"] {
+    accent-color: var(--gd-accent, var(--faded-accent));
+}
+
+html .xYD7w5opIoc- img,
+html .sgMEGCsNg7c- img {
+    border-radius: 8px;
+}
+
+html .b0E6tPCfU4M- {
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Give Award Modal (Community React GrantAwardModal: .yP2dR7Z1W90- inside
+   .FullModalOverlay / .ModalPosition_Content). Zero live backdrop-filter blur.
+   -------------------------------------------------------------------------- */
+
+html .FullModalOverlay .ModalPosition_Content {
+    overflow: hidden !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 16px !important;
+    background: rgb(12 14 21 / 0.96) !important;
+    box-shadow: 0 24px 56px -14px rgb(0 0 0 / 0.84) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html .FullModalOverlay .ModalPosition_TopBar {
+    display: none !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    pointer-events: none !important;
+}
+
+html .FullModalOverlay .ModalPosition_Dismiss {
+    top: 12px !important;
+    inset-inline-end: 12px !important;
+    z-index: 5 !important;
+}
+
+html .FullModalOverlay .ModalPosition_Dismiss .closeButton {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 6px !important;
+    border-radius: var(--faded-radius-full) !important;
+    background: transparent !important;
+    --dialog-dismiss-icon-stroke: var(--faded-fg-muted);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .FullModalOverlay .ModalPosition_Dismiss .closeButton:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10) !important;
+    --dialog-dismiss-icon-stroke: var(--faded-fg);
+}
+
+html .yP2dR7Z1W90- {
+    box-sizing: border-box !important;
+    padding: 24px !important;
+    border-radius: 16px !important;
+    background: rgb(12 14 21 / 0.96) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html .yP2dR7Z1W90- .eHW7GVZ3Oq4- .u3DNbIlsT6k- {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 22px !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    letter-spacing: -0.015em !important;
+    text-transform: none !important;
+}
+
+html .yP2dR7Z1W90- .eHW7GVZ3Oq4- .xVQBB-2G-Lk- {
+    margin-top: 4px !important;
+    color: rgb(from var(--faded-ink) r g b / 0.72) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+}
+
+html .yP2dR7Z1W90- .F8-eMDkHRLo- {
+    background-color: rgb(from var(--faded-ink) r g b / 0.08) !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- {
+    gap: 12px !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM- {
+    padding: 12px 10px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07) !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.04) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM-:hover,
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM-.gpfocus {
+    border-color: rgb(from var(--faded-ink) r g b / 0.14) !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.085) !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM-.m-og4xyOXYQ- {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 68%, rgb(from var(--faded-ink) r g b / 0.22)) !important;
+    border-radius: 10px !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.06)) !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM-._2rKrqFXhAJM- {
+    border-color: rgb(from var(--faded-ink) r g b / 0.05) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.02) !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM- ._6p0JanCbqeg- {
+    margin-top: 6px !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: var(--faded-weight-medium) !important;
+    letter-spacing: 0 !important;
+}
+
+html .yP2dR7Z1W90- .kb7kuRwYFcY- .FN293cb2ETM- .FTK-BQff1Ww- {
+    color: rgb(from var(--faded-ink) r g b / 0.66) !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: 0.02em !important;
+}
+
+html .yP2dR7Z1W90- .MAyWcUG-AYY- .TkXYA1ukdrI- .gyqDH4Ced90- .dMBbhrmjHSU- {
+    color: rgb(from var(--faded-ink) r g b / 0.62) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+}
+
+html .yP2dR7Z1W90- .MAyWcUG-AYY- .TkXYA1ukdrI- .gyqDH4Ced90- .oST-N0GYzHI- {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: var(--faded-weight-semibold) !important;
+}
+
+html .yP2dR7Z1W90- .MAyWcUG-AYY- ._4agZ--Zou2E- {
+    color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 72%, var(--faded-fg)) !important;
+    font-family: var(--faded-font-ui) !important;
+    text-decoration: none !important;
+}
+
+html .yP2dR7Z1W90- .MAyWcUG-AYY- ._4agZ--Zou2E-:hover {
+    color: var(--faded-fg) !important;
+    text-decoration: underline !important;
+}
+
+html .yP2dR7Z1W90- button.DialogButton {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.06) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-weight: var(--faded-weight-medium) !important;
+    transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease !important;
+}
+
+html .yP2dR7Z1W90- button.DialogButton:hover:not(:disabled) {
+    border-color: rgb(from var(--faded-ink) r g b / 0.16) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+}
+
+html .yP2dR7Z1W90- button.DialogButton.Primary {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 72%, rgb(from var(--faded-ink) r g b / 0.22)) !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 46%, rgb(from var(--faded-ink) r g b / 0.12)) !important;
+    color: var(--faded-on-accent, #fffaf5) !important;
+}
+
+html .yP2dR7Z1W90- button.DialogButton.Primary:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 82%, rgb(from var(--faded-ink) r g b / 0.28)) !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 56%, rgb(from var(--faded-ink) r g b / 0.16)) !important;
+}
+
+html .yP2dR7Z1W90- button.DialogButton:disabled {
+    opacity: 0.45 !important;
+    cursor: default !important;
+}
+
+/* === FADED-REPORT-DIALOG === */
+html body .report_profile_ctn {
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    padding-top: 4px !important;
+    padding-bottom: 16px !important;
+    font-family: var(--faded-font-ui) !important;
+    font-weight: var(--faded-weight-regular) !important;
+    color: var(--faded-fg) !important;
+    box-sizing: border-box !important;
+}
+
+html body .report_profile_ctn .report_profile_banner {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding-inline-end: 36px !important;
+}
+
+html body .report_profile_ctn .report_player_avatar,
+html body .report_profile_ctn .report_player_avatar img {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 8px !important;
+    object-fit: cover !important;
+}
+
+html body .report_profile_ctn .player_details {
+    margin: 0 !important;
+    font-size: 20px !important;
+    font-weight: var(--faded-weight-semibold) !important;
+    color: var(--faded-fg) !important;
+    letter-spacing: -0.015em !important;
+}
+
+html body .report_profile_ctn .report_profile_current_step {
+    margin-top: 14px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+}
+
+html body .report_profile_ctn #step_header {
+    margin-bottom: 10px !important;
+    color: var(--faded-fg) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.01em !important;
+}
+
+html body .report_profile_ctn #step_content {
+    color: rgb(from var(--faded-ink) r g b / 0.62) !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn {
+    display: flow-root !important;
+    margin-top: 8px !important;
+    padding: 12px 14px !important;
+    min-height: 20px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.045) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn:hover {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 18%, rgb(from var(--faded-ink) r g b / 0.07)) !important;
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 40%, rgb(from var(--faded-ink) r g b / 0.14)) !important;
+}
+
+html body .report_profile_ctn #report_button:has(+ .report_txt_ctn:not([style*="display: none"]):not([style*="display:none"])) {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 16%, rgb(from var(--faded-ink) r g b / 0.065)) !important;
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 44%, rgb(from var(--faded-ink) r g b / 0.16)) !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn[disabled],
+html body .report_profile_ctn .action_btn_ctn.disabled {
+    opacity: 0.78 !important;
+    cursor: default !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn:has(> img):not(.game_playtime_suggestion) {
+    display: grid !important;
+    grid-template-columns: 36px minmax(0, 1fr) !important;
+    column-gap: 14px !important;
+    row-gap: 2px !important;
+    align-items: center !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn:has(> img):not(.game_playtime_suggestion) > img {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    align-self: center !important;
+    float: none !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn:has(> img):not(.game_playtime_suggestion) > .action_btn_header {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: end !important;
+    margin: 0 !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn:has(> img):not(.game_playtime_suggestion) > .action_btn_content {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    margin: 0 !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn img {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 2px 14px 2px 0 !important;
+    float: left !important;
+    object-fit: contain !important;
+    border-radius: 6px !important;
+}
+
+html body .report_profile_ctn .action_btn_header {
+    display: block !important;
+    overflow: hidden !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--faded-fg) !important;
+    line-height: 1.35 !important;
+}
+
+html body .report_profile_ctn .action_btn_content {
+    display: block !important;
+    overflow: hidden !important;
+    margin-top: 2px !important;
+    font-size: 12.5px !important;
+    color: rgb(from var(--faded-ink) r g b / 0.68) !important;
+    line-height: 1.4 !important;
+}
+
+html body .report_profile_ctn .request_success {
+    margin: 8px 0 4px !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    background: color-mix(in srgb, var(--faded-ok, #8bd49c) 12%, rgb(from var(--faded-ink) r g b / 0.03)) !important;
+    border: 1px solid color-mix(in srgb, var(--faded-ok, #8bd49c) 28%, transparent) !important;
+    color: color-mix(in srgb, var(--faded-ok, #8bd49c) 65%, var(--faded-fg)) !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+html body .report_profile_ctn .request_success::before,
+html body .report_profile_ctn .request_fail::before,
+html body .report_profile_ctn .report_txt_ctn::before {
+    display: none !important;
+    content: none !important;
+}
+
+html body .report_profile_ctn .report_error,
+html body .report_profile_ctn .request_fail {
+    margin: 8px 0 !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    background: color-mix(in srgb, var(--faded-live, #f07a6b) 12%, rgb(from var(--faded-ink) r g b / 0.03)) !important;
+    border: 1px solid color-mix(in srgb, var(--faded-live, #f07a6b) 30%, transparent) !important;
+    color: color-mix(in srgb, var(--faded-live, #f07a6b) 60%, var(--faded-fg)) !important;
+    font-size: 12.5px !important;
+}
+
+html body .report_profile_ctn .report_txt_ctn {
+    margin: 10px 0 16px !important;
+    padding: 12px !important;
+    border-radius: 10px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.04) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body .report_profile_ctn #report_txt_input,
+html body .report_profile_ctn #report_game_input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12) !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-bg-deep, #050608) r g b / 0.72) !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    outline: none !important;
+}
+
+html body .report_profile_ctn #report_txt_input {
+    min-height: 84px !important;
+    resize: vertical !important;
+}
+
+html body .report_profile_ctn #report_txt_input:focus,
+html body .report_profile_ctn #report_game_input:focus {
+    border-color: rgb(from var(--faded-ink) r g b / 0.28) !important;
+    box-shadow: 0 0 0 2px rgb(from var(--faded-ink) r g b / 0.07) !important;
+}
+
+html body .report_profile_ctn #report_txt_input.error,
+html body .report_profile_ctn #report_game_input.error {
+    border-color: color-mix(in srgb, var(--faded-live, #e55353) 78%, rgb(from var(--faded-ink) r g b / 0.15)) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--faded-live, #e55353) 22%, transparent) !important;
+}
+
+html body .report_profile_ctn .report_game_ctn {
+    color: var(--faded-fg) !important;
+    font-size: 14px !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn.game_playtime_suggestion {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+}
+
+html body .report_profile_ctn .action_btn_ctn.game_playtime_suggestion > [style*="clear"] {
+    display: none !important;
+}
+
+html body .report_profile_ctn .game_playtime_suggestion {
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    transition: background-color 140ms ease !important;
+}
+
+html body .report_profile_ctn .game_playtime_suggestion:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.07) !important;
+}
+
+html body .report_profile_ctn .game_playtime_suggestion.selected {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 22%, rgb(from var(--faded-ink) r g b / 0.06)) !important;
+    background-image: none !important;
+    padding-left: 12px !important;
+}
+
+html body .report_profile_ctn .report_game_footnote {
+    color: rgb(from var(--faded-ink) r g b / 0.56) !important;
+}
+
+html body .report_profile_ctn .report_profile_nav_ctn {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 15 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin: 16px -20px -16px !important;
+    padding: 12px 20px 14px !important;
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.09) !important;
+    background: rgb(12 14 21 / 0.98) !important;
+}
+
+html body .report_profile_ctn .report_profile_nav_ctn:empty,
+html body .report_profile_ctn .report_profile_nav_ctn:not(:has(> :not([style*="visibility: hidden"]):not([style*="visibility:hidden"]):not([style*="display: none"]):not([style*="display:none"]))) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+html body .report_profile_ctn:not(:has(.report_txt_ctn:not([style*="display: none"]):not([style*="display:none"]))) #btn_submit_report {
+    display: none !important;
+}
+
+html body .report_profile_ctn .report_profile_nav_ctn :is(a, button, .btn_grey_steamui, .btn_grey_white_innerfade, .btnv6_blue_hoverfade, .btnv6_lightblue_blue) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 16px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.06) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    text-decoration: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+html body .report_profile_ctn .report_profile_nav_ctn :is(a, button, .btn_grey_steamui, .btn_grey_white_innerfade, .btnv6_blue_hoverfade, .btnv6_lightblue_blue) > span {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font-family: inherit !important;
+    line-height: inherit !important;
+    text-shadow: none !important;
+}
+
+html body .report_profile_ctn .report_profile_nav_ctn :is(a, button, .btn_grey_steamui, .btn_grey_white_innerfade, .btnv6_blue_hoverfade, .btnv6_lightblue_blue):hover {
+    border-color: rgb(from var(--faded-ink) r g b / 0.16) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+}
+
+html body .report_profile_ctn #btn_submit_report {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    float: none !important;
+    margin-inline-start: auto !important;
+    padding: 7px 18px !important;
+    border: 1px solid color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 72%, rgb(from var(--faded-ink) r g b / 0.22)) !important;
+    border-radius: 8px !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 46%, rgb(from var(--faded-ink) r g b / 0.12)) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: var(--faded-weight-medium) !important;
+    line-height: 1.3 !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+html body .report_profile_ctn #btn_submit_report > span {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-weight: var(--faded-weight-medium) !important;
+    line-height: inherit !important;
+    text-shadow: none !important;
+}
+
+html body .report_profile_ctn #btn_submit_report:hover {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 82%, rgb(from var(--faded-ink) r g b / 0.28)) !important;
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 56%, rgb(from var(--faded-ink) r g b / 0.16)) !important;
+}
+
+html body .report_profile_ctn #btn_submit_report:hover > span {
+    background: transparent !important;
+    background-image: none !important;
+    color: var(--faded-on-accent, var(--faded-fg)) !important;
+}
+
+html body .report_profile_ctn img.game_button_icon {
+    float: none !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    object-fit: cover !important;
+}
+
+html body .report_profile_ctn .game_playtime_suggestion[data-appid="753"] img.game_button_icon,
+html body .report_profile_ctn img.game_button_icon[src*="share_steam_logo"] {
+    box-sizing: border-box !important;
+    padding: 3px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    object-fit: contain !important;
+    filter: brightness(0) invert(1) opacity(0.90) !important;
+}
+/* === /FADED-REPORT-DIALOG === */
+
+/* === FADED-DIRECT-3FIX === */
+/* 1. Report modalini tum adimlarda yatay+dikey kesin ortala, yuksekligi ekrana sigdir */
+html body .newmodal:has(.report_profile_ctn) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(600px, calc(100vw - 48px)) !important;
+    max-width: min(600px, calc(100vw - 48px)) !important;
+    height: auto !important;
+    max-height: calc(100vh - 48px) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+/* 2. 1. adimda bile bos ust baslik seridini ve cizgi/golgesini 0ms'de yok et (X tusu korunur) */
+html body .newmodal:has(.report_profile_ctn) .modal_top_bar {
+    display: none !important;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_header_border {
+    flex: 0 0 auto !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_header {
+    position: static !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+html body .newmodal:has(.report_profile_ctn) :is(.newmodal_header_border, .newmodal_header)::before,
+html body .newmodal:has(.report_profile_ctn) :is(.newmodal_header_border, .newmodal_header)::after {
+    display: none !important;
+    content: none !important;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_header > :not(.newmodal_close) {
+    display: none !important;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_close {
+    position: absolute !important;
+    top: 14px !important;
+    right: 16px !important;
+    z-index: 25 !important;
+}
+
+/* 3. Steam .newmodal_content_border padding/border'ini sifirla -> 0 sag kesilme, 0 alt kesilme, temiz flex scroll */
+html body .newmodal:has(.report_profile_ctn) .newmodal_content_border {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    overflow: hidden !important;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_content {
+    display: block !important;
+    flex: 1 1 auto !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 18px 20px 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-gutter: stable;
+}
+html body .newmodal:has(.report_profile_ctn) .newmodal_content > div {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+}
+html body .report_profile_ctn {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 4px 0 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+html body .report_profile_ctn :is(
+    .report_profile_banner,
+    .report_profile_current_step,
+    #step_header,
+    #step_content,
+    #step_actions,
+    .action_btn_ctn,
+    .report_txt_ctn,
+    .report_game_ctn,
+    .request_success,
+    .request_fail,
+    .report_error
+) {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+html body .report_profile_ctn .report_profile_current_step {
+    padding-bottom: 18px !important;
+}
+html body .report_profile_ctn .action_btn_ctn {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+html body .report_profile_ctn .report_game_footnote {
+    margin-bottom: 8px !important;
+}
+
+/* 4. Sticky alt aksiyon cubugu: negatif alt marj yok, Geri & Sikayeti Gonder tam gorunur */
+html body .report_profile_ctn .report_profile_nav_ctn {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 15 !important;
+    box-sizing: border-box !important;
+    margin: 0 -20px 0 !important;
+    padding: 12px 20px 16px !important;
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.09) !important;
+    background: rgb(12 14 21 / 0.98) !important;
+}
+/* === /FADED-DIRECT-3FIX === */

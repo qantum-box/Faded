@@ -1,0 +1,9 @@
+/* Scrollbars: Hide (theme settings -> "Elements").
+   Covers both root document scrollbar and descendant scroll containers; dual-gated for live Show toggle. */
+
+html:not(.faded-scrollbars-show)::-webkit-scrollbar,
+html:not(.faded-scrollbars-show) *::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+}

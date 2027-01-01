@@ -1,0 +1,308 @@
+/* ==========================================================================
+   components/nav.css — Side-rail navigation.
+
+   The library's left panel (captured via CDP 2026-10-04).HomeBox .Bar[.Selected]          — the "Library" item (home)
+     .CollectionsButton .Bar           — the "Collections" button
+     .SearchInput input                — search by name
+     .ReactVirtualized__List .Container:has(> .GameListEntryContainer)
+                                       — a game row; .Installed / .Uninstalled
+   The selected game row is .Container.Selected (verified 2026-10-04).
+
+   The selection indicator is a vertical 3 px accent bar on the left with
+   rounded ends, it appears via scaleY 0 → 1 (with --faded-motion: 0 —
+   instantly). The .faded-nav-item[.is-selected] classes are for our own markup.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared item look and indicator
+   -------------------------------------------------------------------------- */
+
+@keyframes faded-indicator-in {
+    from {
+        transform: scaleY(calc(1 - var(--faded-motion)));
+    }
+}
+
+.faded-nav-item,
+html .HomeBox .Bar,
+html .CollectionsButton .Bar {
+    border-radius: var(--faded-radius-md);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+.faded-nav-item:hover,
+html .HomeBox .Bar:hover,
+html .CollectionsButton .Bar:hover {
+    background-color: var(--faded-surface-hover);
+}
+
+.faded-nav-item.is-selected,
+html .HomeBox .Bar.Selected,
+html .ReactVirtualized__List .Container.Selected,
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active {
+    position: relative;
+    background-color: var(--faded-accent-soft);
+    color: var(--faded-fg);
+}
+
+.faded-nav-item.is-selected::before,
+html .HomeBox .Bar.Selected::before,
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: var(--faded-indicator-inset);
+    bottom: var(--faded-indicator-inset);
+    width: var(--faded-indicator);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent);
+    animation: faded-indicator-in var(--faded-dur-base) var(--faded-ease);
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Game list rows
+   Steam: hover — "._2-O4…:hover" (0,2,0), state colors — up to (0,3,0).
+   Ours: html + 3 classes — (0,3,1)…(0,4,1).
+   -------------------------------------------------------------------------- */
+
+html .ReactVirtualized__List .Container:is(.Installed, .Uninstalled, .Selected) {
+    position: relative;
+    margin-inline: var(--faded-nav-inset);
+    padding-inline-start: var(--faded-nav-pad);
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+/* Installed — brighter, not installed — muted */
+html .ReactVirtualized__List .Container.Installed {
+    color: var(--faded-fg);
+}
+
+html .ReactVirtualized__List .Container:is(.Installed, .Uninstalled):hover {
+    background-color: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* The selected row — after hover, so the accent isn't lost on hover;
+   Steam's selection shadow ("._1UBp…" = .Selected) is removed */
+html .ReactVirtualized__List .Container.Selected,
+html .ReactVirtualized__List .Container.Selected:hover {
+    background-color: var(--faded-accent-soft);
+    box-shadow: none;
+    color: var(--faded-fg);
+}
+
+/* Row states (author's fix 2026-10-06, using Pratfall as the example —
+   "Update queued"). Steam (captured via CDP 2026-10-06).Container.Updating / .Synchronizing / .CloudError / .CloudOutOfDate —
+       title #26b7ff, weight 300; .Running — #adff2f;
+     .DownloadProgress — the caption on the right ("Update queued"), #74d1ff;
+     .AppIconDownloading — an icon with a progress ring: the icon is
+       brightness(0.4), the ring is an svg circle #74d1ff ((0,4,1)).
+   Ours: update and sync — fully accent (title, caption,
+   ring), the icon is dimmed less — the game doesn't look uninstalled;
+   cloud error — --faded-live, "cloud out of date" — --faded-warn,
+   running — --faded-ok. The color holds on hover and on the selected
+   row too — so the block comes after the hover / .Selected rules. */
+html .ReactVirtualized__List .Container:is(.Updating, .Synchronizing),
+html .ReactVirtualized__List .Container:is(.Updating, .Synchronizing):is(:hover, .Selected) {
+    color: var(--faded-accent-bright);
+    font-weight: var(--faded-weight-regular);
+}
+
+html .ReactVirtualized__List .Container.CloudError,
+html .ReactVirtualized__List .Container.CloudError:is(:hover, .Selected) {
+    color: var(--faded-live);
+    font-weight: var(--faded-weight-regular);
+}
+
+html .ReactVirtualized__List .Container.CloudOutOfDate,
+html .ReactVirtualized__List .Container.CloudOutOfDate:is(:hover, .Selected) {
+    color: var(--faded-warn);
+    font-weight: var(--faded-weight-regular);
+}
+
+html .ReactVirtualized__List .Container.Running,
+html .ReactVirtualized__List .Container.Running:is(:hover, .Selected) {
+    color: var(--faded-ok);
+}
+
+/* The caption on the right — in the row color; Steam colors it separately for a running game */
+html .ReactVirtualized__List .Container .GameListEntryContainer .DownloadProgress {
+    color: inherit;
+}
+
+html .ReactVirtualized__List .Container .GameListEntryContainer .DownloadDash {
+    color: var(--faded-fg-subtle);
+}
+
+/* The icon with a progress ring: dimmed less, the ring in the row color.
+   [class] on the svg — to beat Steam's triple hash (0,4,1) */
+html .ReactVirtualized__List .GameListEntryContainer .AppIconDownloading .GameIcon {
+    filter: var(--faded-download-icon-dim);
+}
+
+html .ReactVirtualized__List .GameListEntryContainer .AppIconDownloading svg[class] {
+    color: inherit;
+}
+
+html .ReactVirtualized__List .GameListEntryContainer .AppIconDownloading svg[class] circle {
+    stroke: currentColor;
+}
+
+/* The row a context menu is open on (right-click): Steam gives
+   .HasContextMenuOpen a gray-blue border #506588, background #293344, on hover
+   #586f96 (up to (0,3,0)). Captured 2026-10-06 (author's fix). Steam's 1 px border
+   stays — only its color changes so the row doesn't jump: an accent border,
+   the hover background; on the selected row — its accent background. */
+html .ReactVirtualized__List .Container.HasContextMenuOpen,
+html .ReactVirtualized__List .Container.HasContextMenuOpen:hover {
+    border-color: var(--faded-border-accent);
+    background-color: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html .ReactVirtualized__List .Container.Selected.HasContextMenuOpen,
+html .ReactVirtualized__List .Container.Selected.HasContextMenuOpen:hover {
+    background-color: var(--faded-accent-soft);
+}
+
+/* When hovering the selected row Steam paints blue not the row itself but
+   its descendants: "._1UBp…._2-O4… :hover" (a space before :hover, (0,3,0)) —
+   the inner .GameListEntryContainer and everything under the cursor.
+   Descendants of the selected row have no background of their own, the row gives the accent. */
+html .ReactVirtualized__List .Container.Selected > .GameListEntryContainer,
+html .ReactVirtualized__List .Container.Selected > .GameListEntryContainer > span {
+    background-color: var(--faded-transparent);
+}
+
+/* Game title: Steam colors the <span> itself for installed ones ("._2ws8… span",
+   white, weight 500) — use the row color */
+html .ReactVirtualized__List .Container .GameListEntryContainer > span {
+    color: inherit;
+    font-weight: var(--faded-weight-regular);
+}
+
+/* The game icon — rounding to match the row */
+html .ReactVirtualized__List .GameListEntryContainer .GameIcon {
+    border-radius: var(--faded-radius-xs);
+}
+
+/* --------------------------------------------------------------------------
+   Search in the left panel. Steam paints the field with a (0,3,0) rule and draws
+   the magnifier icon as a background — Steam's icon and placeholder stay, the background and border are ours.
+   -------------------------------------------------------------------------- */
+
+/* Background — a translucent warm surface (like the cards): an opaque
+   --faded-bg-raised looked like a dark hole on the lit panel (author, 2026-10-04) */
+html .Container > .SearchInput input.DialogTextInputBase {
+    background-color: var(--faded-surface-hover);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+    border: var(--faded-hairline) solid var(--faded-border-strong);
+    border-radius: var(--faded-radius-md);
+}
+
+html .Container > .SearchInput input.DialogTextInputBase:hover {
+    border-color: var(--faded-border-hover);
+    background-color: var(--faded-surface-active);
+}
+
+html .Container > .SearchInput input.DialogTextInputBase:focus {
+    background-color: var(--faded-surface-active);
+    border-color: var(--faded-accent);
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+/* --------------------------------------------------------------------------
+   Top tabs — icons instead of labels (at the author's request)
+
+   Steam (captured via CDP 2026-10-04).SuperNav > .SuperNavMenu[.Selected] > .MenuButton
+   The tabs have no classes of their own, the order is fixed:
+     1 Store · 2 Library · 3 Community · 4 profile (nickname in a <span>) ·
+     5 Console (only in -dev mode).
+   The profile is found by its <span> (:has), the rest by position among the divs.
+   Steam's label stays in the DOM (font-size: 0) — screen readers read it.
+   Steam: hover and selection — (0,4,0), the blue selection line is in ::after;
+   ours is (0,4,1)+.
+   -------------------------------------------------------------------------- */
+
+html .SuperNav .SuperNavMenu > .MenuButton {
+    --faded-tab-icon: var(--faded-icon-store);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;   /* the hidden label is a flex item too — the gap before it lifted the icon */
+    height: auto;
+    padding: var(--faded-space-1) 0;
+    font-size: 0;
+    color: var(--faded-fg-muted);
+    text-shadow: none;
+    transition:
+        color calc(180ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html .SuperNav .SuperNavMenu:nth-of-type(2) > .MenuButton { --faded-tab-icon: var(--faded-icon-library); }
+html .SuperNav .SuperNavMenu:nth-of-type(3) > .MenuButton { --faded-tab-icon: var(--faded-icon-community); }
+html .SuperNav .SuperNavMenu:nth-of-type(4) > .MenuButton { --faded-tab-icon: var(--faded-icon-profile); }
+html .SuperNav .SuperNavMenu:nth-of-type(5) > .MenuButton { --faded-tab-icon: var(--faded-icon-console); }
+
+html .SuperNav .SuperNavMenu > .MenuButton::before {
+    content: "";
+    width: var(--faded-tab-icon-size);
+    height: var(--faded-tab-icon-size);
+    background: currentColor;
+    -webkit-mask: var(--faded-tab-icon) center / contain no-repeat;
+    mask: var(--faded-tab-icon) center / contain no-repeat;
+    opacity: 0.78;
+    transition:
+        transform calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1),
+        opacity calc(190ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html .SuperNav .SuperNavMenu:hover > .MenuButton {
+    color: var(--faded-fg);
+}
+
+html .SuperNav .SuperNavMenu:hover > .MenuButton::before {
+    opacity: 1;
+    transform: scale(var(--faded-dock-hover-scale, 1.06));
+}
+
+html .SuperNav .SuperNavMenu:active > .MenuButton::before {
+    transform: scale(var(--faded-press-scale, 0.94));
+}
+
+/* The selected tab: crisp restrained Faded icon */
+html .SuperNav .SuperNavMenu.Selected > .MenuButton {
+    color: #f2f5fa;
+    font-weight: var(--faded-weight-regular);
+    text-shadow: none;
+}
+
+html:not(.faded-menu-classic) .SuperNav .SuperNavMenu.Selected > .MenuButton::before {
+    opacity: 1;
+    filter: none;
+}
+
+html:not(.faded-menu-classic) .SuperNav .SuperNavMenu.Selected > .MenuButton::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* A taller tab bar (Steam's .SuperNavBar has height/min-height 32 px, (0,1,0)),
+   so icons with an indicator caption have room; the buttons are centered
+   vertically */
+html .TopBar .SuperNavBar {
+    height: var(--faded-supernav-height);
+    min-height: var(--faded-supernav-height);
+}
+
+html .SuperNavBar .SuperNav > .MenuWrapper {
+    display: flex;
+    align-items: center;
+}

@@ -1,0 +1,7 @@
+html:not(.faded-fl-wallpaper-on) {
+    --faded-fl-wallpaper: 0;
+}
+
+html:not(.faded-fl-wallpaper-on):is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg {
+    display: none !important;
+}

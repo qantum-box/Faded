@@ -1,0 +1,5 @@
+/* Sidebar friend icon: Hide (theme settings -> "Library"). */
+
+html .ReactVirtualized__List .-RwMs73Mz64- .F0FBzraM4Jw- {
+    display: none !important;
+}

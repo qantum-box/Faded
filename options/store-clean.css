@@ -1,0 +1,11 @@
+/* Store clutter: Clean (theme settings -> "Elements"). */
+
+html.responsive body #footer,
+html.responsive body div[data-featuretarget="footer"],
+html body [data-featuretarget="broadcast-embed"],
+html body .r0DFA3TwTH8- .cE9cj0nbqpY- ._982gncrqNug-,
+html body .r0DFA3TwTH8- .cE9cj0nbqpY- .nfxC9n3FRVE-,
+html body .r0DFA3TwTH8- .cE9cj0nbqpY- .QQkFoqopsZU-,
+html body .PsNUSZrnhwo- {
+    display: none !important;
+}

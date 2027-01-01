@@ -1,0 +1,23 @@
+/* ==========================================================================
+   "Header wordmark: Calligraphy" (theme settings → Main, author 2026-10-20):
+   "Faded" in Great Vibes instead of Fraunces. The font file holds only the
+   letters of "Faded" (a Google Fonts subset, OFL — assets/fonts/OFL-GreatVibes.txt).
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Great Vibes Faded";
+    src: url("../assets/fonts/GreatVibes-Faded.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
+html:root {
+    --faded-wordmark-font: "Segoe Script", "Brush Script MT", "Lucida Handwriting", var(--faded-font-display);   /* the bundled Great Vibes file only holds the letters of the old name */
+    --faded-wordmark-size: 26px;
+    --faded-wordmark-weight: 400;
+    --faded-wordmark-tracking: 0;
+    --faded-wordmark-leading: 1;
+    --faded-wordmark-pad: 2px 4px;   /* the swashes reach past the box */
+}

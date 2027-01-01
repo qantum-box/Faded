@@ -1,0 +1,343 @@
+/* ==========================================================================
+   sections/downloads.css — the "Downloads" page.
+
+   Structure (captured via CDP 2026-10-04, with no active download).DownloadsPage
+       .TopSection > .Section.Active           — the top strip
+         .HeroAndLogo[.Empty]                  — the current download banner
+                                                 (empty — a blue gradient)
+         .DownloadGraphWrapper .DownloadGraph  — the graph.DiskGraph svg
+                                                 path.GraphLine — disk
+         .DownloadGraphStatsWrapper .SingleStat
+           .LegendRow (.LegendBox.Network svg + .LegendText) + .Stat .Figure
+       .TopSection > .SettingsButton button    — the gear
+       .ItemLists > .Section[.EmptyQueue]      — "Up Next", "Scheduled"…
+         h3.SectionTitle > .TitleAndCount (.Count) + .AutoUpdate
+         .SectionList > .EmptyTransfers > .Text — "There are no downloads in the queue"
+   Steam: a gray-blue radial background, #0e141b, a blue banner, Motiva Sans,
+   hashes (0,1,0)…(0,3,0). Graph colors: network — accent, disk — the warm
+   light spot → since 2026-10-08 the secondary (pink) light spot, --faded-download-disk
+   (Steam uses blue and green — two different series, same idea).
+
+   Active download (captured 2026-10-04 while installing Among Us) — at the end of the file.
+   ========================================================================== */
+
+/* Page background is transparent: the Faded background shows through */
+html .DownloadsPage {
+    background: var(--faded-transparent);
+}
+
+/* The top strip — smoked-glass Faded card */
+html .DownloadsPage .TopSection > .Section.Active {
+    box-sizing: border-box;
+    overflow: hidden;
+    margin: var(--faded-hero-inset);
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.05), rgb(from var(--faded-ink) r g b / 0.018));
+    box-shadow:
+        0 14px 30px -16px rgb(0 0 0 / 0.72),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085);
+}
+
+/* Empty banner: Steam's blue gradient → a soft accent light */
+html .DownloadsPage .GraphAndStats .HeroAndLogo.Empty {
+    background: linear-gradient(to right, var(--faded-accent-soft), var(--faded-accent-none));
+}
+
+/* Legend and numbers */
+html .DownloadsPage .DownloadGraphStats .LegendRow .LegendText {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--faded-tracking-label);
+}
+
+html .DownloadsPage .DownloadGraphStats .SingleStat .Stat .Figure {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DownloadsPage .LegendRow .LegendBox.Network svg {
+    color: var(--faded-accent);
+}
+
+html .DownloadsPage .DownloadGraph .DiskGraph svg path.GraphLine {
+    stroke: var(--faded-download-disk);
+}
+
+/* The disk legend swatch (a 2 px line; Steam: #59bf40 via hashes (0,2,0)) —
+   the same color as the disk line and bar (author's fix 2026-10-08, screenshot 21) */
+html .DownloadsPage .LegendRow .LegendBox.Disk {
+    background-color: var(--faded-download-disk);
+}
+
+/* The gear and secondary action controls: clean smoked-glass pills */
+html .DownloadsPage .TopSection .SettingsButton button.DialogButton.Secondary,
+html .DownloadsPage button.DialogButton.Secondary {
+    border: none;
+    border-radius: 8px;
+    background: rgb(from var(--faded-ink) r g b / 0.065);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg-muted);
+}
+
+html .DownloadsPage .TopSection .SettingsButton button.DialogButton.Secondary:hover,
+html .DownloadsPage button.DialogButton.Secondary:hover {
+    border-color: transparent;
+    background: rgb(from var(--faded-ink) r g b / 0.12);
+    color: var(--faded-fg);
+}
+
+html .DownloadsPage .TopSection .SettingsButton button.DialogButton svg path {
+    fill: var(--faded-fg-muted);
+}
+
+/* Queue sections: header, counter, auto-update */
+html .DownloadsPage .ItemLists .Section h3.SectionTitle {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+}
+
+html .DownloadsPage .ItemLists .Section h3.SectionTitle .TitleAndCount .Count {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DownloadsPage .ItemLists .Section h3.SectionTitle .AutoUpdate .AutoUpdateHours {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DownloadsPage .ItemLists .Section .SectionList .EmptyTransfers .Text {
+    color: var(--faded-fg-muted);
+}
+
+/* ==========================================================================
+   Active download (captured via CDP 2026-10-04, installing Among Us).
+     .HeroAndLogo .HeroContainer .HeroGradient — the cover fading into blue;
+     .DownloadSectionActiveItem — the row.DragHandle, .ActiveItemProgressBar >
+       .ProgressDetails (.Value.InProgress / .Denominator) + two bars
+       .DetailsProgressContainer.ProgressBar.Network / .Disk > .DetailsProgressBar
+       (blue 50 % / lime, track #3d4450), .DownloadTimeRemaining;
+     .SectionItemButtons .Buttons button.DialogButton — pause / resume
+       (Steam: a blue-cyan gradient, (0,4,1) with :enabled);
+     bottom panel.DetailedDownloadProgress — .Icon > .IconBevel (white
+       glare), .ProgressBar.AnimateProgress::after (#1a9fff), .StatusLine .Status.
+   Colors as on the graph: network — accent, disk — --faded-download-disk.
+   ========================================================================== */
+
+/* The fade ends in --faded-dl-hero-end, set on the row below (so it follows the
+   row's hover) */
+html .DownloadsPage .HeroAndLogo .HeroGradient {
+    background: linear-gradient(to right, var(--faded-transparent) 15%, var(--faded-dl-hero-end, var(--faded-download-hero-tint)) 90%);
+    transition: background var(--faded-dur-base) var(--faded-ease-hover);
+}
+
+/* The row under the banner's right half (the stats, the bars, the button):
+   Steam paints it #0e141b (hash (0,2,0)) — that blue-black showed through on
+   every preset (author 2026-10-12: "the gradient over the cover isn't in the
+   theme color"). The fade above ends in the same color: the theme's panel
+   background with a touch of its accent. */
+html .DownloadsPage .SectionItem.Active {
+    --faded-dl-hero-end: var(--faded-download-hero-tint);
+    border: none;
+    border-radius: 0 0 14px 14px;
+    background-color: var(--faded-dl-hero-end);
+}
+
+/* Hover: the queue rows' translucent warm hover (--faded-surface-hover) turned
+   this banner a muddy grey-brown and broke the seam with the fade (author
+   2026-10-12: "swampy"). The banner keeps the theme tint, a step lighter. */
+html .DownloadsPage .SectionItem.Active:hover {
+    --faded-dl-hero-end: var(--faded-download-hero-tint-hover);
+    background-color: var(--faded-dl-hero-end);
+}
+
+html .DownloadSectionActiveItem .DragHandle svg path {
+    fill: var(--faded-fg-subtle);
+}
+
+html .DownloadsPage .ProgressDetails,
+html .DownloadsPage .ProgressDetails > div,
+html .DownloadsPage .SectionItemStatus > div {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DownloadsPage .ProgressDetails .Value.InProgress {
+    color: var(--faded-fg);
+}
+
+html .DownloadsPage .ProgressDetails .Value,
+html .DownloadsPage .ProgressDetails .Value.Denominator {
+    color: var(--faded-fg-subtle);
+}
+
+html .ActiveItemProgressBar .DetailsProgressContainer.ProgressBar {
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-surface-active);
+}
+
+html .ActiveItemProgressBar .DetailsProgressContainer.ProgressBar.Network .DetailsProgressBar {
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-accent);
+}
+
+html .ActiveItemProgressBar .DetailsProgressContainer.ProgressBar.Disk .DetailsProgressBar {
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-download-disk);
+}
+
+html .DownloadSectionActiveItem .DownloadTimeRemaining,
+html .DownloadSectionActiveItem .DownloadTimeRemaining span {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pause / resume on the active download (the row is .SectionItem.Active):
+   a round Faded primary */
+/* Its glow is round and compact (--faded-shadow-dl-button): the button sits in
+   .Bottom — exactly its height, overflow hidden — inside a column that clips too,
+   14 px above the banner edge. The CTA glow (down to 30 px) was cut into a
+   square by those boxes — a ghost frame around the round button (author
+   2026-10-12). The clipping is moved out by --faded-dl-glow-room (overflow: clip
+   with a margin — no scroll container, text still truncates). */
+html .DownloadsPage .SectionItem.Active :is(.ActiveItemRightColumn, .Bottom) {
+    overflow: clip;
+    overflow-clip-margin: var(--faded-dl-glow-room);
+}
+
+html .DownloadsPage .SectionItem.Active .SectionItemButtons .Buttons button.Button.DialogButton,
+html .DownloadsPage .SectionItem.Active:hover .SectionItemButtons .Buttons button.Button.DialogButton:enabled {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-dl-button);
+}
+
+html .DownloadsPage .SectionItem.Active:hover .SectionItemButtons .Buttons button.Button.DialogButton:enabled:hover {
+    background: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-dl-button-hover);
+}
+
+/* Bottom panel: the download icon, the bar, the captions */
+html .DetailedDownloadProgress .Icon {
+    border-radius: 4px;
+}
+
+html .DetailedDownloadProgress .Icon .IconBevel {
+    border-radius: 4px;
+    background-image: none;
+    box-shadow: none;
+}
+
+html .DetailedDownloadProgress .ProgressBar {
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-surface-active);
+}
+
+html .DetailedDownloadProgress .ProgressBar::after {
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-accent);
+}
+
+html .DetailedDownloadProgress .StatusLine .Status {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Speed bars on the graph (rect.GraphBar.GraphBarDownload, blue 50 %) —
+   translucent accent, like the network line */
+html .DownloadsPage .DiskGraph svg rect.GraphBar.GraphBarDownload {
+    fill: var(--faded-border-accent);
+}
+
+/* "Completed": "Clear All" — calm Faded pill */
+html .DownloadsPage .Section h3 button.RemoveAllButton.DialogButton {
+    border: none;
+    border-radius: 8px;
+    background: rgb(from var(--faded-ink) r g b / 0.065);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+}
+
+html .DownloadsPage .Section h3 button.RemoveAllButton.DialogButton:hover {
+    border-color: transparent;
+    background: rgb(from var(--faded-ink) r g b / 0.12);
+    color: var(--faded-fg);
+}
+
+/* Queue rows — smoked-glass hover */
+html .DownloadsPage .SectionItem:not(.Active) {
+    border: none;
+    border-radius: 10px;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .DownloadsPage .SectionItem:not(.Active):hover {
+    border-color: transparent;
+    background-color: rgb(from var(--faded-ink) r g b / 0.05);
+}
+
+html .DownloadsPage .SectionItem:not(.Active) .SectionItemButtons .Buttons button.Button.DialogButton,
+html .DownloadsPage .SectionItem:not(.Active):hover .SectionItemButtons .Buttons button.Button.DialogButton:enabled {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+    color: var(--faded-fg-muted);
+}
+
+html .DownloadsPage .SectionItem:not(.Active):hover .SectionItemButtons .Buttons button.Button.DialogButton:enabled:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html .DownloadsPage .SectionItem .SectionItemButtons .Buttons button.Button.DialogButton svg {
+    color: inherit;
+}
+
+/* The active download ring on hover (.DownloadSectionActiveItem .HoverRing, #3d4450) */
+html .DownloadSectionActiveItem .HoverRing {
+    border-color: transparent;
+    border-radius: 0 0 4px 4px;
+}
+
+/* The game icon of the active download: a white glare bevel (.DownloadGameIconBevel) */
+html .HeroAndLogo .GameIconAndName .DownloadGameIconBevel {
+    border-radius: 2px;
+    background-image: none;
+    box-shadow: none;
+}
+
+html .HeroAndLogo .GameIconAndName > .Container {
+    overflow: hidden;
+    border-radius: 2px;
+}
+
+/* "Patch notes" in a queue row (author's report 2026-10-08, Pratfall):
+   a.PatchNotes (icon + .Text) — Steam: #1a9fff, white on hover, (0,1,0).
+   An accent link, brighter on hover; the icon follows the text color */
+html .DownloadsPage a.PatchNotes {
+    color: var(--faded-accent-bright);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .DownloadsPage a.PatchNotes:hover {
+    color: var(--faded-fg);
+}
+
+html .DownloadsPage a.PatchNotes .Text {
+    color: inherit;
+}

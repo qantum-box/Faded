@@ -1,0 +1,33 @@
+/* Play bar alignment: Center (theme settings -> "Library"). */
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .gQL2XzFZqMo- > .NSmu54j2n44-:first-child {
+    justify-content: center !important;
+    padding: 0 20px !important;
+    gap: 20px !important;
+}
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .gQL2XzFZqMo- > .NSmu54j2n44-:first-child > ._1U-YrJoaZK4- {
+    margin-inline: 0 !important;
+}
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .gQL2XzFZqMo- > .NSmu54j2n44-:first-child > .r-2mVh4ikSM- {
+    container-type: normal !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+}
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .r-2mVh4ikSM- .Uk-wRb-fCww-,
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .r-2mVh4ikSM- .DX26wbzR1iU- {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    justify-content: center !important;
+}
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .gQL2XzFZqMo- > .NSmu54j2n44-:first-child > .adOMewsWMfo-,
+html:not(.faded-playbar-left):not(.faded-playbar-right) .xs-pwV5Sklo- .gQL2XzFZqMo- > .NSmu54j2n44-:first-child .gEMzlQsynR0- {
+    margin-inline-start: 0 !important;
+}
+
+html:not(.faded-playbar-left):not(.faded-playbar-right) .dK5e9X-GnA8- ._7f4Zwi0wQiQ- {
+    justify-content: center !important;
+}

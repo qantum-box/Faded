@@ -1,0 +1,302 @@
+/* Zero-flash pre-veil directly inside main.css (runs on frame 0 before ES modules load) */
+@keyframes faded-boot-failsafe {
+    0%, 99% { opacity: 0; visibility: hidden; }
+    100%    { opacity: 1; visibility: visible; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.faded-boot-done) .OuterFrame,
+    html:not(.faded-boot-done) .LocalContentContainer,
+    html:not(.faded-boot-done) #gd-art,
+    html:not(.faded-boot-done) #gd-art-prev {
+        opacity: 0;
+        visibility: hidden;
+        animation: faded-boot-failsafe 1.6s linear forwards;
+    }
+    html:not(.faded-boot-done) body.DesktopUI {
+        background: #06080d !important;
+    }
+}
+/* ==========================================================================
+   sections/boot.css — the main window's loading curtain (js/boot-reveal.js).
+
+   Idea: motion.dev "Loading line reveal" (examples.motion.dev/js/loading-line-reveal):
+   a full-window overlay with a thin vertical slit cut out by clip-path; the slit
+   grows up and down from the centre with the loading progress, then splits open
+   to the window edges and the layer under it fades away. Motion's colors are
+   inverted for Faded: the curtain is the near-black Faded background with a haze
+   at the centre, and the slit shows a beam of light (the shade layer) — light on
+   near-black, not black on pink.
+
+   Own classes: .faded-boot > .faded-boot__shade + .faded-boot__curtain; the clip
+   path is written by the script every frame. Shown once per Steam launch.
+   ========================================================================== */
+
+.faded-boot {
+    position: fixed;
+    z-index: var(--faded-z-boot);
+    inset: 0;
+    pointer-events: none;
+    contain: strict;
+}
+
+/* Under the curtain: the beam seen through the slit, on near-black */
+.faded-boot__shade {
+    position: absolute;
+    inset: 0;
+    background: var(--faded-boot-beam), var(--faded-bg-deep);
+    transition: opacity var(--faded-boot-fade) var(--faded-ease);
+}
+
+.faded-boot.is-open .faded-boot__shade {
+    opacity: 0;
+}
+
+/* The curtain is four GPU-composited pieces moved with transform only (no per-frame clip-path
+   repaint of a full-window gradient, which stuttered while Steam was still building its UI):
+   two side panels that shrink toward the window edges and two caps above/below the slit.
+   Together they cover exactly what the old clip-path polygon covered. */
+.faded-boot__curtain {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.faded-boot__part {
+    position: absolute;
+    background: var(--faded-boot-haze), var(--faded-bg-gradient), var(--faded-bg-deep);
+    background-size: 100vw 100vh;
+    background-repeat: no-repeat;
+    will-change: transform;
+    transition-property: transform;   /* duration and easing are set per step by js/boot-reveal.js */
+    transition-duration: 0ms;
+    backface-visibility: hidden;
+}
+
+.faded-boot__part--l { top: 0; bottom: 0; left: 0; width: calc(50% - var(--faded-boot-line, 2px)); transform-origin: left center; background-position: left top; }
+.faded-boot__part--r { top: 0; bottom: 0; right: 0; width: calc(50% - var(--faded-boot-line, 2px)); transform-origin: right center; background-position: right top; }
+.faded-boot__part--t { top: 0; left: 0; right: 0; height: 50%; transform-origin: center top; background-position: left top; }
+.faded-boot__part--b { bottom: 0; left: 0; right: 0; height: 50%; transform-origin: center bottom; background-position: left bottom; }
+
+/* --------------------------------------------------------------------------
+   Hacknet full-left soft Faded theme boot terminal (options/boot-hacknet.css)
+   -------------------------------------------------------------------------- */
+
+@keyframes faded-boot-shell-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@keyframes faded-boot-blink {
+    50% { opacity: 0; }
+}
+
+.faded-boot--hacknet {
+    background: #06080d;
+    color: rgba(218, 225, 236, 0.86);
+    font-family: var(--faded-font-mono, "Geist Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace);
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    will-change: opacity, transform;
+    transition:
+        opacity 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Very gentle CRT scanlines */
+.faded-boot--hacknet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.14) 2px 4px);
+}
+
+/* Soft ambient left-side glow melting gently into dark canvas */
+.faded-boot--hacknet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 52% 72% at 18% 48%, color-mix(in srgb, var(--faded-accent) 13%, transparent), transparent 72%),
+        linear-gradient(90deg, rgba(6, 8, 13, 0.04) 0%, rgba(6, 8, 13, 0.45) 68%, rgba(6, 8, 13, 0.92) 100%);
+}
+
+.faded-boot--hacknet.is-open {
+    opacity: 0;
+    transform: scale(1.012);
+}
+
+.faded-boot__shell {
+    position: relative;
+    z-index: 3;
+    width: min(64vw, 900px);
+    height: 100vh;
+    max-height: 100vh;
+    box-sizing: border-box;
+    padding: 22px 32px 20px 28px;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: faded-boot-shell-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: opacity, transform;
+    transition:
+        opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faded-boot--hacknet.is-open .faded-boot__shell {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.faded-boot__hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--faded-accent) 20%, rgb(from var(--faded-ink) r g b / 0.07));
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: rgba(203, 213, 225, 0.54);
+    flex: 0 0 auto;
+}
+
+.faded-boot__hdr-title {
+    color: var(--faded-accent-bright);
+    font-weight: 600;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--faded-accent) 32%, transparent);
+}
+
+.faded-boot__hdr-count,
+.faded-boot__hdr-meta {
+    font-variant-numeric: tabular-nums;
+}
+
+.faded-boot__hdr-count {
+    margin-left: auto;
+    color: rgba(203, 213, 225, 0.72);
+}
+
+/* Soft top fade mask so lines melt smoothly out the top edge */
+.faded-boot__log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    contain: strict;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5px;
+    font-size: 11.5px;
+    line-height: 1.38;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
+}
+
+.faded-boot__line {
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgba(220, 226, 236, 0.84);
+}
+
+.faded-boot__line--code {
+    color: color-mix(in srgb, var(--faded-accent-bright) 48%, rgba(186, 198, 216, 0.66));
+}
+
+.faded-boot__ts {
+    color: rgba(148, 163, 184, 0.45);
+    font-variant-numeric: tabular-nums;
+}
+
+.faded-boot__ok    { color: #6ee7b7; font-weight: 600; }
+.faded-boot__boot  { color: #7dd3fc; font-weight: 600; }
+.faded-boot__vfs   { color: var(--faded-accent-bright); font-weight: 600; }
+.faded-boot__css   { color: #93c5fd; font-weight: 600; }
+.faded-boot__js    { color: #fcd34d; font-weight: 600; }
+.faded-boot__gpu   { color: #5eead4; font-weight: 600; }
+.faded-boot__mem   { color: #d8b4fe; font-weight: 600; }
+.faded-boot__sync  { color: #67e8f9; font-weight: 600; }
+.faded-boot__info  { color: #bae6fd; font-weight: 600; }
+.faded-boot__code  { color: rgba(148, 163, 184, 0.55); font-weight: 500; }
+.faded-boot__init  { color: #fcd34d; font-weight: 600; }
+
+.faded-boot__prompt {
+    color: var(--faded-accent-bright);
+    font-weight: 600;
+}
+
+.faded-boot__cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-inline-start: 4px;
+    vertical-align: -0.18em;
+    border-radius: 1px;
+    background: var(--faded-accent-bright);
+    animation: faded-boot-blink 750ms steps(1) infinite;
+}
+
+.faded-boot__foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: rgba(203, 213, 225, 0.62);
+    flex: 0 0 auto;
+}
+
+.faded-boot__track {
+    flex: 1 1 auto;
+    height: 3px;
+    border-radius: 999px;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    overflow: hidden;
+}
+
+.faded-boot__fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--faded-accent), var(--faded-accent-bright));
+    box-shadow: 0 0 12px var(--faded-accent-glow);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 110ms linear;
+}
+
+.faded-boot__pct {
+    min-width: 38px;
+    text-align: right;
+    color: rgba(241, 245, 249, 0.9);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.faded-boot__stage {
+    color: var(--faded-accent-bright);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faded-boot__cursor { animation: none; }
+}
+
+html.faded-boot-done .faded-boot,
+html.faded-boot-done .faded-boot__part,
+html.faded-boot-done .faded-boot__shell {
+    will-change: auto;
+}
+
+html.faded-boot-done .faded-boot__cursor {
+    animation: none;
+}

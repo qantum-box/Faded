@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Preloader: Terminal (theme settings → Main → Preloader).
+   Terminal Rain. Hex glyphs fall in columns in the accent
+   (an animated SVG mask, sections/login-rain.css), the "Faded" logo replaces the
+   Steam mark inside a ring of 12 ticks lighting round, the status reads like a
+   console line in Geist Mono with a "> " prompt and a block caret.
+   ========================================================================== */
+
+@import url("../sections/login-presets.css");
+@import url("../sections/login-rain.css");
+
+:root {
+    --faded-pl-rain: var(--faded-pl-rain-live);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --faded-pl-rain: var(--faded-pl-rain-still);
+    }
+}
+
+@keyframes faded-pl-ticks {
+    to { transform: translateX(-50%) rotate(1turn); }
+}
+
+/* The rain, and a dark pool under the logo and the text so they read */
+html:root .LoginStaticBackground::before {
+    background: var(--faded-accent);
+    -webkit-mask: var(--faded-pl-rain) 0 0 / 700px 440px no-repeat;
+    mask: var(--faded-pl-rain) 0 0 / 700px 440px no-repeat;
+    opacity: var(--faded-pl-rain-opacity);
+}
+
+html:root .LoginStaticBackground::after {
+    background: var(--faded-pl-vignette);
+}
+
+/* 12 ticks, no glow outline (author 2026-10-27): a comet trail seen through
+   tick-shaped holes, turning in 12 steps so the ticks stay put and only the
+   light moves */
+html:root .Login .SpinnerLoaderContainer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--faded-login-mark-box);
+    height: var(--faded-login-mark-box);
+    border-radius: 50%;
+    background: conic-gradient(from -4deg, var(--faded-transparent) 0deg, var(--faded-accent) 300deg, var(--faded-accent-bright) 352deg), var(--faded-pl-tick-rest);
+    -webkit-mask: var(--faded-pl-ticks-mask) center / 100% 100% no-repeat;
+    mask: var(--faded-pl-ticks-mask) center / 100% 100% no-repeat;
+    transform: translateX(-50%);
+    animation: faded-pl-ticks var(--faded-pl-ticks) steps(12) infinite;
+    pointer-events: none;
+}
+
+/* The logo in place of the Steam mark, set in dots like a dot-matrix display
+   (author 2026-10-27, refs "Bauhaus Olga" / "Regez"): bold Geist Mono seen
+   through a grid of round holes — no extra font file */
+html:root .Login .SpinnerLoaderContainer::after {
+    content: "Faded";
+    top: 0;
+    width: var(--faded-login-mark-box);
+    height: var(--faded-login-mark-box);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    -webkit-mask: var(--faded-pl-dot-matrix) 0 0 / var(--faded-pl-logo-pitch) var(--faded-pl-logo-pitch);
+    mask: var(--faded-pl-dot-matrix) 0 0 / var(--faded-pl-logo-pitch) var(--faded-pl-logo-pitch);
+    font: var(--faded-weight-heavy) var(--faded-pl-logo-size) / 1 var(--faded-font-mono);
+    letter-spacing: 0.02em;
+    color: var(--faded-accent-bright);
+    filter: drop-shadow(0 0 10px var(--faded-accent-glow));
+}
+
+/* The console line */
+html:root .Login .LoadingStatus > .LoginStatus {
+    font-family: var(--faded-font-mono);
+    font-size: var(--faded-pl-status-size);
+    font-weight: var(--faded-weight-heavy);
+    color: var(--faded-fg);
+    -webkit-mask: var(--faded-pl-dot-matrix) 0 0 / var(--faded-pl-status-pitch) var(--faded-pl-status-pitch);
+    mask: var(--faded-pl-dot-matrix) 0 0 / var(--faded-pl-status-pitch) var(--faded-pl-status-pitch);
+}
+
+html:root .Login .LoadingStatus > .LoginStatus::before {
+    content: "> ";
+    color: var(--faded-accent-bright);
+}
+
+html:root .Login .LoadingStatus > .LoginStatus::after {
+    width: 0.6em;
+    height: 1.05em;
+    vertical-align: -0.18em;
+    border-radius: 1px;
+}
+
+html:root .Login .UserContainer > .PersonaName {
+    font-family: var(--faded-font-mono);
+    font-weight: var(--faded-weight-medium);
+    letter-spacing: normal;
+}

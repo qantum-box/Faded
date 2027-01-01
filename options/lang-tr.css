@@ -1,0 +1,11 @@
+/* ==========================================================================
+   Language: Türkçe (theme settings → "Language" tab).
+   Only a marker: js/settings-l10n.js reads --faded-lang and shows the theme
+   settings pages (names, descriptions, options) in Turkish. English
+   ("default") has no file. Nothing here changes how the theme looks.
+   ========================================================================== */
+
+html:root {
+    --faded-lang: tr;
+    --gd-lang: tr;
+}

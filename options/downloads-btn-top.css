@@ -1,0 +1,6 @@
+/* Downloads button: Top bar only */
+html:root {
+    --faded-top-downloads-display: inline-flex;
+    --faded-bottom-downloads-display: none;
+    --faded-scrolltop-dl-bottom: calc(var(--faded-dock-inset) + 4px);
+}

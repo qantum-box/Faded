@@ -1,0 +1,1124 @@
+/* ==========================================================================
+   settings.css — the Steam settings window (and other modal windows).
+
+   Modal windows are identified by the .ModalDialogPopup class (per the
+   Millennium docs; the Patch in skin.json matches it).
+   verify in DevTools that the settings window really has
+   this class, and what its window is called in the localhost:8080 list.
+
+   Plan:
+   1. Window background — transparent, our background below.
+   2. The left section menu: items, the active item — the accent indicator
+      from components/nav.css.
+   3. The right side: headings, setting rows, separators.
+   4. Controls: toggles, dropdowns,
+      buttons, inputs, sliders.
+   ========================================================================== */
+
+/* Settings modal-only tokens (moved from tokens.css/colors.css in Faz 3) */
+:root {
+    --faded-settings-icon-box: 28px;
+    --faded-settings-icon: 16px;
+}
+
+/* ==========================================================================
+   The "Settings" window (html.ModalDialogPopup.MillenniumWindow_Settings;
+   in localhost:8080 — "Settings"). Captured via CDP 2026-10-04.
+   Readable classes.PagedSettingsDialog_* (section menu), .Field (a setting
+   row), .SettingsDialogFatButton (large buttons). Steam has hash twins
+   for them, strength up to (0,3,1). The selected section uses the shared
+   accent indicator (components/nav.css).
+   ========================================================================== */
+
+html.ModalDialogPopup body.DesktopUI,
+html.ModalDialogPopup #popup_target {
+    background:
+        radial-gradient(72% 45% at 8% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 12%, transparent), transparent 72%),
+        rgb(11 13 20 / 0.98);
+    color: var(--faded-fg);
+}
+
+html .ModalPosition_Content {
+    color: var(--faded-fg-muted);
+    box-shadow: 0 2px 18px var(--faded-shadow-near), 0 0 36px var(--faded-shadow-far);
+}
+
+/* --------------------------------------------------------------------------
+   The left sidebar — Faded Library smoked-glass style (matches
+   .LeftListSizableContainer > .Container instead of pitch-black #000).
+   -------------------------------------------------------------------------- */
+
+html.ModalDialogPopup .PagedSettingsDialog .PagedSettingsDialog_PageListColumn {
+    flex: 0 0 236px;
+    min-width: 224px;
+    max-width: 256px;
+    box-sizing: border-box;
+    padding: 12px 10px 16px;
+    background: linear-gradient(
+        168deg,
+        color-mix(in oklab, rgb(12 14 21 / 0.94) 92%, var(--gd-accent, var(--faded-accent))) 0%,
+        rgb(12 14 21 / 0.92) 100%
+    );
+    border-right: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
+    box-shadow: none;
+}
+
+html .PagedSettingsDialog_PageListColumn .PagedSettingsDialog_Title {
+    padding: 10px 12px 12px;
+    margin-bottom: 8px;
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: rgb(from var(--faded-ink) r g b / 0.95);
+    font-family: var(--faded-font-ui);
+    font-size: 15px;
+    font-weight: var(--faded-weight-bold);
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
+}
+
+html .PagedSettingsDialog_PageListColumn .PagedSettingsDialog_PageList {
+    padding-inline: 2px;
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem {
+    position: relative;
+    width: auto;
+    box-sizing: border-box;
+    margin: 2px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgb(from var(--faded-ink) r g b / 0.72);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: var(--faded-weight-medium);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem:not(.Active):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.065);
+    color: rgb(from var(--faded-ink) r g b / 0.96);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active,
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem:focus {
+    background: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 22%, rgb(from var(--faded-ink) r g b / 0.04));
+    border-inline-start: none;
+    color: rgb(from var(--faded-ink) r g b / 0.98);
+    box-shadow: inset 2px 0 0 var(--faded-accent-bright);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem .PageListItem_Title {
+    color: inherit;
+}
+
+/* Icon container */
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem .PageListItem_Icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--faded-settings-icon-box);
+    height: var(--faded-settings-icon-box);
+    margin-inline-end: 10px;
+    border-radius: 6px;
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    color: inherit;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem:not(.Active):hover .PageListItem_Icon {
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active .PageListItem_Icon {
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem .PageListItem_Icon svg {
+    width: var(--faded-settings-icon);
+    height: var(--faded-settings-icon);
+}
+
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem .PageListItem_Icon svg,
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem .PageListItem_Icon svg path {
+    fill: currentColor;
+}
+
+/* Group separators (.PageListSeparator, #3d4450) */
+html .PagedSettingsDialog_PageList .PageListSeparator {
+    margin: 8px 10px;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+/* Right content column & DesktopUI PageContent (.rLxoT9L8pa8-):
+   clears Steam's opaque #171d25 slab across every tab (General..Customization) */
+html.ModalDialogPopup .PagedSettingsDialog .PagedSettingDialog_ContentColumn,
+html.ModalDialogPopup .DesktopUI .PagedSettingsDialog .PagedSettingsDialog_PageContent,
+html.ModalDialogPopup .PagedSettingsDialog .PagedSettingsDialog_PageContent {
+    box-sizing: border-box;
+    padding: 20px 24px 24px;
+    background:
+        radial-gradient(75% 42% at 88% 0%, color-mix(in oklab, var(--gd-accent-2, var(--gd-accent, var(--faded-accent))) 10%, transparent), transparent 74%),
+        rgb(15 17 24 / 0.94);
+    box-shadow: none;
+}
+
+html .PagedSettingsDialog .PagedSettingDialog_ContentColumn > .DialogContent,
+html .PagedSettingsDialog .PagedSettingsDialog_PageContent > .DialogContent {
+    background: var(--faded-transparent);
+}
+
+html .PagedSettingsDialog .PagedSettingsDialog_PageContent .DialogHeader {
+    color: rgb(from var(--faded-ink) r g b / 0.96);
+    font-family: var(--faded-font-ui);
+    font-size: 20px;
+    font-weight: var(--faded-weight-bold);
+    letter-spacing: -0.015em;
+    margin-bottom: 16px;
+}
+
+/* Faded Library smoked-glass setting cards (12px radius, subtle --faded-ink rim) */
+html .PagedSettingsDialog :is(.Field, .FakeContainer, .InfoRow),
+html .AppProperties ._1n5DLMJMFFE- {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    border-radius: 12px;
+    background: rgb(from var(--faded-ink) r g b / 0.038);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.04);
+}
+
+html .PagedSettingsDialog :is(.FieldLabel, .FieldLabel .EntryLabel, .SettingsDialogBodyText, .DialogBodyText) {
+    color: var(--faded-fg);
+}
+
+html .PagedSettingsDialog :is(.FieldDescription, .SettingsDialogDescriptionText) {
+    color: var(--faded-fg-subtle);
+}
+
+html .PagedSettingsDialog .FieldDescription :is(a, .SettingsLink),
+html .PagedSettingsDialog .SettingsDialogDescriptionText a {
+    color: var(--faded-accent-bright);
+}
+
+/* Section subheadings ("Chat", "Notifications", "Çizim"…) — an uppercase caption */
+html .PagedSettingsDialog .SettingsDialogSubHeader,
+html .PagedSettingsDialog .DialogControlsSectionHeader {
+    color: rgb(from var(--faded-ink) r g b / 0.56);
+    font-family: var(--faded-font-ui);
+    font-size: 11px;
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    margin-top: 14px;
+    margin-bottom: 8px;
+}
+
+/* The "default value" checkmark on sliders */
+html .PagedSettingsDialog .DefaultValueTick svg path {
+    fill: var(--faded-fg-subtle);
+}
+
+html .PagedSettingsDialog .FieldLabel .EntryValue {
+    color: var(--faded-fg-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Large buttons (Family Sharing etc.) */
+html .PagedSettingsDialog button.SettingsDialogFatButton.DialogButton {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
+    border-radius: 10px;
+    background: rgb(from var(--faded-ink) r g b / 0.042);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06);
+}
+
+html .PagedSettingsDialog button.SettingsDialogFatButton.DialogButton:hover {
+    border-color: color-mix(in oklab, var(--faded-accent-bright) 34%, rgb(from var(--faded-ink) r g b / 0.12));
+    background: rgb(from var(--faded-ink) r g b / 0.072);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.09);
+}
+
+html .PagedSettingsDialog button.SettingsDialogFatButton .Details {
+    color: var(--faded-fg-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   Individual pages
+   -------------------------------------------------------------------------- */
+
+/* "Family": the group name and icon, "This is you" (a lime plate) */
+html .PagedSettingsDialog .FamilyNameRow :is(.FamilyName, .YourFamily) {
+    color: var(--faded-fg-muted);
+}
+
+html .PagedSettingsDialog .FamilyNameRow .YourFamily svg path {
+    fill: currentColor;
+}
+
+html .PagedSettingsDialog .FamilyMemberStatus .MeBadge {
+    border-radius: 2px;
+    background-color: var(--faded-ok);
+    color: var(--faded-bg-deep);
+}
+
+/* "Security": the green Steam Guard shield — Faded ok */
+html .PagedSettingsDialog .Status svg.SteamGuardIcon path {
+    fill: var(--faded-ok);
+}
+
+/* "Library": a segmented group (.Shared_Radio_Group, #2a2e36),
+   the selected option — radial blue (8 = 6 + 2) */
+html .PagedSettingsDialog .Shared_Radio_Group {
+    overflow: hidden;
+    padding: 2px;
+    border-radius: 6px;
+    background: var(--faded-surface);
+}
+
+html .PagedSettingsDialog .Shared_Radio_Group > .Button {
+    border-radius: 4px;
+    background: var(--faded-transparent);
+    color: var(--faded-fg-muted);
+}
+
+html .PagedSettingsDialog .Shared_Radio_Group > .Button:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* "Game Recording": mode cards (.RecordingModeOption), the selection dot (.Pip) */
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption {
+    border-radius: 4px;
+    background: var(--faded-surface);
+}
+
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption .Content .Header {
+    color: var(--faded-fg);
+}
+
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption .Content .Body,
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption .Content .Body * {
+    color: var(--faded-fg-subtle);
+}
+
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption .Pip {
+    background: var(--faded-bg-high);
+}
+
+html .PagedSettingsDialog .RecordingMode .RecordingModeOption .Pip.ActivePip {
+    border-color: transparent;
+    background: var(--faded-accent);
+}
+
+/* "Storage": drive name, usage bar (hatching #363d48), captions */
+html .PagedSettingsDialog .DriveUsage .DriveName {
+    color: var(--faded-fg-subtle);
+}
+
+html .PagedSettingsDialog .DriveUsage .DriveUsageIndicator {
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+}
+
+html .PagedSettingsDialog .DriveUsage .DriveUsageNumber {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .PagedSettingsDialog .DriveUsage .OtherInfo svg path {
+    fill: var(--faded-fg-subtle);
+}
+
+/* The used-space chart: Steam has its own paint for each category
+   (.DriveUsageBar.DriveUsage* and the legend dots .DriveUsageDot.DriveUsage*,
+   (0,1,0)). We map them to the Faded palette, keeping them distinguishable. */
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageGames {
+    background-color: var(--faded-accent);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageDLC {
+    background-color: var(--faded-accent-mid);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageWorkshop {
+    background-color: var(--faded-ok);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageUpdates {
+    background-color: var(--faded-light-3);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageShader {
+    background-color: var(--faded-light-2);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar, .DriveUsageDot).DriveUsageMedia {
+    background-color: var(--faded-ok-mid);
+}
+
+html .PagedSettingsDialog .DriveUsage :is(.DriveUsageBar.DriveUsageOther, .DriveUsageDot.DriveUsageOtherDot) {
+    background-color: var(--faded-warn);
+}
+
+html .PagedSettingsDialog .DriveUsage .DriveUsageDot.DriveUsageFreeSpace {
+    background-color: var(--faded-surface-active);
+}
+
+html .PagedSettingsDialog .LibraryHeader .DriveSettingsButton {
+    border-radius: 4px;
+    background-color: var(--faded-surface);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .PagedSettingsDialog .LibraryHeader .DriveSettingsButton:hover {
+    background-color: var(--faded-surface-hover);
+}
+
+html .PagedSettingsDialog .AppsGrid .AppHeader .AppHeaderValue {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* "Family": the icon next to the name — Steam sets color on the svg itself (0,3,1) */
+html .PagedSettingsDialog .FamilyGroup .FamilyNameRow .YourFamily > svg {
+    color: var(--faded-fg-muted);
+}
+
+/* "Game Recording", intro (.IntroContainer .SinglePageIntro): Steam has
+   a dark blue radial background, gold headings and circle icons */
+html .PagedSettingsDialog .DialogBody .IntroContainer {
+    background: var(--faded-scrim);
+}
+
+html .PagedSettingsDialog .IntroContainer .SinglePageIntro {
+    border-radius: 4px;
+    background: var(--faded-card-accent-bg);
+    box-shadow:
+        
+        0 2px 18px var(--faded-shadow-near), 0 0 36px var(--faded-shadow-far);
+}
+
+html .PagedSettingsDialog .IntroContainer .SinglePageIntro .SinglePageHeading,
+html .PagedSettingsDialog .IntroContainer .Bullets .Bullet .Content .Title {
+    color: var(--faded-accent-bright);
+}
+
+html .PagedSettingsDialog .IntroContainer :is(.Tagline, .Bullet .Content .Slug) {
+    color: var(--faded-fg-muted);
+}
+
+html .PagedSettingsDialog .IntroContainer .Bullets .Bullet .IconCircle {
+    background: var(--faded-cta-bg);
+    box-shadow: var(--faded-shadow-cta);
+    color: var(--faded-cta-fg);
+}
+
+html .PagedSettingsDialog .IntroContainer .Bullet.Muted .IconCircle {
+    background: var(--faded-surface-active);
+}
+
+html .PagedSettingsDialog .IntroContainer .Bullet.Muted .Content :is(.Title, .Slug) {
+    color: var(--faded-fg-subtle);
+}
+
+/* "Storage", game list: details (.AppInfoItem — icon, caption,
+   value), selection checkboxes (Steam (0,3,0) #3d4450), action buttons
+   (.AppActionBar button.ActionButton — (0,3,0)) */
+html .PagedSettingsDialog .AppInfo .AppInfoItem :is(.AppUsageText, svg) {
+    color: var(--faded-fg-subtle);
+}
+
+html .PagedSettingsDialog .AppInfo .AppInfoItem svg path {
+    fill: currentColor;
+}
+
+html .PagedSettingsDialog .AppInfo .AppInfoItem .AppUsageValue {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .PagedSettingsDialog .AppsGrid .AppSelected .DialogCheckbox {
+    border-radius: 2px;
+    background: var(--faded-surface-active);
+}
+
+html .PagedSettingsDialog .AppActionBar button.ActionButton.DialogButton {
+    border-radius: 8px;
+    padding: 7px 14px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.11);
+    background: rgb(from var(--faded-ink) r g b / 0.072);
+    color: var(--faded-fg);
+    box-shadow: none;
+}
+
+html .PagedSettingsDialog .AppActionBar button.ActionButton.DialogButton:not(.Disabled, :disabled):hover {
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.08));
+    border-color: color-mix(in oklab, var(--faded-accent-bright) 44%, rgb(from var(--faded-ink) r g b / 0.14));
+}
+
+html .PagedSettingsDialog .AppActionBar button.ActionButton.DialogButton:is(.Disabled, :disabled) {
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+    border-color: rgb(from var(--faded-ink) r g b / 0.06);
+    color: var(--faded-fg-subtle);
+    opacity: 0.6;
+}
+
+/* The "default library" star next to the drive name (yellow): the color is
+   on the svg itself, the path takes currentColor */
+html .PagedSettingsDialog .DriveName .tool-tip-source > svg {
+    color: var(--faded-warn);
+}
+
+/* Sections on hover: Steam darkens the icon (#3d4450) for a light
+   backing — ours is the text color */
+html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem:not(.Active):hover :is(.PageListItem_Title, .PageListItem_Icon, .PageListItem_Icon svg) {
+    color: var(--faded-fg);
+}
+
+/* ==========================================================================
+   The game "Properties" window (html.ModalDialogPopup.MillenniumWindow_GameProperties) —
+   the same .PagedSettingsDialog as settings; everything above applies here too.
+   Below — what settings don't have. Captured via CDP 2026-10-04 (PEAK, all
+   8 sections). Steam is stronger here: ".hash.hash:not(.hash) .button" (0,4,0),
+   ".hash .DialogBody .hash" (0,3,0) — hence the prefix
+   :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody)
+   (the :is() specificity is that of its strongest option, (0,3,0)).
+   ========================================================================== */
+
+/* Regular section body text (#8b929a) and value highlighting ("BlueHighlight",
+   #1a9fff: size on disk, cloud) */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DialogBody {
+    color: var(--faded-fg-muted);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BlueHighlight {
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(.Detail, .SteamCloudUsage, .BrowseDiskSizeLabel, .BuildInfo > div) {
+    color: var(--faded-fg-subtle);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .SectionTopLine {
+    border-color: transparent;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(.LocalFilesLink a, .SteamInputLink) {
+    color: var(--faded-accent-bright);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .Field.Disabled .FieldDescription {
+    color: var(--faded-fg-subtle);
+}
+
+/* Section buttons ("Browse…", "Verify integrity…", "Değiştir", "Sıfırla"):
+   beats Steam's (0,4,0) ._2udqjZxUYZ8-._2udqjZxUYZ8-:not(...) .ne87ERA5VCg- rule */
+html.ModalDialogPopup :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(button.SettingsDialogButton.DialogButton, .ne87ERA5VCg-) {
+    border-radius: 8px;
+    padding: 7px 14px;
+    background: rgb(from var(--faded-ink) r g b / 0.072);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.11);
+    color: var(--faded-fg);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.ModalDialogPopup :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(button.SettingsDialogButton.DialogButton, .ne87ERA5VCg-):not(:disabled):hover {
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.08));
+    border-color: color-mix(in oklab, var(--faded-accent-bright) 44%, rgb(from var(--faded-ink) r g b / 0.14));
+    color: var(--faded-fg);
+    box-shadow: none;
+}
+
+html.ModalDialogPopup :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(button.SettingsDialogButton.DialogButton, .ne87ERA5VCg-):is(.Disabled, :disabled) {
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+    border-color: rgb(from var(--faded-ink) r g b / 0.06);
+    color: var(--faded-fg-subtle);
+    opacity: 0.6;
+}
+
+html.ModalDialogPopup .AppProperties.PagedSettingsDialog .DialogDropDown:not(:disabled):hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10);
+    border-color: color-mix(in oklab, var(--faded-accent-bright) 40%, rgb(from var(--faded-ink) r g b / 0.14));
+    color: var(--faded-fg);
+}
+
+/* Properties → Customization → Artwork ("Özelleştirme → Çizim": Kapak, Arka Plan, Logo, Başlık) */
+html.ModalDialogPopup .PagedSettingsDialog .RV3snhpgoQs- {
+    gap: 14px;
+    align-items: center;
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .aSp-rbMBTTA- .PHnfX0bOorM- {
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgb(8 10 15 / 0.72);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.72);
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .aSp-rbMBTTA- .PHnfX0bOorM- ._9NxnXXiLk0I- {
+    border-radius: 9px;
+    display: block;
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .RV3snhpgoQs- .uRiYBomHiYA- {
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .Vzy9hXWkIqw- {
+    gap: 8px;
+    align-items: center;
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .Vzy9hXWkIqw- button.DialogButton {
+    border-radius: 8px;
+    padding: 7px 14px;
+    min-height: 32px;
+    background: rgb(from var(--faded-ink) r g b / 0.072);
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.11);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    font-weight: var(--faded-weight-medium);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .Vzy9hXWkIqw- button.DialogButton:not(:disabled):hover {
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.08));
+    border-color: color-mix(in oklab, var(--faded-accent-bright) 44%, rgb(from var(--faded-ink) r g b / 0.14));
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .Vzy9hXWkIqw- button.DialogButton:disabled {
+    opacity: 0.38;
+}
+
+html.ModalDialogPopup .PagedSettingsDialog .vYOtmYV4AJY- input {
+    border-radius: 8px;
+}
+
+/* A dropdown with a caption and a hint ("Updates": when to update) */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DropDownLabelContainer .DropDownLabelTitle {
+    color: var(--faded-fg);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DropDownLabelContainer :is(.DefaultOptionText, .DropDownLabelDescription) {
+    color: var(--faded-fg-subtle);
+}
+
+/* "Betas": Faded 10px smoked-glass table (both readable & hashed AppProperties tables) */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetaHeaderRow,
+html .AppProperties .DialogBody .X1ChXI1mIQg- {
+    border-radius: 10px 10px 0 0;
+    background: rgb(from var(--faded-ink) r g b / 0.075);
+    color: rgb(from var(--faded-ink) r g b / 0.70);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetaHeaderRow .BetaName,
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaName :is(.NameText, .DescText),
+html .AppProperties .DialogBody .yKYJFdL0w4Q- {
+    color: var(--faded-fg);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) :is(.BetaHeaderRow, .BetasTable .BetaRow) .BetaLastUpdated {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable,
+html .AppProperties .DialogBody .m6hn22gN-Zw- {
+    overflow: hidden;
+    border-radius: 0 0 10px 10px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    box-shadow: none;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaRow,
+html .AppProperties .DialogBody .m6hn22gN-Zw- ._5riNLTXRS8c-._3n8qv50zegQ-,
+html .AppProperties .DialogBody .m6hn22gN-Zw- ._5riNLTXRS8c-.iDc5vJOihH4- {
+    background: rgb(from var(--faded-ink) r g b / 0.032);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .AppProperties .DialogBody .m6hn22gN-Zw- ._5riNLTXRS8c-.iDc5vJOihH4- {
+    background: rgb(from var(--faded-ink) r g b / 0.05);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaRow:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.07);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaRadioButton {
+    border-color: transparent;
+}
+
+html .AppProperties .DialogBody .m6hn22gN-Zw- ._5riNLTXRS8c-.CJynx1dCb34- .nH9IZR2K0pI- {
+    border-left-color: var(--faded-accent-bright);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetaLabel {
+    color: var(--faded-fg);
+}
+
+/* "Workshop" inside Properties */
+html .AppProperties .DialogBody .LOBmvRY8yhE- .QrVCmqff7sI- {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+html .AppProperties .DialogBody .LOBmvRY8yhE- .r1D-exBStKs- {
+    background: rgb(from var(--faded-ink) r g b / 0.035);
+}
+
+html .AppProperties .DialogBody .LOBmvRY8yhE- .r1D-exBStKs- .SY8aLLAi3U0- {
+    background: rgb(18 21 30 / 0.94);
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+}
+
+html .AppProperties .DialogBody .LOBmvRY8yhE- .r1D-exBStKs- .uhol1Ey8e4k- .n1KuukhsWqM- {
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+html .AppProperties .DialogBody .LOBmvRY8yhE- .r1D-exBStKs- .uhol1Ey8e4k- .z4Y20GxoSPk- .KTJaOtfvFek- {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    border-radius: 6px;
+}
+
+/* "Controller": the Steam Input status table */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .SteamInputStatusGrid {
+    border-radius: 10px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    background: rgb(from var(--faded-ink) r g b / 0.038);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .SteamInputStatusGrid :is(.Controller, span) {
+    color: var(--faded-fg-muted);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .SteamInputStatusGrid span.SteamInputStatus {
+    color: var(--faded-fg);
+}
+
+/* The selected beta: a strip on the left (.BetaRadioButton, border-left #1c9fff
+   via a stronger rule (0,3,0)) — an accent indicator, the row gets an accent backing */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaRow.Selected .BetaRadioButton {
+    border-color: transparent;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .BetasTable .BetaRow.Selected {
+    background: var(--faded-accent-soft);
+}
+
+/* --------------------------------------------------------------------------
+   "Voice", "Broadcasting" (2026-10-04, author's fix: "the microphone settings
+   are blue"): the microphone level bar (.MicrophoneTest .ProgressBar #3d4450
+   > .Percent #1a9fff), the shared .DialogProgressBar_* bars (a blue gradient,
+   border #2a2d33), the push-to-talk key block, the "Configure
+   microphone" link (a.ConfigureMic, #6dcff6)
+   -------------------------------------------------------------------------- */
+
+html .PagedSettingsDialog .MicrophoneTest .ProgressBar {
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+}
+
+html .PagedSettingsDialog .MicrophoneTest .ProgressBar .Percent {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent);
+}
+
+html .DialogProgressBar_ProgressBarContainer {
+    border-color: transparent;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+    box-shadow: none;
+}
+
+html .DialogProgressBar_ProgressBarContainer .DialogProgressBar_Value {
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-progress-fill);
+}
+
+html .VoiceSettings ._DialogSection.pushToTalkSection :is(.pushToKeyAssignContainer, .pushtoTalkKeyAssignContainer) {
+    border-radius: 0 0 4px 4px;
+    background-color: var(--faded-surface);
+}
+
+html .PagedSettingsDialog .FieldLabel a,
+html .PagedSettingsDialog .FieldLabel a.ConfigureMic {
+    color: var(--faded-accent-bright);
+}
+
+html .PagedSettingsDialog .FieldLabel a:hover {
+    color: var(--faded-fg);
+}
+
+/* Shared overlay dialogs (.ModalOverlayContent, .InstallRequestModal,
+   .GenericConfirmDialog, Family View PIN) now live in sections/client-dialogs.css. */
+
+/* Properties → DLC (.DlcGrid) */
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid {
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    border-radius: 12px;
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid .DlcHeader {
+    background: rgb(from var(--faded-ink) r g b / 0.07);
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid .TriangleUp {
+    border-color: transparent;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid .DlcArt {
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid .DlcArt .Gloss {
+    display: none;
+}
+
+html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .DlcGrid .NameText {
+    color: var(--faded-fg);
+}
+
+/* Notes & Media / Recordings Manager popups inside .ModalDialogPopup */
+html.ModalDialogPopup .w1pZZfyDmDk-.ModalDialogBody {
+    background: rgb(12 14 21 / 0.96);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html.ModalDialogPopup .LiT40eBINMQ- {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html.ModalDialogPopup .LiT40eBINMQ- ._0qqpqDdXvQw- .tyEjL-7RevU- {
+    color: var(--faded-accent-bright);
+    border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Game Properties -> Customization tab (js/properties-customization.js)
+   -------------------------------------------------------------------------- */
+
+html.ModalDialogPopup .faded-prop-card {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.07);
+    border-radius: 12px;
+    background: rgb(from var(--faded-ink) r g b / 0.038);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.04);
+    font-family: var(--faded-font-ui);
+    box-sizing: border-box;
+}
+
+html.ModalDialogPopup .faded-prop-bg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+html.ModalDialogPopup .faded-prop-title {
+    color: var(--faded-fg);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+html.ModalDialogPopup .faded-prop-bg-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    color: var(--faded-fg-subtle);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html.ModalDialogPopup .faded-prop-bg-badge.is-active {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 36%, transparent);
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 18%, rgb(from var(--faded-ink) r g b / 0.05));
+    color: var(--faded-fg);
+}
+
+html.ModalDialogPopup .faded-prop-bg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+html.ModalDialogPopup .faded-prop-bg-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+html.ModalDialogPopup .faded-prop-bg-preview {
+    flex: none;
+    width: 156px;
+    height: 50px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.09);
+    background: rgb(from var(--faded-ink) r g b / 0.045);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.ModalDialogPopup .faded-prop-bg-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+html.ModalDialogPopup .faded-prop-bg-empty {
+    font-size: 11px;
+    color: var(--faded-fg-subtle);
+}
+
+html.ModalDialogPopup .faded-prop-bg-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+html.ModalDialogPopup .faded-prop-desc {
+    color: var(--faded-fg-subtle);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+html.ModalDialogPopup .faded-prop-status {
+    color: var(--faded-accent-bright);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+html.ModalDialogPopup .faded-prop-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: none;
+}
+
+html.ModalDialogPopup .faded-prop-btn {
+    appearance: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    background: rgb(from var(--faded-ink) r g b / 0.068);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.ModalDialogPopup .faded-prop-btn:hover:not(:disabled) {
+    background: rgb(from var(--faded-ink) r g b / 0.12);
+    border-color: rgb(from var(--faded-ink) r g b / 0.18);
+}
+
+html.ModalDialogPopup .faded-prop-btn:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+html.ModalDialogPopup .faded-prop-btn[hidden] {
+    display: none !important;
+}
+
+html.ModalDialogPopup .faded-prop-btn--primary {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 36%, transparent);
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 20%, rgb(from var(--faded-ink) r g b / 0.06));
+}
+
+html.ModalDialogPopup .faded-prop-btn--primary:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 52%, transparent);
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 30%, rgb(from var(--faded-ink) r g b / 0.08));
+}
+
+html.ModalDialogPopup .faded-prop-btn--danger:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--faded-danger, #e05d5d) 46%, transparent);
+    background: color-mix(in oklab, var(--faded-danger, #e05d5d) 18%, rgb(from var(--faded-ink) r g b / 0.06));
+}
+
+html.ModalDialogPopup .faded-prop-section-header {
+    color: rgb(from var(--faded-ink) r g b / 0.56);
+    font-family: var(--faded-font-ui);
+    font-size: 11px;
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+}
+
+html.ModalDialogPopup .faded-prop-collections {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+html.ModalDialogPopup .faded-prop-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+html.ModalDialogPopup .faded-prop-empty {
+    color: var(--faded-fg-subtle);
+    font-size: 12px;
+}
+
+html.ModalDialogPopup .faded-prop-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gd-accent, var(--faded-accent)) 28%, rgb(from var(--faded-ink) r g b / 0.10));
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 14%, rgb(from var(--faded-ink) r g b / 0.05));
+    color: var(--faded-fg);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+html.ModalDialogPopup .faded-prop-pill--dynamic {
+    border-color: rgb(from var(--faded-ink) r g b / 0.10);
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    color: var(--faded-fg-muted);
+}
+
+html.ModalDialogPopup .faded-prop-pill-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg-subtle);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+html.ModalDialogPopup .faded-prop-pill-remove {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--faded-fg-muted);
+    font-size: 14px;
+    line-height: 1;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.ModalDialogPopup .faded-prop-pill-remove:hover:not(:disabled) {
+    background: rgb(from var(--faded-ink) r g b / 0.14);
+    color: var(--faded-fg);
+}
+
+html.ModalDialogPopup .faded-prop-add-wrap {
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+}
+
+html.ModalDialogPopup .faded-prop-add-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 50;
+    min-width: 210px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12);
+    background: var(--faded-surface-translucent, rgba(16, 18, 26, 0.96));
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+html.ModalDialogPopup .faded-prop-add-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.ModalDialogPopup .faded-prop-add-item:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 22%, rgb(from var(--faded-ink) r g b / 0.08));
+}

@@ -1,0 +1,55 @@
+/* Chat message style: Bubbles (theme settings -> "Friends list"). */
+
+html.friendsui-container .ChatMessageBlock {
+    width: fit-content;
+    max-width: min(760px, calc(100% - 56px));
+}
+
+html.friendsui-container .ChatMessageBlock .ChatSpeaker {
+    box-sizing: border-box;
+    padding: var(--faded-space-2, 8px) var(--faded-space-3, 12px) var(--faded-space-1, 4px);
+    border-radius: var(--faded-radius-md, 8px) var(--faded-radius-md, 8px) 0 0;
+    background: var(--faded-bg-raised);
+}
+
+html.friendsui-container .ChatMessageBlock .msg.BSurIEbLTEY- {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: var(--faded-space-1, 4px);
+    padding: var(--faded-space-2, 8px) var(--faded-space-3, 12px) !important;
+    border-radius: var(--faded-radius-md, 8px);
+    background: var(--faded-bg-raised);
+}
+
+html.friendsui-container .ChatMessageBlock .msg.BSurIEbLTEY-:nth-child(2) {
+    width: 100%;
+    margin-top: 0;
+    margin-inline: 0;
+    padding-top: var(--faded-space-1, 4px) !important;
+    border-radius: 0 0 var(--faded-radius-md, 8px) var(--faded-radius-md, 8px);
+}
+
+html.friendsui-container .ChatMessageBlock .FriendChatTimeStamp {
+    font-variant-numeric: tabular-nums;
+}
+
+html.friendsui-container .chatHistory .msg.timeDivision {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: var(--faded-space-4, 16px) 0 var(--faded-space-2, 8px);
+}
+
+html.friendsui-container .chatHistory .msg.timeDivision .preHorizDivider,
+html.friendsui-container .chatHistory .msg.timeDivision .horizDivider {
+    height: var(--faded-hairline, 1px);
+    background: var(--faded-border);
+}
+
+html.faded-color-flat.friendsui-container .ChatMessageBlock .ChatSpeaker,
+html.faded-color-flat.friendsui-container .ChatMessageBlock .msg.BSurIEbLTEY- {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}

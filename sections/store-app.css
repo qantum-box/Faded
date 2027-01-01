@@ -1,0 +1,2025 @@
+/* ==========================================================================
+   sections/store-app.css — Faded Library (AppDetails)-style Store Game Page
+   Applies solely when html.faded-store-app is set by js/store-app.js.
+   100% color-system-v2 tokens, Gradient + Flat parity, no live blur,
+   no broad root selectors, explicit transitions only, no persistent layers.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Page top reset & seamless store navigation integration
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app .game_page_background_ctn,
+html.faded-store-app body.v6.app .page_title_area {
+    display: none !important;
+}
+
+html.faded-store-app body.v6.app .game_background_glow {
+    background: none !important;
+    padding: 0 !important;
+}
+
+html.faded-store-app body.v6.app .queue_overflow_ctn.faded-queue-docked {
+    display: none !important;
+}
+
+html.faded-store-app body.v6.app [data-featuretarget="store-menu-v7"] {
+    position: relative;
+    z-index: 60;
+}
+
+html.faded-store-app body.v6.app .responsive_page_template_content,
+html.faded-store-app body.v6.app .game_page_background,
+html.faded-store-app body.v6.app .page_top_area {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-top: 0 !important;
+    overflow-x: clip !important;
+}
+
+html.faded-store-app body.v6.app .page_top_area {
+    position: relative;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app .page_content_ctn,
+html.faded-store-app body.v6.app .game_media_and_summary_ctn {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Library-style Hero Banner (360-420px, bottom mask dissolve, zero video)
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app .faded-app-hero {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    height: clamp(360px, 28vw, 410px);
+    min-height: 360px;
+    max-height: 420px;
+    overflow: hidden;
+    background: var(--faded-bg-base);
+}
+
+html.faded-store-app .faded-app-hero-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, black 0%, black 66%, transparent 100%);
+    mask-image: linear-gradient(180deg, black 0%, black 66%, transparent 100%);
+}
+
+html.faded-store-app .faded-app-hero-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    opacity: 0;
+    transition: opacity 220ms var(--faded-ease);
+}
+
+html.faded-store-app .faded-app-hero-art.is-ready {
+    opacity: 1;
+}
+
+html.faded-store-app .faded-app-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 46% 58% at 14% 92%, rgb(from var(--faded-bg-base) r g b / 0.34) 0%, transparent 70%),
+        linear-gradient(
+            180deg,
+            rgb(from var(--faded-bg-base) r g b / 0.14) 0%,
+            transparent 28%,
+            rgb(from var(--faded-bg-base) r g b / 0.38) 74%,
+            var(--faded-bg-base) 100%
+        );
+}
+
+html.faded-store-app .faded-app-hero-rail {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(100% - 32px, 1200px);
+    height: 100%;
+    margin: 0 auto;
+    padding: 24px 0 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+html.faded-store-app .faded-app-hero-crumb .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    font-family: var(--faded-font-ui);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--faded-fg-muted);
+    background: transparent;
+}
+
+html.faded-store-app .faded-app-hero-crumb .breadcrumbs a {
+    color: var(--faded-fg-muted);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app .faded-app-hero-crumb .breadcrumbs a:hover {
+    color: var(--faded-fg);
+}
+
+html.faded-store-app .faded-app-hero-brand {
+    max-width: min(500px, 58%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+html.faded-store-app .faded-app-hero-logo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 124px;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: var(--faded-store-logo-shadow);
+}
+
+/* Dark-ink transparent logos (e.g. CS2): soft atmospheric halo + subtle edge lift */
+html.faded-store-app .faded-app-hero-brand[data-faded-dark-logo="true"] {
+    position: relative;
+}
+
+html.faded-store-app .faded-app-hero-brand[data-faded-dark-logo="true"]::before {
+    content: "";
+    position: absolute;
+    inset: -18px -28px;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 72% 66% at 45% 56%,
+        rgb(from var(--faded-ink) r g b / 0.30) 0%,
+        rgb(from var(--faded-ink) r g b / 0.11) 46%,
+        transparent 76%
+    );
+}
+
+html.faded-store-app .faded-app-hero-logo[data-faded-dark-logo="true"] {
+    position: relative;
+    z-index: 1;
+    filter:
+        drop-shadow(0 0 1px rgb(from var(--faded-ink) r g b / 0.85))
+        drop-shadow(0 2px 14px rgb(from var(--faded-ink) r g b / 0.42)) !important;
+}
+
+html.faded-store-app .faded-app-hero-title {
+    margin: 0;
+    font-family: var(--faded-font-ui);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--faded-fg);
+}
+
+html.faded-store-app .faded-app-hero-brand.has-logo .faded-app-hero-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   3. Library "Play Bar" Action, Metrics & Plugin Strip
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app .faded-app-playbar {
+    position: relative;
+    z-index: 4;
+    box-sizing: border-box;
+    width: min(100% - 32px, 1200px);
+    margin: -12px auto 24px;
+    border-radius: 12px;
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-elevated);
+    box-shadow: 0 12px 32px -12px var(--faded-shadow-deep);
+}
+
+html.faded-store-app .faded-app-bar-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding: 14px 20px;
+}
+
+/* Left: Price + Primary CTA */
+html.faded-store-app .faded-app-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+html.faded-store-app .faded-app-price-stack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-store-app .faded-app-discount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--faded-ok) 18%, var(--faded-bg-raised));
+    color: var(--faded-ok);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-store-app .faded-app-price-col {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+html.faded-store-app .faded-app-price-orig {
+    font-family: var(--faded-font-ui);
+    font-size: 11px;
+    color: var(--faded-fg-subtle);
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-store-app .faded-app-price-final {
+    font-family: var(--faded-font-ui);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--faded-fg);
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-store-app .faded-app-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--faded-accent-fill);
+    color: var(--faded-on-accent);
+    font-family: var(--faded-font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        transform var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app .faded-app-primary-btn:hover {
+    background: var(--faded-accent-fill-hover);
+}
+
+html.faded-store-app .faded-app-primary-btn:active {
+    transform: scale(0.98);
+}
+
+html.faded-store-app .faded-app-primary-btn:focus-visible {
+    outline: 2px solid var(--faded-accent-bright);
+    outline-offset: 2px;
+}
+
+/* Right/Center of Row 1: 3 Library-style Metric Blocks */
+html.faded-store-app .faded-app-bar-metrics {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-left: auto;
+    min-width: 0;
+}
+
+html.faded-store-app .faded-app-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-left: 16px;
+    border-left: 1px solid var(--faded-border);
+}
+
+html.faded-store-app .faded-app-metric:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+html.faded-store-app .faded-app-metric-label {
+    font-family: var(--faded-font-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html.faded-store-app .faded-app-metric-value {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg);
+}
+
+html.faded-store-app .faded-app-metric-value.is-positive {
+    color: var(--faded-ok);
+}
+
+html.faded-store-app .faded-app-metric-value.is-mixed {
+    color: var(--faded-warn);
+}
+
+html.faded-store-app .faded-app-metric-value.is-negative {
+    color: var(--faded-live);
+}
+
+html.faded-store-app .faded-app-metric-sub {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faded-fg-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Right: Relocated .apphub_OtherSiteInfo & 3rd-party Millennium plugins */
+html.faded-store-app .faded-app-bar-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+    min-width: 0;
+}
+
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo {
+    position: static !important;
+    float: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > a,
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > button {
+    position: relative !important;
+    float: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > a > span,
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > button > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    background: transparent !important;
+    color: inherit !important;
+}
+
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > a:hover,
+html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo > button:hover {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+/* Tame LuaTools floating DENUVO badge into a clean inline pill inside its button */
+html.faded-store-app .faded-app-bar-right .luatools-pills-container {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
+}
+
+html.faded-store-app .faded-app-bar-right .luatools-pill {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 18px !important;
+    padding: 0 6px !important;
+    border-radius: 4px !important;
+    border: 1px solid color-mix(in oklab, var(--faded-warn) 32%, transparent) !important;
+    background: color-mix(in oklab, var(--faded-warn) 16%, var(--faded-bg-base)) !important;
+    color: var(--faded-warn) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+}
+
+/* Integrated bottom band: native #queueActionsCtn (left) + plugins (right) */
+html.faded-store-app .faded-app-bar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--faded-border);
+    border-radius: 0 0 11px 11px;
+    background: rgb(from var(--faded-ink) r g b / 0.02);
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .expand_to_fill {
+    display: none !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .queue_control_button {
+    margin: 0 !important;
+    float: none !important;
+}
+
+/* Preserve Steam's inline display:none state toggles (Follow/Following, Ignore/Ignored) */
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .btnv6_blue_hoverfade,
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .queue_btn_menu > .queue_menu_arrow {
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 30px !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .btnv6_blue_hoverfade > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 30px !important;
+    line-height: 30px !important;
+    padding: 0 11px !important;
+    background: transparent !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .queue_btn_menu > .queue_menu_arrow {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 6px !important;
+    margin-left: 2px !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .btnv6_blue_hoverfade.right {
+    float: none !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .btnv6_blue_hoverfade:hover,
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .queue_btn_menu:hover > .queue_menu_arrow {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn :is(.btnv6_blue_hoverfade.btn_active, .btnv6_blue_hoverfade.active, .queue_btn_follow .btnv6_blue_hoverfade.queue_btn_active) {
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-accent-bright) !important;
+    border-color: var(--faded-border-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Structured 2-Column Top Body (max-width 1200px, 24px gap)
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app .game_media_and_summary_ctn {
+    width: 100%;
+    margin: 0 0 24px !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 396px !important;
+    gap: 24px !important;
+    align-items: start !important;
+    width: min(100% - 32px, 1200px) !important;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > div[style*="clear"] {
+    display: none !important;
+}
+
+/* Left Column: Native Media Gallery Card (~66%) */
+html.faded-store-app body.v6.app #game_highlights > .leftcol {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    float: none !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol .highlight_ctn,
+html.faded-store-app body.v6.app #game_highlights > .leftcol .highlight_overflow {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol .gamehighlight_desktopcarousel {
+    border-radius: 8px;
+}
+
+/* Media gallery scrollbar & arrows — zero stock Steam blue (classic + 2026 React) */
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.dhoOKL-yTAw-, .slider_ctn) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    margin-top: 8px !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider, .slider, .xfzmpLIv9nQ-) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider .handle, .slider .handle, .JIdk89M-jjc-) {
+    box-sizing: border-box !important;
+    height: 14px !important;
+    min-height: 14px !important;
+    margin: 0 !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--faded-border-hover) !important;
+    background: color-mix(in oklab, var(--faded-ink) 18%, var(--faded-bg-raised)) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider .handle, .slider .handle) {
+    top: 3px !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider .handle, .slider .handle, .JIdk89M-jjc-):is(:hover, :active) {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-accent-soft) !important;
+    background-image: none !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider_left, #highlight_slider_right, .slider_left, .slider_right, ._1WAcs3o8Lg4-) {
+    box-sizing: border-box !important;
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: 34px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider_left, #highlight_slider_right, .slider_left, .slider_right, ._1WAcs3o8Lg4-):hover {
+    border-color: var(--faded-border-hover) !important;
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider_left, #highlight_slider_right, .slider_left, .slider_right, ._1WAcs3o8Lg4-) > :is(span, svg) {
+    background: transparent !important;
+    color: inherit !important;
+    fill: currentColor;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .leftcol ._1WAcs3o8Lg4- svg {
+    display: block !important;
+    width: 10px !important;
+    height: 10px !important;
+}
+
+/* Right Column: Game Summary Card (~34%) */
+html.faded-store-app body.v6.app #game_highlights > .rightcol {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    float: none !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: clip !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .glance_ctn {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .game_header_image_ctn {
+    overflow: hidden !important;
+    margin: 0 0 12px !important;
+    border-radius: 8px !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol img.game_header_image_full {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 8px !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .game_description_snippet {
+    max-height: none !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .glance_ctn_responsive_left {
+    padding-top: 12px !important;
+    border-top: 1px solid var(--faded-border) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .subtitle {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: var(--faded-fg-subtle) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .release_date .date {
+    font-variant-numeric: tabular-nums !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .dev_row a {
+    color: var(--faded-accent-bright) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .dev_row a:hover {
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol .glance_tags_ctn {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    margin-top: 14px !important;
+    padding-top: 12px !important;
+    overflow: hidden !important;
+    border-top: 1px solid var(--faded-border) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol :is(.glance_tags, .popular_tags) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+}
+
+/* Preserve Steam's inline display:none on overflow tags while wrapping visible ones */
+html.faded-store-app body.v6.app #game_highlights > .rightcol :is(.glance_tags, .popular_tags) :is(.app_tag, .add_button):not([style*="display: none"]):not([style*="display:none"]) {
+    display: inline-flex;
+    align-items: center;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol :is(.glance_tags, .popular_tags) :is(.app_tag, .add_button) {
+    box-sizing: border-box !important;
+    height: 24px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 9px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12px !important;
+    line-height: 22px !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app #game_highlights > .rightcol :is(.glance_tags, .popular_tags) :is(.app_tag, .add_button):hover {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+/* Smooth-scroll target highlight on primary purchase card */
+html.faded-store-app body.v6.app .game_area_purchase_game {
+    border: 1px solid var(--faded-border);
+    transition: border-color 260ms var(--faded-ease);
+}
+
+html.faded-store-app body.v6.app .game_area_purchase_game.faded-app-buy-focus {
+    border-color: var(--faded-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Responsive breakpoint
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+    html.faded-store-app body.v6.app #game_highlights {
+        grid-template-columns: 1fr !important;
+    }
+
+    html.faded-store-app body.v6.app #game_highlights > .rightcol {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+
+    html.faded-store-app .faded-app-bar-metrics,
+    html.faded-store-app .faded-app-bar-right {
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    html.faded-store-app .faded-app-bar-right .apphub_OtherSiteInfo {
+        justify-content: flex-start !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   6. Flat (Minimalist) Mode Parity
+   -------------------------------------------------------------------------- */
+
+html.faded-color-flat.faded-store-app .faded-app-playbar,
+html.faded-color-flat.faded-store-app body.v6.app #game_highlights > .leftcol,
+html.faded-color-flat.faded-store-app body.v6.app #game_highlights > .rightcol {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.faded-store-app body.v6.app #game_highlights > .leftcol :is(.slider_ctn, .highlight_ctn) :is(#highlight_slider, .slider, .xfzmpLIv9nQ-, #highlight_slider .handle, .slider .handle, .JIdk89M-jjc-, #highlight_slider_left, #highlight_slider_right, .slider_left, .slider_right, ._1WAcs3o8Lg4-) {
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.faded-store-app .faded-app-hero-logo:not([data-faded-dark-logo="true"]) {
+    filter: none !important;
+}
+
+html.faded-color-flat.faded-store-app .faded-app-hero-logo[data-faded-dark-logo="true"] {
+    filter:
+        drop-shadow(0 0 1px rgb(from var(--faded-ink) r g b / 0.85))
+        drop-shadow(0 1px 8px rgb(from var(--faded-ink) r g b / 0.35)) !important;
+}
+
+html.faded-color-flat.faded-store-app .faded-app-primary-btn {
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Unified Lower 2-Column Grid (.page_content_ctn > .page_content)
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app .page_content_ctn > .page_content {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 396px !important;
+    gap: 24px !important;
+    align-items: start !important;
+    width: min(100% - 32px, 1200px) !important;
+    max-width: 1200px !important;
+    margin: 0 auto 32px !important;
+    padding: 0 !important;
+}
+
+html.faded-store-app body.v6.app .page_content_ctn > .page_content > .clear_both,
+html.faded-store-app body.v6.app .page_content_ctn > .page_content > div[style*="clear"] {
+    display: none !important;
+}
+
+html.faded-store-app body.v6.app .leftcol.game_description_column {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    float: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    float: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data :is(#responsive_apppage_details_left_ctn, #responsive_apppage_details_right_ctn, #reportBtn, #appLinksAndInfoCtn):empty {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Purchase, Editions, Bundles, Subscriptions & DLC Cards
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app .game_area_purchase_game_wrapper {
+    margin: 0 0 18px !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_purchase_game, .game_area_offsite_purchase) {
+    position: relative;
+    box-sizing: border-box !important;
+    margin: 0 0 18px !important;
+    padding: 18px 20px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_purchase_game_wrapper > :is(.game_area_purchase_game, .game_area_offsite_purchase) {
+    margin-bottom: 0 !important;
+}
+
+/* Keep purchase action row strictly inside its own card (no bottom: -17px spill) */
+html.faded-store-app body.v6.app :is(.game_area_purchase_game, .game_area_offsite_purchase) .game_purchase_action {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    height: auto !important;
+    margin: 14px 0 0 !important;
+    clear: both !important;
+}
+
+/* Keep in-library / owned flag cleanly nested inside its card */
+html.faded-store-app body.v6.app :is(.game_area_purchase_game, .game_area_offsite_purchase) :is(.package_in_library_flag, .ds_owned_flag, .ds_flag) {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    margin: 0 0 10px !important;
+    padding: 3px 9px !important;
+    border-radius: 5px !important;
+    border: 1px solid var(--faded-border-accent) !important;
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_dlc_row, .bundle_package_item, .game_area_purchase_game_dropdown_menu_item) :is(.ds_flag, .ds_owned_flag, .ds_wishlist_flag) {
+    order: 1 !important;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: 2px 7px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--faded-border-accent) !important;
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+
+html.faded-store-app body.v6.app .game_area_purchase_game.faded-app-buy-focus {
+    border-color: var(--faded-accent) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_purchase_game :is(h1, h2) {
+    margin: 0 0 6px !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 16.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action_bg {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    height: auto !important;
+    padding: 4px !important;
+    border-radius: 9px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action .discount_block {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action .discount_pct {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 34px !important;
+    padding: 0 9px !important;
+    border-radius: 6px !important;
+    background: color-mix(in oklab, var(--faded-ok) 18%, var(--faded-bg-base)) !important;
+    color: var(--faded-ok) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action :is(.discount_prices, .game_purchase_price) {
+    background: transparent !important;
+    padding: 0 10px !important;
+    font-family: var(--faded-font-ui) !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action .discount_original_price {
+    font-size: 11px !important;
+    color: var(--faded-fg-subtle) !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action .discount_final_price {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action :is(.btn_green_steamui, .btn_blue_steamui) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 34px !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: var(--faded-accent-fill) !important;
+    background-image: none !important;
+    color: var(--faded-on-accent) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action :is(.btn_green_steamui, .btn_blue_steamui) > span {
+    background: transparent !important;
+    background-image: none !important;
+    color: inherit !important;
+    padding: 0 14px !important;
+    line-height: 34px !important;
+    text-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .game_purchase_action :is(.btn_green_steamui, .btn_blue_steamui):hover {
+    background: var(--faded-accent-fill-hover) !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_purchase_game_dropdown_selection, .game_area_purchase_game_dropdown_menu) {
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+}
+
+/* DLC Section */
+html.faded-store-app body.v6.app .game_area_dlc_section {
+    box-sizing: border-box !important;
+    margin: 20px 0 !important;
+    padding: 18px 20px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_section h2.gradientbg {
+    margin: 0 0 12px !important;
+    padding: 0 0 10px !important;
+    border-bottom: 1px solid var(--faded-border) !important;
+    background: transparent !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_row {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 36px !important;
+    margin: 0 0 6px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_row:hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_row .game_area_dlc_name {
+    order: 2 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_row .game_area_dlc_price {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_row .ds_options {
+    order: 4 !important;
+    position: static !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+html.faded-store-app body.v6.app .game_area_dlc_section :is(.dlc_footer_element, .game_purchase_action) {
+    margin-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   9. Right Sidebar Widgets (Library Right-Column Language)
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data > .block,
+html.faded-store-app body.v6.app .rightcol.game_meta_data #hltb-store-data {
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data > .block.heading {
+    margin-bottom: -16px !important;
+    padding: 14px 16px !important;
+    border-bottom: 1px solid var(--faded-border) !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data > .block.heading + .block,
+html.faded-store-app body.v6.app .rightcol.game_meta_data > .block.recommendation_reasons {
+    margin-top: 0 !important;
+    border-top: 0 !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .block.recommendation_reasons .reason {
+    position: relative !important;
+    margin: 0 !important;
+    padding: 2px 0 2px 24px !important;
+    line-height: 1.45 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .block.recommendation_reasons .reason::before {
+    position: absolute !important;
+    left: 0 !important;
+    top: 3px !important;
+    margin: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .block.recommendation_reasons hr {
+    margin: 10px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--faded-border) !important;
+}
+
+/* Features & Controller rows — unified 1:1 styling, zero nested icon mini-box */
+html.faded-store-app body.v6.app #category_block :is(.game_area_details_specs_ctn, .game_area_details_specs),
+html.faded-store-app body.v6.app #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)),
+html.faded-store-app body.v6.app #category_block details > summary,
+html.faded-store-app body.v6.app #category_block details li > a,
+html.faded-store-app body.v6.app #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    min-height: 32px !important;
+    margin: 0 0 6px !important;
+    padding: 0 10px 0 0 !important;
+    overflow: hidden !important;
+    border-radius: var(--faded-radius-md) !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    text-decoration: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app #category_block a.game_area_details_specs_ctn:hover,
+html.faded-store-app body.v6.app #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover,
+html.faded-store-app body.v6.app #category_block details > summary:hover,
+html.faded-store-app body.v6.app #category_block details li > a:hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app #category_block :is(.game_area_details_specs_ctn, .game_area_details_specs) .icon,
+html.faded-store-app body.v6.app #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):first-child,
+html.faded-store-app body.v6.app #category_block details > summary > :is(div, span):first-child,
+html.faded-store-app body.v6.app #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :first-child {
+    box-sizing: border-box !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: auto !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app #category_block :is(.game_area_details_specs_ctn, .game_area_details_specs) .icon :is(img, svg),
+html.faded-store-app body.v6.app #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):first-child :is(img, svg),
+html.faded-store-app body.v6.app #category_block details > summary > :is(div, span):first-child :is(img, svg),
+html.faded-store-app body.v6.app #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :first-child :is(img, svg) {
+    display: block !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app #category_block :is(.game_area_details_specs_ctn, .game_area_details_specs) .label,
+html.faded-store-app body.v6.app #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):nth-child(2),
+html.faded-store-app body.v6.app #category_block details > summary > :is(div, span):nth-child(2),
+html.faded-store-app body.v6.app #category_block details li > a > span,
+html.faded-store-app body.v6.app #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :nth-child(2) {
+    box-sizing: border-box !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 6px 8px 6px 2px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+}
+
+html.faded-store-app body.v6.app #category_block details li > a > span:only-child {
+    padding: 6px 10px !important;
+}
+
+html.faded-store-app body.v6.app #category_block :is(div, li) > :is(div, span):not(:has(*)):not(:is(a, summary) > *) {
+    margin: 10px 0 6px !important;
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+}
+
+/* Steam Deck Compatibility */
+html.faded-store-app body.v6.app :is([data-featuretarget="deckverified"], .deckverified_banner_ctn, .deckverified_banner_content) {
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+}
+
+/* Languages table */
+html.faded-store-app body.v6.app .game_language_options {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+html.faded-store-app body.v6.app .game_language_options th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html.faded-store-app body.v6.app .game_language_options tr {
+    border-bottom: 1px solid var(--faded-border);
+}
+
+html.faded-store-app body.v6.app .game_language_options td {
+    padding: 6px 4px;
+    color: var(--faded-fg-muted);
+}
+
+html.faded-store-app body.v6.app .game_language_options td span {
+    color: var(--faded-accent-bright);
+}
+
+/* 3rd-Party DRM (Denuvo etc.) & Notices */
+html.faded-store-app body.v6.app :is(.DRM_notice, .notice_box_content) {
+    box-sizing: border-box !important;
+    margin: 10px 0 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid color-mix(in oklab, var(--faded-warn) 24%, var(--faded-border)) !important;
+    border-left: 3px solid var(--faded-warn) !important;
+    background: color-mix(in oklab, var(--faded-warn) 8%, var(--faded-bg-raised)) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app :is(.DRM_notice, .notice_box_content) :is(a, b, strong) {
+    color: var(--faded-warn) !important;
+}
+
+html.faded-store-app body.v6.app :is(.DRM_notice, .notice_box_content) a:hover {
+    color: var(--faded-fg) !important;
+}
+
+/* Achievements preview */
+html.faded-store-app body.v6.app #achievement_block .communitylink_achievement_images img {
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+}
+
+html.faded-store-app body.v6.app .communitylink_achivement_plusmore {
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Friends who own this game & curator/developer tiles (no bottom clipping) */
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_blocks_grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 8px 0 4px !important;
+    padding: 2px 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_block_holder {
+    padding: 6px !important;
+    border-radius: 8px !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_blocks_grid .friend_block_holder {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    overflow: visible !important;
+    border-radius: 8px !important;
+    line-height: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_blocks_grid :is(.friend_block_avatar, .playerAvatar) {
+    box-sizing: border-box !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 1px !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    line-height: 0 !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_blocks_grid :is(.friend_block_avatar, .playerAvatar) img {
+    display: block !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 5px !important;
+    object-fit: cover !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_blocks_grid .friend_block_holder.curator img {
+    display: block !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 6px !important;
+    object-fit: cover !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .friend_block_holder:hover {
+    background: var(--faded-bg-hover) !important;
+}
+
+/* Right sidebar linkbars */
+html.faded-store-app body.v6.app .rightcol.game_meta_data .block a.linkbar {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 32px !important;
+    margin-bottom: 6px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app .rightcol.game_meta_data .block a.linkbar:hover {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. Description, Recent Events/Updates & System Requirements
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app #game_area_description,
+html.faded-store-app body.v6.app .game_page_autocollapse_ctn {
+    font-family: var(--faded-font-ui);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--faded-fg-muted);
+}
+
+html.faded-store-app body.v6.app #game_area_description h2 {
+    margin: 0 0 12px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid var(--faded-border) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app #game_area_description :is(img, video, .bb_img_ctn, .bb_img) {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 8px !important;
+}
+
+html.faded-store-app body.v6.app :is(.early_access_announcements, .events_ctn, .partnereventshared_AppDetailsEvents) {
+    box-sizing: border-box;
+    padding: 16px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-elevated);
+}
+
+html.faded-store-app body.v6.app .sys_req {
+    box-sizing: border-box !important;
+    margin: 24px 0 !important;
+    padding: 18px 20px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app .sys_req .sysreq_tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--faded-border);
+}
+
+html.faded-store-app body.v6.app .sys_req .sysreq_tab.active {
+    background: var(--faded-bg-raised);
+    color: var(--faded-fg);
+    box-shadow: inset 0 -2px 0 0 var(--faded-accent);
+}
+
+html.faded-store-app body.v6.app .sys_req .game_area_sys_req ul li {
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   11. User Reviews — Live 2026 React .app_reviews_area + Legacy Fallback
+   -------------------------------------------------------------------------- */
+
+html.faded-store-app body.v6.app :is(.app_reviews_area, .user_reviews_container) {
+    box-sizing: border-box;
+    width: min(100% - 32px, 1200px);
+    max-width: 1200px;
+    margin: 24px auto 32px;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .nQmgFD0Ujec- {
+    background: var(--faded-border) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area :is(.PwTlk5b4Rh0-, ._3tTNLTWh51g-) {
+    padding: 14px 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area :is(.EpJ2bqGTew8-.qdwwAvVn3MU-, .EpJ2bqGTew8-) {
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area :is(._1FOq8Z-HYOo-.Cbt2Mrm2GWw-, ._1FOq8Z-HYOo-) {
+    border-radius: 6px !important;
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .nS3iAoyO-XI- {
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+}
+
+/* Filter dropdown popup (replaces bright white stock menu) */
+html.faded-store-app body.v6.app .app_reviews_area :is(.hYGYOUjTOx4-.zBv-ywTeLcQ-, .hYGYOUjTOx4-) {
+    border-radius: 10px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg) !important;
+    box-shadow: var(--faded-shadow-menu) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .SfXKOOd0Sto- {
+    background: var(--faded-bg-hover) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .KqhOexCat44- {
+    background: var(--faded-accent) !important;
+}
+
+/* Stock blue review buttons -> Faded secondary controls */
+html.faded-store-app body.v6.app .app_reviews_area :is(a.KbaITRGAFWM-, button.KbaITRGAFWM-, button.XInq2YYReWw-, button.Z0aIjhPUXKM-, button.kJdKC3epVXw-) {
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area :is(a.KbaITRGAFWM-, button.KbaITRGAFWM-, button.XInq2YYReWw-, button.Z0aIjhPUXKM-, button.kJdKC3epVXw-):hover {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+/* Filter chips */
+html.faded-store-app body.v6.app .app_reviews_area button.rmyhMJV7U78- {
+    border-radius: 999px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area button.rmyhMJV7U78-:hover {
+    background: var(--faded-bg-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Review card */
+html.faded-store-app body.v6.app .app_reviews_area ._4rFF1L9jPC8- {
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .HnrHdXpIj-8- {
+    overflow: hidden !important;
+    border-radius: 8px !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .PaJFVCJu0g0- {
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+}
+
+/* Positive / Negative semantic icons preserved */
+html.faded-store-app body.v6.app .app_reviews_area .H2acnhvyOf8- {
+    border-radius: 6px !important;
+    background: color-mix(in oklab, var(--faded-ok) 18%, var(--faded-bg-base)) !important;
+    color: var(--faded-ok) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .H2acnhvyOf8- svg {
+    fill: var(--faded-ok) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .H2acnhvyOf8-.Q-ri1pkIYZs- {
+    background: color-mix(in oklab, var(--faded-live) 18%, var(--faded-bg-base)) !important;
+    color: var(--faded-live) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .H2acnhvyOf8-.Q-ri1pkIYZs- svg {
+    fill: var(--faded-live) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .o79HbP6msR0- {
+    background: linear-gradient(to bottom, transparent, var(--faded-bg-elevated) 85%) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .alw4hqxJ-Dg- {
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+html.faded-store-app body.v6.app .app_reviews_area .ev-4YE2674o- {
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border-accent) !important;
+    background: var(--faded-accent-soft) !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+/* Legacy fallback selectors */
+html.faded-store-app body.v6.app :is(#reviews_filter_options, .review_box, .review_box.partial) {
+    border-radius: 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .vote_button_ctn .btn_grey_grey {
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    color: var(--faded-fg-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Responsive Lower Grid & Extended Flat (Minimalist) Mode Parity
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+    html.faded-store-app body.v6.app .page_content_ctn > .page_content {
+        grid-template-columns: 1fr !important;
+    }
+
+    html.faded-store-app body.v6.app .rightcol.game_meta_data {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+}
+
+/* Neutralize Steam's blue checkmark PNG inside active Follow button */
+html.faded-store-app .faded-app-bar-actions #queueActionsCtn .queue_btn_active img[src*="ico_selected"] {
+    filter: grayscale(1) brightness(1.45) !important;
+}
+
+/* Already-owned top banner & review creation card */
+html.faded-store-app body.v6.app .game_area_already_owned {
+    box-sizing: border-box !important;
+    width: min(100% - 32px, 1200px) !important;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 10px 18px !important;
+    border-radius: 12px 12px 0 0 !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .game_area_already_owned .game_area_already_owned_ctn {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+html.faded-store-app body.v6.app .game_area_already_owned :is(.ds_owned_flag, .ds_flag) {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    padding: 3px 9px 3px 22px !important;
+    border-radius: 5px !important;
+    border: 1px solid var(--faded-border-accent) !important;
+    background-color: var(--faded-accent-soft) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app .game_area_play_stats {
+    box-sizing: border-box !important;
+    width: min(100% - 32px, 1200px) !important;
+    max-width: 1200px !important;
+    margin: 0 auto 24px !important;
+    padding: 16px 20px 20px !important;
+    border-radius: 0 0 12px 12px !important;
+    border: 1px solid var(--faded-border) !important;
+    border-top: 0 !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -12px var(--faded-shadow-deep) !important;
+}
+
+html.faded-store-app body.v6.app #review_create .dselect_container :is(button.trigger, button.activetrigger, a.trigger),
+html.faded-store-app body.v6.app #review_create select {
+    box-sizing: border-box !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    padding: 0 28px 0 10px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--faded-border) !important;
+    background-color: var(--faded-bg-raised) !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-store-app body.v6.app #review_create .dselect_container :is(button.trigger, button.activetrigger, a.trigger):hover,
+html.faded-store-app body.v6.app #review_create select:hover {
+    background-color: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+}
+
+html.faded-store-app body.v6.app #review_create .dselect_container .dropcontainer ul {
+    background: var(--faded-bg-elevated) !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--faded-shadow-menu) !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_play_stats .btnv6_lightblue_blue, #review_create #recommendation_submit) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: var(--faded-accent-fill) !important;
+    background-image: none !important;
+    color: var(--faded-on-accent) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_play_stats .btnv6_lightblue_blue, #review_create #recommendation_submit) > span {
+    background: transparent !important;
+    background-image: none !important;
+    color: inherit !important;
+    padding: 0 14px !important;
+    line-height: 34px !important;
+    text-shadow: none !important;
+}
+
+html.faded-store-app body.v6.app :is(.game_area_play_stats .btnv6_lightblue_blue, #review_create #recommendation_submit):hover {
+    background: var(--faded-accent-fill-hover) !important;
+}
+
+html.faded-store-app body.v6.app #review_create :is(#VoteUpBtn, #VoteDownBtn) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 34px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-store-app body.v6.app #review_create :is(#VoteUpBtn, #VoteDownBtn) > span {
+    background: transparent !important;
+    color: inherit !important;
+}
+
+html.faded-store-app body.v6.app #review_create :is(#VoteUpBtn, #VoteDownBtn):hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-store-app body.v6.app #review_create :is(#VoteUpBtn, #VoteDownBtn).btn_active {
+    background: var(--faded-accent-soft) !important;
+    border-color: var(--faded-border-accent) !important;
+    color: var(--faded-fg) !important;
+}
+
+html.faded-color-flat.faded-store-app body.v6.app :is(
+    .game_area_already_owned,
+    .game_area_play_stats,
+    .game_area_purchase_game,
+    .game_area_offsite_purchase,
+    .game_area_dlc_section,
+    .rightcol.game_meta_data > .block,
+    .rightcol.game_meta_data #hltb-store-data,
+    .sys_req,
+    .early_access_announcements
+),
+html.faded-color-flat.faded-store-app body.v6.app .app_reviews_area :is(
+    ._4rFF1L9jPC8-,
+    .PwTlk5b4Rh0-,
+    ._3tTNLTWh51g-,
+    .EpJ2bqGTew8-,
+    .nS3iAoyO-XI-
+) {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}

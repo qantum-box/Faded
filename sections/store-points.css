@@ -1,0 +1,881 @@
+/* ==========================================================================
+   sections/store-points.css — Steam Points Shop (store.steampowered.com/points*)
+   Imported via webkit.css -> webkit-fast.css.
+   Strictly scoped to html.faded-points / body.v6.rewards so zero rules leak to
+   Store Home, App Pages, News Hub, Market, Community, or Library.
+
+   Design & Performance Contract (AGENTS.md):
+     - Seamless TopBar-matched atmospheric wash (fixed GPU ::before; zero seam)
+     - Strips Steam's stock blue diamonds_tile.png & heavy blur(20px) cards
+     - Floating 18px Library-style smoked-glass sidebar (concentric 8px rows)
+     - 18px smoked-glass showcase panels & 14px item cards with GPU translateY(-3px)
+     - 18px smoked-glass preview/purchase modal with Faded accent CTAs
+     - Zero live backdrop-filter: blur(), zero root :has(), zero raw white/black
+       overlays, tabular-nums on balances/prices/counts
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette Tokens & Seamless Atmospheric Canvas (matches TopBar at y = 0)
+   -------------------------------------------------------------------------- */
+
+html.faded-points,
+body.v6.rewards {
+    --pt-ink: var(--faded-ink, #FFF6EC);
+    --pt-bg-deep: var(--faded-bg-deep, #050608);
+    --pt-glass: var(--gd-glass, #0c0d13);
+    --pt-accent: var(--gd-accent, var(--faded-profile-accent, var(--faded-live-accent, var(--faded-bg-base))));
+    --pt-accent-2: var(--gd-accent-2, var(--faded-profile-accent-2, var(--faded-live-play-fill-to, var(--pt-accent))));
+    --pt-accent-mid: var(--gd-accent-mid, var(--faded-profile-accent-mid, color-mix(in oklab, var(--pt-accent) 50%, var(--pt-accent-2))));
+    --pt-accent-bright: color-mix(in oklab, var(--pt-accent) 72%, var(--pt-ink));
+    --pt-panel-tint-1: color-mix(in oklab, var(--pt-accent) 12%, transparent);
+    --pt-panel-tint-2: color-mix(in oklab, var(--pt-accent-2) 10%, transparent);
+    --pt-accent-fill: var(--faded-accent-fill, var(--pt-accent));
+    --pt-on-accent: var(--faded-on-accent, var(--pt-ink));
+    --pt-font: var(--faded-font-ui, "Inter", "Segoe UI", system-ui, sans-serif);
+    --pt-mono: var(--faded-font-mono, "JetBrains Mono", "Cascadia Code", monospace);
+    --pt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --standard-root-background: transparent;
+}
+
+html.faded-points {
+    background-color: var(--pt-bg-deep) !important;
+    background-image: none !important;
+}
+
+/* Fixed GPU-composited pixel-anchored wash matching TopBar exactly at y = 0 */
+html.faded-points::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--pt-bg-deep);
+    background-image:
+        radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--pt-accent) 26%, transparent) 0%, transparent 72%),
+        radial-gradient(ellipse 72% max(520px, 48vh) at 88% calc(max(280px, 26vh) - var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--pt-accent-2) 16%, transparent) 0%, transparent 74%),
+        radial-gradient(ellipse 68% max(500px, 46vh) at 14% max(760px, 70vh), color-mix(in oklab, var(--pt-accent-mid) 14%, transparent) 0%, transparent 76%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--pt-accent) 15%, var(--pt-bg-deep)) 0px,
+            color-mix(in oklab, var(--pt-accent) 9%, var(--pt-bg-deep)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
+            var(--pt-bg-deep) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+/* Clear stock #161a1f slabs, perspective parallax traps, and diamonds_tile.png layers */
+html body.v6.rewards,
+body.v6.rewards .responsive_page_frame,
+body.v6.rewards .responsive_page_content,
+body.v6.rewards .responsive_page_template_content,
+body.v6.rewards #application_root,
+body.v6.rewards .GRnRr6m2Ebs-,
+body.v6.rewards .C4PmAZDunTs-,
+body.v6.rewards .vlvdujm6InE-,
+body.v6.rewards .Fif6UQy3x0E- {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    font-family: var(--pt-font) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.88) !important;
+}
+
+body.v6.rewards .C4PmAZDunTs- {
+    perspective: none !important;
+    overflow: visible !important;
+}
+
+/* Remove stock Valve blue diamond tile & animated 12s blur backdrop divs */
+body.v6.rewards .tzrApHrBQDw-,
+body.v6.rewards .uLWIA8kG0mY-,
+body.v6.rewards .xGur1Z5sy-c- {
+    display: none !important;
+    background-image: none !important;
+    filter: none !important;
+    animation: none !important;
+}
+
+/* Subtle smoked sub-headers replacing flat #1e232e bars */
+body.v6.rewards .RZcyxDkbcR8-,
+body.v6.rewards .E0i2crjegSw-,
+body.v6.rewards .t9waEnxs-OM-,
+body.v6.rewards .oj0r-ZxcYrM-,
+body.v6.rewards .K51Gyhb9Sks-,
+body.v6.rewards ._8D0pAJuBkP8-,
+body.v6.rewards .KYzeshznOCQ-,
+body.v6.rewards .DwsBX3Lulag-,
+body.v6.rewards .sRgJApBdxys-,
+body.v6.rewards .NSZbnavvh1E- {
+    background: rgb(11 13 20 / 0.88) !important;
+    border-bottom: 1px solid rgb(from var(--pt-ink) r g b / 0.08) !important;
+    box-shadow: none !important;
+}
+
+/* Compact/narrow top horizontal category strip */
+body.v6.rewards ._0EVQlUK3Rxw- {
+    background: rgb(12 14 22 / 0.72) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.08) !important;
+    border-radius: 12px !important;
+    padding: 4px 8px !important;
+    margin-bottom: 16px !important;
+}
+
+body.v6.rewards .xAyvBld-pow- {
+    color: rgb(from var(--pt-ink) r g b / 0.66) !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 500 !important;
+    transition: color 150ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .xAyvBld-pow-:hover,
+body.v6.rewards .xAyvBld-pow-.XMh2Xd5WKD4- {
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+}
+
+body.v6.rewards .XJ-Hh1o6VE0- {
+    background-color: var(--pt-accent-bright) !important;
+    border-radius: 999px !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Floating Left Category Sidebar — Library Smoked-Glass Style
+      (18px outer radius = 10px inner padding + 8px nested rows)
+   -------------------------------------------------------------------------- */
+
+body.v6.rewards .d7He2hxHNDQ- {
+    box-sizing: border-box !important;
+    top: max(56px, calc(var(--responsive-menu-floating-height, 0px) + var(--store-menu-floating-height, 0px) + 14px)) !important;
+    min-width: 244px !important;
+    margin-inline: 0 24px !important;
+    padding: 12px 10px 16px !important;
+    border-radius: 18px !important;
+    background: linear-gradient(
+        155deg,
+        color-mix(in oklab, var(--pt-glass) 58%, var(--pt-panel-tint-1)) 0%,
+        color-mix(in oklab, var(--pt-glass) 70%, var(--pt-panel-tint-2)) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.085) !important;
+    border-top-color: color-mix(in srgb, var(--pt-accent) 26%, rgb(from var(--pt-ink) r g b / 0.16)) !important;
+    border-left-color: color-mix(in srgb, var(--pt-accent) 18%, rgb(from var(--pt-ink) r g b / 0.10)) !important;
+    box-shadow:
+        0 18px 40px -18px rgb(0 0 0 / 0.74),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.10) !important;
+}
+
+body.v6.rewards .d7He2hxHNDQ- .g8SidT3etnQ- {
+    border-top: 1px solid rgb(from var(--pt-ink) r g b / 0.07) !important;
+    margin: 10px 4px !important;
+}
+
+/* Balance card: BAKİYENİZ + tabular-nums value */
+body.v6.rewards .J1G3dVDPaJY- {
+    padding: 12px 14px !important;
+    margin: 2px 2px 10px !important;
+    border-radius: 10px !important;
+    background:
+        radial-gradient(110% 120% at 0% 0%, color-mix(in oklab, var(--pt-accent) 18%, transparent), transparent 72%),
+        rgb(from var(--pt-ink) r g b / 0.04) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.08) !important;
+    box-sizing: border-box !important;
+}
+
+body.v6.rewards .e7-u3yNTyt0- {
+    color: rgb(from var(--pt-ink) r g b / 0.56) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    margin-bottom: 4px !important;
+}
+
+body.v6.rewards ._9UuMR813HW4- {
+    gap: 8px !important;
+    font-family: var(--pt-mono) !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: -0.02em !important;
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+}
+
+body.v6.rewards ._3YmYtqGsaXw- {
+    color: var(--pt-accent-bright) !important;
+    fill: currentColor !important;
+    flex-shrink: 0 !important;
+}
+
+/* Sidebar search input */
+body.v6.rewards .biAUyHI0DHY- {
+    margin: 6px 2px 10px !important;
+}
+
+body.v6.rewards .biAUyHI0DHY- .M9tzsA3cAHE- {
+    height: 32px !important;
+    padding: 0 28px 0 32px !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--pt-ink) r g b / 0.055) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.09) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.92) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 12.5px !important;
+    box-shadow: none !important;
+    transition: border-color 160ms var(--pt-ease), background-color 160ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .biAUyHI0DHY- .M9tzsA3cAHE-:focus {
+    background: rgb(from var(--pt-ink) r g b / 0.08) !important;
+    border-color: color-mix(in oklab, var(--pt-accent-bright) 58%, transparent) !important;
+}
+
+body.v6.rewards .biAUyHI0DHY- .M9tzsA3cAHE-::placeholder {
+    color: rgb(from var(--pt-ink) r g b / 0.42) !important;
+    font-style: normal !important;
+}
+
+body.v6.rewards .biAUyHI0DHY- .FSL2oaMz-mA- {
+    top: 6px !important;
+    inset-inline-start: 8px !important;
+}
+
+body.v6.rewards .biAUyHI0DHY- .vMIs81totsI- {
+    color: rgb(from var(--pt-ink) r g b / 0.48) !important;
+}
+
+/* Category headings: ÖNE ÇIKAN, ARAYÜZ, PROFİL, SOHBET (no stock #1999ff cyan) */
+body.v6.rewards .iC89KZRmD3g- {
+    color: color-mix(in oklab, var(--pt-accent-bright) 54%, rgb(from var(--pt-ink) r g b / 0.56)) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    padding: 14px 10px 6px !important;
+    margin: 0 !important;
+}
+
+/* Sidebar navigation rows & active Faded accent pill */
+body.v6.rewards .FiYqYZBSUy8- {
+    border-radius: 8px !important;
+    margin: 2px 0 !important;
+    padding: 7px 12px !important;
+    color: rgb(from var(--pt-ink) r g b / 0.72) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    background: transparent !important;
+    transition: background-color 150ms var(--pt-ease), color 150ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .FiYqYZBSUy8-:hover {
+    background: rgb(from var(--pt-ink) r g b / 0.07) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+}
+
+body.v6.rewards .FiYqYZBSUy8-.sas-eCiyqL4- {
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--pt-accent) 26%, transparent) 0%,
+        color-mix(in oklab, var(--pt-accent-2) 10%, transparent) 100%
+    ) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.98) !important;
+    box-shadow: inset 2px 0 0 var(--pt-accent-bright) !important;
+}
+
+body.v6.rewards .FiYqYZBSUy8- ._2xDWkUTIe8M- {
+    padding-inline-start: 6px !important;
+}
+
+body.v6.rewards .FiYqYZBSUy8- .K7wCJC5tgRs- {
+    fill: rgb(from var(--pt-ink) r g b / 0.48) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Top Hero (PUAN DÜKKÂNI + Puanların Çalışma Şekli + Mascot)
+   -------------------------------------------------------------------------- */
+
+body.v6.rewards .xON8oDeeQhs- {
+    padding: 12px 4px 16px !important;
+    gap: 12px !important;
+}
+
+body.v6.rewards .Q7z0VMP-i2w-,
+body.v6.rewards ._3z-SJMDRMwU- {
+    background: linear-gradient(
+        130deg,
+        rgb(from var(--pt-ink) r g b / 0.98) 0%,
+        color-mix(in oklab, var(--pt-accent-bright) 52%, var(--pt-ink)) 100%
+    ) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+}
+
+body.v6.rewards .T5b2NUonuC8-,
+body.v6.rewards .UB18mRveUcI- {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: rgb(from var(--pt-ink) r g b / 0.72) !important;
+    text-shadow: none !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+}
+
+body.v6.rewards .Z1DSZ-P71Sw- {
+    margin-top: 14px !important;
+}
+
+/* "Puanların Çalışma Şekli" & hero outlined CTA buttons */
+body.v6.rewards ._7JSvJmQTuhw- {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 8px 18px !important;
+    border-radius: 10px !important;
+    background: color-mix(in oklab, var(--pt-accent) 16%, rgb(12 14 22 / 0.64)) !important;
+    background-image: none !important;
+    border: 1px solid color-mix(in oklab, var(--pt-accent-bright) 42%, rgb(from var(--pt-ink) r g b / 0.14)) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.94) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    box-shadow:
+        0 8px 20px -12px rgb(0 0 0 / 0.65),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.10) !important;
+    transition: background-color 160ms var(--pt-ease), border-color 160ms var(--pt-ease), transform 160ms var(--pt-ease) !important;
+}
+
+body.v6.rewards ._7JSvJmQTuhw-:hover {
+    background: color-mix(in oklab, var(--pt-accent) 28%, rgb(16 19 28 / 0.74)) !important;
+    border-color: var(--pt-accent-bright) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.98) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Showcase Sections, Headers, "Tümünü Gör" & < > Carousel Arrows
+   -------------------------------------------------------------------------- */
+
+body.v6.rewards .fmdxSBsbXDE- {
+    margin-bottom: 12px !important;
+    contain: layout style;
+}
+
+body.v6.rewards .fmdxSBsbXDE- .nO4XbnzUYNM- {
+    margin-bottom: 12px !important;
+    margin-inline-start: 2px !important;
+}
+
+body.v6.rewards .JttftKE3xaE- {
+    color: rgb(from var(--pt-ink) r g b / 0.92) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+}
+
+body.v6.rewards .fmdxSBsbXDE- .nO4XbnzUYNM- .B7vqMNZOp-o- .vr9rffQHDeE- {
+    background: linear-gradient(
+        90deg,
+        rgb(from var(--pt-ink) r g b / 0.14) 0%,
+        rgb(from var(--pt-ink) r g b / 0.03) 100%
+    ) !important;
+    margin-inline: 12px !important;
+}
+
+body.v6.rewards .WNyTopc2hVQ- {
+    color: rgb(from var(--pt-ink) r g b / 0.60) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+}
+
+/* "Tümünü Gör" pill buttons & count badges */
+body.v6.rewards .AqGaS--D2n0-,
+body.v6.rewards .bEVd7Wx0Jzw-,
+body.v6.rewards .s9COg8j-tqc- {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 28px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    background: rgb(from var(--pt-ink) r g b / 0.06) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.10) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.80) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    transition: background-color 150ms var(--pt-ease), border-color 150ms var(--pt-ease), color 150ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .AqGaS--D2n0-:hover,
+body.v6.rewards .AqGaS--D2n0-:focus-visible {
+    background: color-mix(in oklab, var(--pt-accent) 20%, rgb(14 16 24 / 0.6)) !important;
+    border-color: color-mix(in oklab, var(--pt-accent-bright) 52%, transparent) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.98) !important;
+}
+
+/* Circular Faded < > carousel arrows */
+body.v6.rewards .nsKErtlPaQc-,
+body.v6.rewards .Kdj8CPa2rUY- {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 7px !important;
+    border-radius: 999px !important;
+    box-sizing: border-box !important;
+    background: rgb(from var(--pt-ink) r g b / 0.06) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.10) !important;
+    transition: background-color 150ms var(--pt-ease), border-color 150ms var(--pt-ease), opacity 150ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .nsKErtlPaQc- path,
+body.v6.rewards .Kdj8CPa2rUY- path {
+    stroke: rgb(from var(--pt-ink) r g b / 0.86) !important;
+}
+
+body.v6.rewards .nsKErtlPaQc-:not(.rwLL3BOMoHw-):hover,
+body.v6.rewards .Kdj8CPa2rUY-:not(.rwLL3BOMoHw-):hover {
+    background: color-mix(in oklab, var(--pt-accent) 22%, rgb(14 16 24 / 0.6)) !important;
+    border-color: color-mix(in oklab, var(--pt-accent-bright) 52%, transparent) !important;
+}
+
+body.v6.rewards .nsKErtlPaQc-.rwLL3BOMoHw-,
+body.v6.rewards .Kdj8CPa2rUY-.rwLL3BOMoHw- {
+    opacity: 0.28 !important;
+    cursor: default !important;
+}
+
+/* Featured Showcase Panels ("Kış İndirimi 2026 Öğeleri", "MOZAİK PROFİL ARKA PLANLARI") */
+body.v6.rewards .E4DS2G3IwKU-,
+body.v6.rewards .zUSOplRwSbY-,
+body.v6.rewards .JDQq5qM7-gM- {
+    position: relative !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: linear-gradient(
+        155deg,
+        color-mix(in oklab, var(--pt-glass) 56%, var(--pt-panel-tint-1)) 0%,
+        rgb(12 14 22 / 0.68) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.09) !important;
+    border-top-color: color-mix(in srgb, var(--pt-accent) 22%, rgb(from var(--pt-ink) r g b / 0.15)) !important;
+    box-shadow:
+        0 20px 44px -22px rgb(0 0 0 / 0.74),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.10) !important;
+}
+
+/* Strip GPU-expensive blur(10px) inside hero cluster showcase & replace navy scrim with smoked dark */
+body.v6.rewards .E4DS2G3IwKU- .AWlvgEVBunk- {
+    display: none !important;
+    filter: none !important;
+}
+
+body.v6.rewards .E4DS2G3IwKU- .y7wLLLq2IME- {
+    opacity: 0.32 !important;
+    filter: saturate(0.92) brightness(0.76) !important;
+}
+
+body.v6.rewards .E4DS2G3IwKU- .yu4-si75KQE- {
+    background: linear-gradient(
+        180deg,
+        rgb(10 12 18 / 0.74) 0%,
+        rgb(10 12 18 / 0.44) 52%,
+        rgb(10 12 18 / 0.76) 100%
+    ) !important;
+}
+
+body.v6.rewards .E4DS2G3IwKU- ._2-H2jxauhXg- {
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.2 !important;
+}
+
+body.v6.rewards .E4DS2G3IwKU- .Ar-cMtP5hAw- {
+    color: rgb(from var(--pt-ink) r g b / 0.70) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 13.5px !important;
+    margin-top: 4px !important;
+}
+
+/* Featured event banner bar & sticky filter overlay — strip stock backdrop-filter blur */
+body.v6.rewards .oW0dakmnPt8- ._2QhnotVgVYg- {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    -webkit-box-reflect: none !important;
+    box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.72) !important;
+}
+
+body.v6.rewards .XLbP8xOkCYw-,
+body.v6.rewards .oW0dakmnPt8- .wLw-2bFyZoo- {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.v6.rewards .oW0dakmnPt8- .wLw-2bFyZoo- {
+    background: rgb(12 14 22 / 0.78) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.09) !important;
+    border-radius: 12px !important;
+    margin-top: 10px !important;
+}
+
+body.v6.rewards .oW0dakmnPt8- .wLw-2bFyZoo- .vBirel1i8K8- {
+    color: rgb(from var(--pt-ink) r g b / 0.92) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Item Cards — 14px Smoked Glass, Zero Live Blur, GPU translateY(-3px)
+   -------------------------------------------------------------------------- */
+
+/* Skip offscreen style/layout/paint work across hundreds of category cards in
+   normal flex flow (.ebvruITp5l4-) while keeping hover lift & shadow unclipped */
+body.v6.rewards .ebvruITp5l4- > ._00D5nJ9-bK0- {
+    content-visibility: auto;
+    contain-intrinsic-size: 178px 298px;
+    overflow-clip-margin: 24px;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- {
+    perspective: none !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- {
+    perspective: none !important;
+    transform-style: flat !important;
+    transition: transform 180ms var(--pt-ease) !important;
+}
+
+/* Neutralize Steam's heavy backdrop-filter: blur(20px) on every scrolling card! */
+body.v6.rewards .YVX5aLJY7O8-,
+body.v6.rewards .cL3tfa-JDBE- {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 14px !important;
+    background: linear-gradient(
+        180deg,
+        rgb(17 20 30 / 0.74) 0%,
+        rgb(11 13 20 / 0.86) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.085) !important;
+    box-shadow:
+        0 10px 24px -14px rgb(0 0 0 / 0.70),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.07) !important;
+    box-sizing: border-box !important;
+    transition:
+        transform 180ms var(--pt-ease),
+        background-color 180ms var(--pt-ease),
+        border-color 180ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .YVX5aLJY7O8-:hover,
+body.v6.rewards .cL3tfa-JDBE-:hover {
+    transform: translateY(-3px) !important;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--pt-accent) 12%, rgb(20 24 36 / 0.84)) 0%,
+        rgb(14 16 25 / 0.92) 100%
+    ) !important;
+    border-color: color-mix(in oklab, var(--pt-accent-bright) 44%, rgb(from var(--pt-ink) r g b / 0.14)) !important;
+}
+
+/* Card artwork stage: clean smoked stage replacing harsh #527deb52 blue overlay */
+body.v6.rewards .YVX5aLJY7O8- ._6psFyKVNQmw-,
+body.v6.rewards .cL3tfa-JDBE- .w6UtE24wq8w- {
+    background: radial-gradient(
+        85% 75% at 50% 45%,
+        color-mix(in oklab, var(--pt-accent) 10%, transparent),
+        rgb(6 8 12 / 0.34) 82%
+    ) !important;
+    margin: 5px 5px 0 !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- ._6psFyKVNQmw- ._8LgDijh8MiU- .N3SC-q5zo8w- {
+    background-color: rgb(14 16 24 / 0.85) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.14) !important;
+    border-radius: 6px !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .adCtZTssWRs-,
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .vNLbo4meUXc-,
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- ._87yocd-WU6c- {
+    border-radius: 8px !important;
+}
+
+/* Card footer, title, subtitle & tabular-nums price badge */
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .E7oxZCRd9I0-,
+body.v6.rewards .Ri0jEi4FgmQ- ._216R8aJbhUM- .E7oxZCRd9I0- {
+    background: transparent !important;
+    padding: 8px 10px 10px !important;
+    perspective: none !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .E7oxZCRd9I0- .SK7vXGSN6OY-,
+body.v6.rewards .Ri0jEi4FgmQ- ._216R8aJbhUM- .E7oxZCRd9I0- .SK7vXGSN6OY- {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: rgb(from var(--pt-ink) r g b / 0.94) !important;
+    font-family: var(--pt-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .E7oxZCRd9I0- .qZsAxH6YVCA-,
+body.v6.rewards .Ri0jEi4FgmQ- ._216R8aJbhUM- .E7oxZCRd9I0- .qZsAxH6YVCA- {
+    opacity: 1 !important;
+    color: rgb(from var(--pt-ink) r g b / 0.58) !important;
+    font-family: var(--pt-font) !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .E7oxZCRd9I0- .EOr2spguwlI-,
+body.v6.rewards .Ri0jEi4FgmQ- ._216R8aJbhUM- .E7oxZCRd9I0- .EOr2spguwlI- {
+    margin: 4px 0 0 !important;
+    font-family: var(--pt-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
+    color: var(--pt-accent-bright) !important;
+}
+
+body.v6.rewards .YoOqAvpWYgQ- ._216R8aJbhUM- .E7oxZCRd9I0- .EOr2spguwlI- .kDSqz49I5Hw-,
+body.v6.rewards .Ri0jEi4FgmQ- ._216R8aJbhUM- .E7oxZCRd9I0- .EOr2spguwlI- .kDSqz49I5Hw- {
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Wide / Bundle Cards (Game Profiles, Bundles) */
+body.v6.rewards .D8D5fq7YDxI-,
+body.v6.rewards .LJkqBse2ao8- {
+    border-radius: 14px !important;
+    background: linear-gradient(
+        155deg,
+        rgb(17 20 30 / 0.76) 0%,
+        rgb(11 13 20 / 0.88) 100%
+    ) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.085) !important;
+    box-shadow:
+        0 12px 26px -14px rgb(0 0 0 / 0.70),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.07) !important;
+    box-sizing: border-box !important;
+    transition:
+        transform 180ms var(--pt-ease),
+        background-color 180ms var(--pt-ease),
+        border-color 180ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .D8D5fq7YDxI-:hover,
+body.v6.rewards .LJkqBse2ao8-:hover {
+    transform: translateY(-3px) !important;
+    background: linear-gradient(
+        155deg,
+        color-mix(in oklab, var(--pt-accent) 12%, rgb(20 24 36 / 0.84)) 0%,
+        rgb(14 16 25 / 0.92) 100%
+    ) !important;
+    border-color: color-mix(in oklab, var(--pt-accent-bright) 44%, rgb(from var(--pt-ink) r g b / 0.14)) !important;
+}
+
+body.v6.rewards ._9TnLmQSg-ik-,
+body.v6.rewards .nuIgWzivalM- {
+    background: rgb(8 10 16 / 0.62) !important;
+    border-top: 1px solid rgb(from var(--pt-ink) r g b / 0.07) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.92) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+body.v6.rewards ._9TnLmQSg-ik- ._4CmAxBaC3jc- {
+    font-family: var(--pt-font) !important;
+    font-weight: 600 !important;
+    color: rgb(from var(--pt-ink) r g b / 0.92) !important;
+}
+
+body.v6.rewards .wxQgMJIOoJI- {
+    border-radius: 6px !important;
+    font-family: var(--pt-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
+}
+
+/* Loading skeletons: smoked ink instead of stock #1e3458 navy */
+body.v6.rewards .FZbk8uKObbw- ._83WZNLyp11c-,
+body.v6.rewards .FZbk8uKObbw- .j498-YNwhz0- {
+    background-color: rgb(from var(--pt-ink) r g b / 0.08) !important;
+    border-radius: 6px !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Item Preview & Purchase Modal (18px Smoked Glass + Faded Accent CTAs)
+   -------------------------------------------------------------------------- */
+
+body.v6.rewards .ModalPosition_Content,
+body.v6.rewards .DialogContent {
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: rgb(11 13 20 / 0.96) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.11) !important;
+    box-shadow:
+        0 28px 64px -14px rgb(0 0 0 / 0.86),
+        inset 0 1px 0 rgb(from var(--pt-ink) r g b / 0.10) !important;
+}
+
+/* Strip stock diamonds_tile.png from modal interior */
+body.v6.rewards .fHJpsy--17U- {
+    background-color: rgb(11 13 20 / 0.96) !important;
+    background-image: radial-gradient(
+        90% 62% at 20% 0%,
+        color-mix(in oklab, var(--pt-accent) 16%, transparent),
+        transparent 68%
+    ) !important;
+    background-repeat: no-repeat !important;
+    border-radius: 18px !important;
+    font-family: var(--pt-font) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.90) !important;
+}
+
+body.v6.rewards .fHJpsy--17U- ._7yGYrPNWFCE- {
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+}
+
+body.v6.rewards .fHJpsy--17U- .l-YzYVEVklE- {
+    color: rgb(from var(--pt-ink) r g b / 0.68) !important;
+    font-family: var(--pt-font) !important;
+}
+
+body.v6.rewards .fHJpsy--17U- .yYJfwmOKeV8- ._0o67Oqyiv6s- {
+    background-color: rgb(from var(--pt-ink) r g b / 0.08) !important;
+    border-radius: 6px !important;
+}
+
+body.v6.rewards .fHJpsy--17U- .DJVnaCtesBQ- .UIFpv0JRwuo-,
+body.v6.rewards .v-KUhLiWtck- .UIFpv0JRwuo- {
+    color: var(--pt-accent-bright) !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 600 !important;
+}
+
+body.v6.rewards .fHJpsy--17U- .DJVnaCtesBQ- .DPoviwyhsY8- {
+    color: rgb(from var(--pt-ink) r g b / 0.96) !important;
+    font-family: var(--pt-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Primary Purchase / Redeem CTA buttons (replaces #47bfff -> #1a44c2 blue) */
+body.v6.rewards .f3jq-dFbY74- {
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--pt-accent) 45%, rgb(0 0 0 / 0.7)) !important;
+}
+
+body.v6.rewards .f3jq-dFbY74- .v0Q0G11WwsE- {
+    font-family: var(--pt-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
+}
+
+body.v6.rewards .f3jq-dFbY74- .dvvggF7L08Y-,
+body.v6.rewards .yxbPpSfTX2w-,
+body.v6.rewards ._412b5kWi3yQ-,
+body.v6.rewards .yEbVhDS-mQE-,
+body.v6.rewards button.DialogButton.Primary {
+    background: linear-gradient(
+        135deg in oklab,
+        var(--pt-accent-fill) 0%,
+        var(--pt-accent-2) 100%
+    ) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: var(--pt-on-accent) !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    padding: 9px 22px !important;
+    transition: filter 160ms var(--pt-ease), transform 160ms var(--pt-ease) !important;
+}
+
+body.v6.rewards .f3jq-dFbY74- .dvvggF7L08Y- {
+    border-radius: 0 !important;
+}
+
+body.v6.rewards .f3jq-dFbY74-:hover .dvvggF7L08Y-,
+body.v6.rewards .yxbPpSfTX2w-:hover,
+body.v6.rewards ._412b5kWi3yQ-:hover,
+body.v6.rewards .yEbVhDS-mQE-:hover,
+body.v6.rewards button.DialogButton.Primary:hover {
+    filter: brightness(1.09) !important;
+    color: var(--pt-on-accent) !important;
+}
+
+/* Secondary modal buttons & dismiss X */
+body.v6.rewards button.DialogButton:not(.Primary) {
+    background: rgb(from var(--pt-ink) r g b / 0.07) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.11) !important;
+    border-radius: 10px !important;
+    color: rgb(from var(--pt-ink) r g b / 0.88) !important;
+    font-family: var(--pt-font) !important;
+    font-weight: 600 !important;
+    padding: 8px 18px !important;
+    transition: background-color 150ms var(--pt-ease), border-color 150ms var(--pt-ease) !important;
+}
+
+body.v6.rewards button.DialogButton:not(.Primary):hover {
+    background: rgb(from var(--pt-ink) r g b / 0.12) !important;
+    border-color: rgb(from var(--pt-ink) r g b / 0.18) !important;
+    color: rgb(from var(--pt-ink) r g b / 0.98) !important;
+}
+
+body.v6.rewards .ModalPosition_Dismiss .closeButton {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgb(from var(--pt-ink) r g b / 0.08) !important;
+    border: 1px solid rgb(from var(--pt-ink) r g b / 0.10) !important;
+    border-radius: 8px !important;
+}
+
+body.v6.rewards .ModalPosition_Dismiss .closeButton:hover {
+    background: rgb(from var(--pt-ink) r g b / 0.15) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Keyboard Focus & Reduced Motion Respect
+   -------------------------------------------------------------------------- */
+
+body.v6.rewards :is(a, button, input, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--pt-accent-bright) !important;
+    outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.v6.rewards .YVX5aLJY7O8-:hover,
+    body.v6.rewards .cL3tfa-JDBE-:hover,
+    body.v6.rewards .D8D5fq7YDxI-:hover,
+    body.v6.rewards .LJkqBse2ao8-:hover,
+    body.v6.rewards ._7JSvJmQTuhw-:hover {
+        transform: none !important;
+    }
+}

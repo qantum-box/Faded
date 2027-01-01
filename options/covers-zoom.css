@@ -1,0 +1,50 @@
+/* ==========================================================================
+   "Library covers: Zoom" (theme settings → "Main").
+   A quiet variant: the cover stays in place, the art zooms in its frame and a
+   glare sweeps across it once. CSS only. The default is "3D tilt"
+   (options/covers-tilt.css), "Lift" — components/card.css alone.
+   html:root — one step above components/card.css.
+   ========================================================================== */
+
+:root {
+    --faded-covers-mode: zoom;
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover {
+    transform: scale(var(--faded-hold-s));
+    box-shadow: var(--faded-shadow-cover-hover);
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox img.Image {
+    transition: transform calc(var(--faded-dur-enter) * 1.4) var(--faded-ease);
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover img.Image {
+    transform: scale(var(--faded-covers-zoom));
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: var(--faded-home-glare);
+    transform: translateX(var(--faded-shine-from));
+    pointer-events: none;
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover::after {
+    transform: translateX(var(--faded-shine-to));
+    transition: transform var(--faded-home-shine-dur) var(--faded-ease);
+}
+
+html:root .Draggable.HoversEnabled .LibraryItemBox:hover ~ .LibraryItemBoxSubscript {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:root .Draggable.HoversEnabled .LibraryItemBox::after {
+        display: none;
+    }
+}

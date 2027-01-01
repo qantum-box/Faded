@@ -1,0 +1,10 @@
+/* ==========================================================================
+   toast.css — Minimal entry point for Steam Desktop Notifications
+   (.DesktopToastContainer). Intentionally omits base.css / selectors.css to
+   keep served CSS compact and free of Millennium 3.7.0 :is() expansion.
+   ========================================================================== */
+
+@import url("./colors.css");
+@import url("./color-mode-vars.css");
+@import url("./tokens.css");
+@import url("./components/toast.css");

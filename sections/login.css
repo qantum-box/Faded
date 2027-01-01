@@ -1,0 +1,380 @@
+/* ==========================================================================
+   sections/login.css — the "Sign in to Steam" window while it signs in
+   (the 700×440 window before the main one opens: the spinner, "Signing in…",
+   a progress bar, the avatar and the account name).
+
+   Steam (captured via CDP 2026-10-12, every class readable).Login.AnimatedBackground                — the window, a panning cover grid
+       .LoginStatusContainer.Panel            — the full-window status layer
+         .StatusThrobber.Container            — column, centered
+           .SpinnerLoaderContainer
+             img.Small                        — /images/steam_spinner.png, an APNG:
+                                                the logo and the blue arc in one picture
+             .LoadingStatus
+               .LoginStatus                   — "Signing in…" (Steam's text)
+               .Progress > .ProgressBar > .Percent   — hidden until Steam shows it
+               .UserContainer > .Avatar > img, .PersonaName
+   The account chooser and the sign-in form (the same window, "Change account"
+   or no saved account) — see the end of the file.
+
+   The look (ripple, border beam, and shiny text):
+   the cover grid sinks under a near-black veil with a breathing accent haze;
+   Steam's APNG is hidden (its arc can't be recolored) and in its place a white
+   Steam mark sits inside a ring: a faint track, an accent comet circling it,
+   a soft ripple leaving it every few seconds. "Signing in…" is set
+   in the interface font with a thin blinking caret; the account is a pill, the avatar has an
+   accent ring, the name a light sweep. No entrance animations (see below).
+   Reduced motion: the comet still turns (it is the loading sign), the rest stands.
+   ========================================================================== */
+
+@keyframes faded-login-spin {
+    to { transform: translateX(-50%) rotate(1turn); }
+}
+
+@keyframes faded-login-ripple {
+    from { transform: translateX(-50%) scale(1); opacity: var(--faded-login-ripple-opacity); }
+    to   { transform: translateX(-50%) scale(var(--faded-login-ripple-scale)); opacity: 0; }
+}
+
+@keyframes faded-login-breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.75; }
+    50%      { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+}
+
+
+@keyframes faded-login-caret {
+    50% { opacity: 0; }
+}
+
+@keyframes faded-login-shine {
+    0%        { background-position: 100% 0; }
+    55%, 100% { background-position: 0 0; }
+}
+
+/* The veil over Steam's cover grid (the whole window, the title strip too) +
+   the haze behind the mark */
+html :is(.Login.AnimatedBackground, .LoginStaticBackground > .Login) {
+    position: relative;
+    isolation: isolate;
+}
+
+html :is(.Login.AnimatedBackground, .LoginStaticBackground > .Login)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--faded-login-veil);
+    pointer-events: none;
+}
+
+/* Steam's cover grid in the preset's hue (author 2026-10-27): a "color" blend
+   keeps the covers' light and dark, takes the accent's hue. The grid is a
+   sibling of .Login (.LoginAnimatedBackground, captured 2026-10-27) */
+html .LoginAnimatedBackground::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--faded-login-grid-tint);
+    mix-blend-mode: color;
+    pointer-events: none;
+}
+
+html .Login .LoginStatusContainer {
+    position: relative;
+    isolation: isolate;
+}
+
+html .Login .LoginStatusContainer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--faded-login-haze-top);
+    left: 50%;
+    width: var(--faded-login-haze-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--faded-login-haze);
+    filter: blur(var(--faded-login-haze-blur));
+    pointer-events: none;
+    animation: faded-login-breathe var(--faded-dur-ambient-short) var(--faded-ease-ambient) infinite;
+}
+
+/* The mark: Steam's APNG keeps its box (the layout stays Steam's) but is hidden */
+html .Login .SpinnerLoaderContainer {
+    position: relative;
+}
+
+/* No entrance animations here: Millennium attaches this CSS a couple of frames
+   after the window first paints at startup (it is still loading the theme, and
+   no theme code can run earlier), so anything rising in from nothing read as
+   "Steam first, then ours" (author 2026-10-12). Our look replaces Steam's at once;
+   only the comet, the ripple, the haze and the shine move. */
+html .Login .SpinnerLoaderContainer > img.Small {
+    opacity: 0;
+}
+
+/* The ripple below is drawn by .LoadingStatus but measured from the container */
+html .Login .SpinnerLoaderContainer > .LoadingStatus {
+    position: static;
+}
+
+/* The ring: a faint track + the accent comet (a conic gradient cut to a ring) */
+html .Login .SpinnerLoaderContainer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--faded-login-mark-box);
+    height: var(--faded-login-mark-box);
+    border-radius: 50%;
+    background:
+        conic-gradient(from 0deg, var(--faded-transparent) 0deg, var(--faded-login-comet-tail) 200deg, var(--faded-accent-bright) 340deg, var(--faded-ink) 356deg, var(--faded-transparent) 360deg),
+        var(--faded-login-track);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--faded-login-ring-width) - 0.5px), #000 calc(100% - var(--faded-login-ring-width)));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--faded-login-ring-width) - 0.5px), #000 calc(100% - var(--faded-login-ring-width)));
+    filter: drop-shadow(0 0 6px var(--faded-accent-glow));
+    transform: translateX(-50%);
+    animation: faded-login-spin var(--faded-login-spin) linear infinite;
+    pointer-events: none;
+}
+
+/* The Steam mark in the middle */
+html .Login .SpinnerLoaderContainer::after {
+    content: "";
+    position: absolute;
+    top: calc((var(--faded-login-mark-box) - var(--faded-login-mark-size)) / 2);
+    left: 50%;
+    width: var(--faded-login-mark-size);
+    height: var(--faded-login-mark-size);
+    background-color: var(--faded-fg);
+    -webkit-mask: var(--faded-icon-steam) center / contain no-repeat;
+    mask: var(--faded-icon-steam) center / contain no-repeat;
+    filter: drop-shadow(0 0 12px var(--faded-accent-glow));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* The ripple — a ring leaving the mark (on .LoadingStatus: the container's
+   pseudo-elements are taken; positioned against the container) */
+html .Login .SpinnerLoaderContainer > .LoadingStatus::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--faded-login-mark-box);
+    height: var(--faded-login-mark-box);
+    box-sizing: border-box;
+    border: none;
+    border-radius: 50%;
+    opacity: 0;
+    animation: faded-login-ripple var(--faded-login-ripple-dur) var(--faded-ease) infinite;
+    pointer-events: none;
+}
+
+/* "Signing in…" — the interface font (the author: mono with label tracking read
+   like a typewriter on a whole sentence), a thin accent caret after it */
+html .Login .LoadingStatus > .LoginStatus {
+    margin-top: var(--faded-login-status-gap);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    font-weight: var(--faded-weight-medium);
+    letter-spacing: normal;
+    color: var(--faded-fg-muted);
+}
+
+html .Login .LoadingStatus > .LoginStatus::after {
+    content: "";
+    display: inline-block;
+    width: var(--faded-login-caret-width);
+    height: 1.1em;
+    margin-left: 0.3em;
+    vertical-align: -0.2em;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-bright);
+    animation: faded-login-caret var(--faded-login-caret) var(--faded-ease-term) infinite;
+}
+
+/* The progress bar (Steam shows it with its own opacity transition) */
+html .Login .LoadingStatus > .Progress > .ProgressBar {
+    height: var(--faded-progress-height);
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface);
+}
+
+html .Login .LoadingStatus > .Progress .Percent {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--faded-progress-fill);
+    box-shadow: 0 0 8px var(--faded-accent-glow);
+}
+
+/* The account: a pill */
+html .Login .LoadingStatus > .UserContainer {
+    gap: var(--faded-space-2);
+    padding: var(--faded-space-1) var(--faded-space-4) var(--faded-space-1) var(--faded-space-1);
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-translucent);
+}
+
+html .Login .UserContainer > .Avatar {
+    display: flex;
+    height: auto;
+}
+
+html .Login .UserContainer > .Avatar > img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--faded-accent), 0 0 12px var(--faded-accent-glow);
+}
+
+html .Login .UserContainer > .PersonaName {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    color: var(--faded-fg);
+    background: linear-gradient(
+        var(--faded-price-shine-angle),
+        var(--faded-fg) 42%,
+        var(--faded-ink) 50%,
+        var(--faded-fg) 58%
+    ) 100% 0 / var(--faded-price-shine-size) 100% no-repeat;
+    background-clip: text;
+    -webkit-text-fill-color: var(--faded-transparent);
+    animation: faded-login-shine var(--faded-price-shine-dur) var(--faded-ease-ambient) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   The account chooser and the sign-in form (captured via CDP 2026-10-28,
+   readable classes; the grid, veil and preset backdrop stay behind them).Login.DesktopUI > .UserChooser > .Content
+       .LogoContainer, .AvatarContainer > .WhosPlaying ("Who's playing?")
+       .CachedUsers > .UserList > div > .User(.Existing | .New) > .Icon, .Name.Persona, .Name.Account
+       .Toggle.Field ("Ask which account…" — the toggle is components/input.css)
+     .Login > .EmbeddedRoot (the "Add account" form)
+       .LogoContainer > .BackArrowContainer
+       form.LoginForm > .TextField > label.FieldLabel(.Highlight) + input.TextInput,
+         .CheckboxField > .Checkbox + .CheckboxFieldLabel, button.SubmitButton, .FormError
+       .QRSection > label.FieldLabel + .QR, .EmbeddedRootFooter > .TextLink, .AccountCreation
+   Fields and the button are components/input.css and button.css. Steam's
+   tile rules are four hash classes deep (0,4,0)-(0,4,1) — beaten by the
+   readable chain below.
+   -------------------------------------------------------------------------- */
+
+html .Login .UserChooser .WhosPlaying {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h1);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h1);
+    color: var(--faded-fg);
+}
+
+html .Login .CachedUsers .UserList .User .Icon {
+    overflow: hidden;
+    border: none;
+    border-radius: 4px;
+    background-color: var(--faded-bg-raised);
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+/* Hover / keyboard focus: Steam's white border and lift → an accent ring */
+html .Login .CachedUsers .UserList .User:is(:hover, :focus-within) .Icon {
+    border: none;
+    box-shadow: 0 0 16px var(--faded-accent-glow);
+}
+
+/* "Add account": the plus in a dashed circle */
+html .Login .CachedUsers .UserList .User.New .Icon {
+    border: 1px dashed var(--faded-border-strong);
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+    color: var(--faded-fg-muted);
+}
+
+html .Login .CachedUsers .UserList .User.New:is(:hover, :focus-within) .Icon {
+    border: 1px dashed var(--faded-accent);
+    color: var(--faded-accent-bright);
+}
+
+html .Login .CachedUsers .UserList .User .Name.Persona {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    color: var(--faded-fg);
+}
+
+html .Login .CachedUsers .UserList .User .Name.Account {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--faded-fg-subtle);
+}
+
+html .Login .UserChooser .Toggle .FieldLabel {
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+}
+
+/* The form: Steam's dark panel gradient goes — the veil is behind it */
+html .Login .EmbeddedRoot {
+    background: none;
+}
+
+html .Login .LoginForm .FieldLabel,
+html .Login .QRSection .FieldLabel {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-medium);
+    color: var(--faded-fg-muted);
+}
+
+html .Login :is(.LoginForm, .QRSection) .FieldLabel.Highlight {
+    color: var(--faded-accent-bright);
+}
+
+html .Login .LoginForm input.TextInput {
+    padding-inline: var(--faded-space-3);
+}
+
+html .Login .LoginForm .Checkbox {
+    border: none;
+    border-radius: 2px;
+    background-color: var(--faded-bg-raised);
+}
+
+html .Login .LoginForm .CheckboxFieldLabel {
+    color: var(--faded-fg-muted);
+}
+
+html .Login .LoginForm .FormError {
+    color: var(--faded-live);
+}
+
+html .Login .QRSection .QR {
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+html .Login .EmbeddedRoot :is(.TextLink, .AccountCreationPrompt) {
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-subtle);
+}
+
+html .Login .EmbeddedRoot .TextLink:hover {
+    color: var(--faded-accent-bright);
+}
+
+html .Login .EmbeddedRoot .BackArrowContainer {
+    color: var(--faded-fg-muted);
+}
+
+html .Login .EmbeddedRoot .BackArrowContainer:hover {
+    color: var(--faded-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html .Login .LoginStatusContainer::before,
+    html .Login .SpinnerLoaderContainer > .LoadingStatus::before,
+    html .Login .UserContainer > .PersonaName,
+    html .Login .LoadingStatus > .LoginStatus::after {
+        animation: none;
+    }
+}

@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Preloader: Frame (theme settings → Main → Preloader).
+   Frame Border. A beam of the light spot colors runs round
+   the window's edge over a faint dot grid; round the Steam mark the dot-matrix
+   heartbeat of the address capsule (lub-dub rings through a dot grid), the
+   mark beating with it. Text as in Classic (Inter).
+   ========================================================================== */
+
+@import url("../sections/login-presets.css");
+
+@keyframes faded-pl-beam {
+    to { transform: rotate(1turn); }
+}
+
+@keyframes faded-pl-lubdub {
+    0%         { --faded-pl-pulse-r: 18px; }
+    24%        { --faded-pl-pulse-r: 76px; }
+    24.01%     { --faded-pl-pulse-r: 18px; }
+    48%, 100%  { --faded-pl-pulse-r: 76px; }
+}
+
+@keyframes faded-pl-beat {
+    0%, 26%, 100% { scale: 1; }
+    5%, 31%       { scale: 1.08; }
+}
+
+/* The dot grid, fading out to the edges */
+html:root .LoginStaticBackground::before {
+    background: var(--faded-pl-dots) 0 0 / 22px 22px;
+    -webkit-mask: radial-gradient(closest-side, #000, transparent);
+    mask: radial-gradient(closest-side, #000, transparent);
+}
+
+/* The beam. A turning conic gradient repainted the whole window every frame
+   (animated angle under a mask and a filter: the window stalled at 165 Hz,
+   author 2026-10-27). Now the ring is a still mask on Steam's (hidden) grid
+   element and only its ::before, a big conic square, turns — on the GPU */
+/* (0,4,1): Steam sets the grid's background and animation with three classes */
+html:root .LoginStaticBackground > .LoginAnimatedBackground.Show {
+    display: block;
+    inset: 6px;
+    padding: 1.5px;
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-pl-beam-track);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: none;
+    pointer-events: none;
+}
+
+html:root .LoginAnimatedBackground::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 900px;
+    height: 900px;
+    margin: -450px 0 0 -450px;
+    background: var(--faded-pl-beam-fill);
+    animation: faded-pl-beam var(--faded-pl-beam) linear infinite;
+}
+
+html:root .LoginAnimatedBackground::after {
+    content: none;
+}
+
+/* The dot matrix round the mark: a lit ring over the dimmed grid, cut to a circle */
+html:root .Login .SpinnerLoaderContainer::before {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: calc(var(--faded-login-mark-box) + 44px);
+    height: calc(var(--faded-login-mark-box) + 44px);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--faded-accent-bright) 1.1px, var(--faded-transparent) 1.5px) center / 6px 6px;
+    -webkit-mask:
+        radial-gradient(circle closest-side, #000 70%, transparent 100%),
+        radial-gradient(circle,
+            var(--faded-loader-mask-rest) calc(var(--faded-pl-pulse-r) - 7px),
+            var(--faded-loader-mask-on) var(--faded-pl-pulse-r),
+            var(--faded-loader-mask-rest) calc(var(--faded-pl-pulse-r) + 7px));
+    -webkit-mask-composite: source-in;
+    mask:
+        radial-gradient(circle closest-side, #000 70%, transparent 100%),
+        radial-gradient(circle,
+            var(--faded-loader-mask-rest) calc(var(--faded-pl-pulse-r) - 7px),
+            var(--faded-loader-mask-on) var(--faded-pl-pulse-r),
+            var(--faded-loader-mask-rest) calc(var(--faded-pl-pulse-r) + 7px));
+    mask-composite: intersect;
+    transform: translateX(-50%);
+    animation: faded-pl-lubdub var(--faded-pl-beat) linear infinite;
+    pointer-events: none;
+}
+
+html:root .Login .SpinnerLoaderContainer::after {
+    animation: faded-pl-beat var(--faded-pl-beat) var(--faded-ease-hover) infinite;
+}

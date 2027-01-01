@@ -1,0 +1,288 @@
+/* ==========================================================================
+   sections/store-explore.css — the discovery queue page
+   (store.steampowered.com/explore/, body.v6.explore; captured 2026-10-12,
+   all classes readable).
+
+     .page_header_ctn            — the top band, Steam's cluster_bg.png (a blue glow)
+       .header_area h2.pageheader + .queue_page_desc
+     .discovery_queue_content_ctn .discovery_queue_apps
+       > h2                      — "Your queue"
+       #discovery_queue_ctn.discovery_queue_static
+         a.discovery_queue_overlay .discovery_queue_overlay_bg
+           ::before              — Steam's gold arrow PNG (discovery_queue_arrow.png)
+           .discovery_queue_overlay_message — "Click here to begin…" (gold)
+         #discovery_queue.discovery_queue > .dq_item.dq_static_pos_N
+           .dq_item_overlay (navy dimming by depth) + img.dq_item_cap + .dq_item_reason
+       .discover_queue_empty     — the end of the queue (h3, p, a "New queue" button)
+     .discovery_queue_customize_ctn — "Customize your queue" bar (navy, #223c4f border)
+     .leftcol h2 + .faq_question (light blue #67c1f5) / .faq_answer
+     .rightcol h2 + .responsive_explore_activity .explore_rightcol_box
+       .explore_rightcol_header / .explore_rightcol_count_box
+         (.explore_rightcol_count — the number, .explore_rightcol_text) /
+       .explore_rightcol_explain
+
+   Faded: the headline like the store home's, section titles with the accent
+   mark; the queue covers rounded on an accent light instead of the blue PNG;
+   the gold arrow becomes an accent capsule with a chevron that nudges forward
+   on hover; the customize bar and the activity boxes are Faded cards, the
+   counts mono; the FAQ is a quiet list with hairline dividers. Steam's
+   ghost buttons (.btnv6_blue_hoverfade) are already ours (sections/store.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The top band and the headline
+   -------------------------------------------------------------------------- */
+
+html body.v6.explore .page_header_ctn {
+    background: var(--faded-explore-glow);
+}
+
+html body.v6.explore .header_area h2.pageheader,
+html body.v6.explore .leftcol > h2 {
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-home-title-size);
+    font-weight: var(--faded-home-title-weight);
+    letter-spacing: var(--faded-tracking-display);
+    line-height: var(--faded-leading-heading);
+    text-transform: none;
+    background: var(--faded-text-gradient);
+    background-clip: text;
+    color: var(--faded-transparent);
+}
+
+html body.v6.explore .leftcol > h2 {
+    margin-bottom: var(--faded-space-5);
+    font-size: var(--faded-text-h1);
+}
+
+html body.v6.explore .queue_page_desc {
+    max-width: var(--faded-explore-measure);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    line-height: var(--faded-leading-body);
+    color: var(--faded-fg-muted);
+}
+
+/* Section titles: "Your queue", "Your activity" — the store home's level and mark */
+html body.v6.explore :is(.discovery_queue_apps > h2, .rightcol > h2) {
+    position: relative;
+    padding-left: calc(var(--faded-home-mark-width) + var(--faded-space-3));
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h3);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    text-transform: none;
+    color: var(--faded-fg);
+}
+
+html body.v6.explore :is(.discovery_queue_apps > h2, .rightcol > h2)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--faded-home-mark-width);
+    height: var(--faded-home-mark-height);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent);
+    box-shadow: var(--faded-home-mark-glow);
+    transform: translateY(-50%);
+}
+
+/* --------------------------------------------------------------------------
+   The queue: covers fanned back, the start capsule over them
+   -------------------------------------------------------------------------- */
+
+html body.v6.explore .discovery_queue .dq_item {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6.explore .discovery_queue .dq_item img.dq_item_cap {
+    border-radius: inherit;
+}
+
+/* Steam dims the covers further back in navy (rgba(24, 31, 39, .4–.8)) — the canvas instead */
+html body.v6.explore .discovery_queue .dq_item_overlay {
+    border-radius: inherit;
+}
+
+html body.v6.explore .discovery_queue .dq_static_pos_2 .dq_item_overlay { background-color: var(--faded-explore-dim-0); }
+html body.v6.explore .discovery_queue .dq_static_pos_3 .dq_item_overlay { background-color: var(--faded-explore-dim-1); }
+html body.v6.explore .discovery_queue .dq_static_pos_4 .dq_item_overlay { background-color: var(--faded-explore-dim-2); }
+html body.v6.explore .discovery_queue .dq_static_pos_5 .dq_item_overlay { background-color: var(--faded-explore-dim-3); }
+
+/* Why it's in the queue ("Now available", "Early Access"…) — a mono label pill */
+html body.v6.explore .discovery_queue .dq_item_reason {
+    width: auto;
+    max-width: calc(100% - 2 * var(--faded-space-3));
+    left: var(--faded-space-3);
+    bottom: var(--faded-space-3);
+    padding: var(--faded-space-1) var(--faded-space-2);
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    background: rgba(14, 15, 20, 0.88);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--faded-fg);
+    text-shadow: none;
+}
+
+/* The start capsule (Steam: a gold arrow PNG with gold text) */
+html body.v6.explore .discovery_queue_overlay_bg {
+    width: fit-content;
+    height: auto;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-cta-bg);
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.explore .discovery_queue_overlay_bg::before {
+    content: none;
+}
+
+html body.v6.explore .discovery_queue_overlay_message {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faded-space-2);
+    height: auto;
+    padding: var(--faded-space-3) var(--faded-space-5) var(--faded-space-3) var(--faded-space-6);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h3);
+    font-weight: var(--faded-weight-semibold);
+    line-height: var(--faded-leading-heading);
+    color: var(--faded-cta-fg);
+    text-shadow: none;
+}
+
+html body.v6.explore .discovery_queue_overlay_message::after {
+    content: "";
+    width: var(--faded-explore-chevron);
+    height: var(--faded-explore-chevron);
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: var(--faded-icon-chevron) center / contain no-repeat;
+    mask: var(--faded-icon-chevron) center / contain no-repeat;
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6.explore .discovery_queue_overlay:hover .discovery_queue_overlay_bg {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html body.v6.explore .discovery_queue_overlay:hover .discovery_queue_overlay_message::after {
+    transform: translateX(var(--faded-explore-nudge));
+}
+
+/* The end of the queue */
+html body.v6.explore .discover_queue_empty h3 {
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    color: var(--faded-fg);
+}
+
+html body.v6.explore .discover_queue_empty p {
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   "Customize your queue" — a card
+   -------------------------------------------------------------------------- */
+
+html body.v6.explore .discovery_queue_customize_ctn {
+    display: flex;
+    align-items: center;
+    gap: var(--faded-space-4);
+    padding: var(--faded-space-2);
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   The FAQ — a list with hairline dividers
+   -------------------------------------------------------------------------- */
+
+html body.v6.explore .leftcol .faq_question {
+    padding-top: var(--faded-space-4);
+    border-top: none;
+    background: var(--faded-divider) top / 100% 1px no-repeat;
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h3);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    line-height: var(--faded-leading-heading);
+    color: var(--faded-fg);
+    margin-bottom: var(--faded-space-2);
+}
+
+html body.v6.explore .leftcol > h2 + .faq_question {
+    padding-top: 0;
+    background: none;
+}
+
+html body.v6.explore .leftcol .faq_answer {
+    margin-bottom: var(--faded-space-5);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    line-height: var(--faded-leading-body);
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   "Your activity" — cards, mono counts
+   -------------------------------------------------------------------------- */
+
+html body.v6.explore .explore_rightcol_box {
+    padding: var(--faded-space-2);
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6.explore .explore_rightcol_header {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6.explore .explore_rightcol_count {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--faded-tracking-h1);
+    background: var(--faded-explore-count);
+    background-clip: text;
+    color: var(--faded-transparent);
+}
+
+html body.v6.explore .explore_rightcol_text {
+    font-family: var(--faded-font-ui);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6.explore .explore_rightcol_explain {
+    font-family: var(--faded-font-ui);
+    line-height: var(--faded-leading-body);
+    color: var(--faded-fg-subtle);
+}

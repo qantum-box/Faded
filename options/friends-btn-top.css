@@ -1,0 +1,5 @@
+/* Friends button: Top bar only */
+html:root {
+    --faded-top-friends-display: inline-flex;
+    --faded-bottom-friends-display: none;
+}

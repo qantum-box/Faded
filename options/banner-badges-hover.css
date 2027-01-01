@@ -1,0 +1,15 @@
+/* Game banner badges: On hover (theme settings -> "Library").
+   Dual-gated so live-settings toggle back to "Always visible" applies immediately. */
+
+html:not(.faded-banner-badges-always) .TopCapsule .HeaderFeatures,
+html:not(.faded-banner-badges-always) .TopCapsule #hltb-for-millennium {
+    opacity: 0;
+    transition: opacity calc(var(--faded-dur-base, 190ms) * var(--faded-motion, 1)) var(--faded-ease-hover, ease-out);
+}
+
+html:not(.faded-banner-badges-always) .TopCapsule:hover .HeaderFeatures,
+html:not(.faded-banner-badges-always) .TopCapsule:hover #hltb-for-millennium,
+html:not(.faded-banner-badges-always) .TopCapsule:focus-within .HeaderFeatures,
+html:not(.faded-banner-badges-always) .TopCapsule:focus-within #hltb-for-millennium {
+    opacity: 1;
+}

@@ -1,0 +1,396 @@
+/* ==========================================================================
+   components/hero-editor.css — Custom hero background crop & full-image
+   editor modal (#faded-bg-editor-overlay). Loaded in .ModalDialogPopup
+   (via main-modal-src.css) so the editor renders directly inside the active
+   Game Properties window.
+   ========================================================================== */
+
+.faded-bg-editor-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: var(--faded-z-bg-editor, 10060) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  background: color-mix(in oklab, var(--faded-bg-deep, #04060b) 84%, transparent) !important;
+  box-sizing: border-box !important;
+}
+.faded-bg-editor-modal {
+  width: min(860px, calc(100vw - 40px)) !important;
+  max-height: calc(100vh - 40px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  padding: 20px 22px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+  border-top-color: color-mix(in srgb, var(--gd-accent, #5e90e4) 36%, rgb(from var(--faded-ink) r g b / 0.22)) !important;
+  background:
+    radial-gradient(85% 45% at 50% 0%, color-mix(in srgb, var(--gd-accent, #5e90e4) 10%, transparent), transparent 70%),
+    linear-gradient(165deg, rgba(18, 21, 31, 0.94), rgba(9, 11, 17, 0.97)) !important;
+  box-shadow: 0 36px 96px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.12) !important;
+  color: var(--faded-ink) !important;
+  font-family: var(--faded-font-ui, "Segoe UI", system-ui, sans-serif) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  box-sizing: border-box !important;
+}
+.faded-bg-editor-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+.faded-bg-editor-title-wrap {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 10px !important;
+}
+.faded-bg-editor-title {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--faded-ink) !important;
+}
+.faded-bg-editor-meta {
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: rgb(from var(--faded-ink) r g b / 0.06) !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+  font-size: 11px !important;
+  color: rgb(from var(--faded-ink) r g b / 0.72) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.faded-bg-editor-close {
+  appearance: none !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.14) !important;
+  background: rgb(from var(--faded-ink) r g b / 0.06) !important;
+  color: var(--faded-ink) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.faded-bg-editor-close:hover { background: rgb(from var(--faded-ink) r g b / 0.14) !important; color: var(--faded-ink) !important; }
+.faded-bg-editor-toolbar {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.faded-bg-seg {
+  display: inline-flex !important;
+  align-self: flex-start !important;
+  padding: 4px !important;
+  gap: 3px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+  background: rgb(from var(--faded-ink) r g b / 0.045) !important;
+}
+.faded-bg-seg-btn {
+  appearance: none !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 7px 16px !important;
+  background: transparent !important;
+  color: rgb(from var(--faded-ink) r g b / 0.70) !important;
+  font: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+.faded-bg-seg-btn:hover { color: var(--faded-ink) !important; }
+.faded-bg-seg-btn.is-active {
+  background: rgb(from var(--faded-ink) r g b / 0.12) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--faded-ink) !important;
+}
+.faded-bg-subbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.faded-bg-subbar[hidden],
+.faded-bg-stage-wrap[hidden],
+.faded-bg-slider-row[hidden] { display: none !important; }
+.faded-bg-sublabel {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: rgb(from var(--faded-ink) r g b / 0.66) !important;
+}
+.faded-bg-pill-group {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.faded-bg-chip {
+  appearance: none !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+  border-radius: 6px !important;
+  padding: 6px 13px !important;
+  background: rgb(from var(--faded-ink) r g b / 0.045) !important;
+  color: rgb(from var(--faded-ink) r g b / 0.82) !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+.faded-bg-chip:hover {
+  background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+  color: var(--faded-ink) !important;
+}
+.faded-bg-chip.is-active {
+  background: rgb(from var(--faded-ink) r g b / 0.12) !important;
+  border-color: rgb(from var(--faded-ink) r g b / 0.24) !important;
+  box-shadow: none !important;
+  color: var(--faded-ink) !important;
+}
+.faded-bg-readout {
+  font-size: 11px !important;
+  color: rgb(from var(--faded-ink) r g b / 0.64) !important;
+  font-variant-numeric: tabular-nums !important;
+  padding-inline: 6px !important;
+}
+.faded-bg-stage-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 200px !important;
+  max-height: 44vh !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.07) !important;
+  background: rgba(5, 7, 12, 0.82) !important;
+  overflow: hidden !important;
+  user-select: none !important;
+}
+.faded-bg-stage {
+  position: relative !important;
+  display: inline-block !important;
+  max-width: 100% !important;
+  max-height: calc(44vh - 20px) !important;
+  overflow: hidden !important;
+  border-radius: 4px !important;
+  line-height: 0 !important;
+  touch-action: none !important;
+}
+.faded-bg-stage-img {
+  display: block !important;
+  max-width: 100% !important;
+  max-height: calc(44vh - 20px) !important;
+  width: auto !important;
+  height: auto !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.faded-crop-box {
+  position: absolute !important;
+  box-sizing: border-box !important;
+  border: 1.5px solid rgb(from var(--faded-ink) r g b / 0.92) !important;
+  box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.72), 0 0 16px color-mix(in srgb, var(--gd-accent, #5e90e4) 45%, transparent) !important;
+  cursor: move !important;
+  touch-action: none !important;
+}
+.faded-crop-grid {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background-image:
+    linear-gradient(to right, transparent 33.1%, rgb(from var(--faded-ink) r g b / 0.24) 33.3%, transparent 33.6%, transparent 66.4%, rgb(from var(--faded-ink) r g b / 0.24) 66.6%, transparent 66.9%),
+    linear-gradient(to bottom, transparent 33.1%, rgb(from var(--faded-ink) r g b / 0.24) 33.3%, transparent 33.6%, transparent 66.4%, rgb(from var(--faded-ink) r g b / 0.24) 66.6%, transparent 66.9%) !important;
+}
+.faded-crop-handle {
+  position: absolute !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: var(--faded-ink) !important;
+  border: 2px solid color-mix(in srgb, var(--gd-accent, #5e90e4) 85%, var(--faded-ink)) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+  box-sizing: border-box !important;
+}
+.faded-crop-handle[data-handle="nw"] { top: -6px !important; left: -6px !important; cursor: nwse-resize !important; }
+.faded-crop-handle[data-handle="ne"] { top: -6px !important; right: -6px !important; cursor: nesw-resize !important; }
+.faded-crop-handle[data-handle="sw"] { bottom: -6px !important; left: -6px !important; cursor: nesw-resize !important; }
+.faded-crop-handle[data-handle="se"] { bottom: -6px !important; right: -6px !important; cursor: nwse-resize !important; }
+.faded-crop-handle[data-handle="n"]  { top: -5px !important; left: 50% !important; transform: translateX(-50%) !important; width: 20px !important; height: 5px !important; border-radius: 999px !important; cursor: ns-resize !important; }
+.faded-crop-handle[data-handle="s"]  { bottom: -5px !important; left: 50% !important; transform: translateX(-50%) !important; width: 20px !important; height: 5px !important; border-radius: 999px !important; cursor: ns-resize !important; }
+.faded-crop-handle[data-handle="e"]  { right: -5px !important; top: 50% !important; transform: translateY(-50%) !important; width: 5px !important; height: 20px !important; border-radius: 999px !important; cursor: ew-resize !important; }
+.faded-crop-handle[data-handle="w"]  { left: -5px !important; top: 50% !important; transform: translateY(-50%) !important; width: 5px !important; height: 20px !important; border-radius: 999px !important; cursor: ew-resize !important; }
+.faded-bg-slider-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.faded-bg-slider-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: rgb(from var(--faded-ink) r g b / 0.72) !important;
+  white-space: nowrap !important;
+}
+.faded-bg-size-slider {
+  flex: 1 1 auto !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgb(from var(--faded-ink) r g b / 0.12) !important;
+  outline: none !important;
+  accent-color: var(--gd-accent, #5e90e4) !important;
+  cursor: pointer !important;
+}
+.faded-bg-size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 999px !important;
+  background: var(--faded-ink) !important;
+  border: 2px solid var(--gd-accent, #5e90e4) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gd-accent, #5e90e4) 65%, transparent) !important;
+  cursor: pointer !important;
+  transition: transform 140ms ease !important;
+}
+.faded-bg-size-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.faded-bg-size-val {
+  min-width: 36px !important;
+  text-align: right !important;
+  font-size: 11px !important;
+  color: rgb(from var(--faded-ink) r g b / 0.76) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.faded-bg-preview-section {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+.faded-bg-preview-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: rgb(from var(--faded-ink) r g b / 0.62) !important;
+}
+.faded-bg-preview-banner {
+  position: relative !important;
+  width: 100% !important;
+  max-height: 150px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+  background: rgba(8, 10, 16, 0.95) !important;
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.8) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.faded-bg-preview-banner::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(10, 12, 19, 0.85));
+}
+.faded-bg-preview-banner[data-fit-style="natural"] {
+  max-height: 240px !important;
+  aspect-ratio: auto !important;
+  overflow-y: auto !important;
+  align-items: flex-start !important;
+}
+.faded-bg-preview-banner[data-fit-style="natural"] .faded-bg-preview-img {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+.faded-bg-preview-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  filter: blur(14px) saturate(1.25) brightness(.48) !important;
+  transform: scale(1.22) !important;
+  pointer-events: none !important;
+}
+.faded-bg-preview-backdrop[hidden] { display: none !important; }
+.faded-bg-preview-frame {
+  position: relative !important;
+  z-index: 1 !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+.faded-bg-preview-img {
+  position: absolute !important;
+  display: block !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  pointer-events: none !important;
+}
+.faded-bg-preview-banner[data-fit-style="cover"] .faded-bg-preview-img {
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.faded-bg-editor-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+}
+.faded-bg-foot-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.faded-bg-btn {
+  appearance: none !important;
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  font: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: filter 140ms ease, background-color 140ms ease, transform 120ms ease !important;
+}
+.faded-bg-btn:active:not(:disabled) { transform: scale(.98) !important; }
+.faded-bg-btn:disabled { opacity: .65 !important; cursor: progress !important; }
+.faded-bg-btn-ghost {
+  border: 1px solid rgb(from var(--faded-ink) r g b / 0.12) !important;
+  background: rgb(from var(--faded-ink) r g b / 0.055) !important;
+  color: var(--faded-ink) !important;
+}
+.faded-bg-btn-ghost:hover:not(:disabled) { background: rgb(from var(--faded-ink) r g b / 0.13) !important; color: var(--faded-ink) !important; }
+.faded-bg-btn-primary {
+  border: 1px solid transparent !important;
+  background: var(--faded-cta-bg, var(--faded-ink)) !important;
+  color: var(--faded-cta-fg, #0d0e12) !important;
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--gd-accent, #5e90e4) 60%, rgba(0, 0, 0, 0.8)), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.25) !important;
+}
+.faded-bg-btn-primary:hover:not(:disabled) {
+  background: var(--faded-cta-bg-hover, var(--faded-ink)) !important;
+  filter: none !important;
+  transform: none !important;
+}
+.faded-bg-editor-close:focus-visible,
+.faded-bg-seg-btn:focus-visible,
+.faded-bg-chip:focus-visible,
+.faded-bg-btn:focus-visible {
+  outline: 2px solid var(--gd-accent, var(--faded-accent-ring)) !important;
+  outline-offset: 2px !important;
+}

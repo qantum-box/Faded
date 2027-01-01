@@ -1,0 +1,160 @@
+/* ==========================================================================
+   "Performance: Balanced" (theme settings → "Animations").
+   "Less moving elements on and around items" (a user request, 2026-10-16:
+   "the light strip around the featured store game, the strobing on the Play
+   button"). Everything that answers you stays — hovers, menus, openings,
+   page transitions, the scroll pop-ups (calmer); the look stays — the light,
+   the glass notifications, the Cinematic trailers, the search aurora and the
+   wishlist veil. What goes is motion and light that run by themselves or
+   chase the cursor over items, and costly effects nobody sees:
+     - light on and around items: the rim and glow that follow the cursor
+       around store blocks (the featured capsule, specials, calendar days…),
+       the calendar dot glow, the ad banner rims and their light sweep, the
+       magnetic carousel arrows, the cursor glow on library panels
+       (js/store-home.js, js/spotlight.js — --faded-decor: 0);
+     - loops: the "Play" shimmer, the achievement bar shimmer, the "Today"
+       light and the "NEW" glare on the store home, the Cinematic price shine,
+       the sign-in haze breathing and the name shine;
+     - the Cinematic description no longer warps (WebGL, every frame —
+       js/warp-text.js);
+     - library covers: "3D tilt" becomes "Lift" (js/cover-tilt.js idles);
+     - the background light spots stand still as one static gradient layer
+       instead of three blurred moving ellipses (same places, colors and
+       opacity — matched by pixel samples, --faded-perf-spots in colors.css);
+     - lighter costs: the headline letters drop in without a blur, the
+       friends counter without its motion blur, notifications slide without
+       a blur, the store pop-up on scroll travels a third as far, backdrop
+       blur on store capsules half as strong, the WebGL backgrounds at 30 fps.
+   "Full" (the default) has no file: the theme as designed. "Low" imports
+   this file and adds its own (options/perf-low.css).
+   Option files load before the theme entry, so selectors carry an extra
+   :root. The calendar and "NEW" selectors are hash classes (selectors.css,
+   "Your personal calendar", verified 2026-10-12).
+   ========================================================================== */
+
+html:root {
+    --faded-gl-fps: 30;
+    --faded-decor: 0;   /* read by the scripts: no cursor-chasing light, no tilt, no warp */
+
+    --faded-split-blur: 0px;
+    --faded-speed-blur: 0;
+    --faded-home-pop-shift: 24px;
+    --faded-home-pop-scale: 0.97;
+    --faded-banner-sweep-dur: 0s;
+}
+
+/* Colors are set on html:root in colors.css — one step more here */
+html:root:root {
+    --faded-player-blur: none;
+}
+
+/* --- Loops --------------------------------------------------------------- */
+
+html:root .faded-mkt-ticker-dot,
+html:root body.v6 .personal_calendar_ctn .carousel__inner-slide > ._8UPO4fZBxxerbhcRBpAcc::after,
+html:root body.v6 .personal_calendar_ctn .lX3GvxrkYaEqKJRpIhPsk::after,
+html:root .PlayBar .PlayButtonContainer.Green :is(.PlayButton, .StreamingSelector.ButtonChild)::before,
+html:root .AchievementProgressContainer .AchievementProgress::after,
+html:root .faded-progress__fill::after,
+html:root .Login .LoginStatusContainer::before,
+html:root .Login .UserContainer > .PersonaName {
+    animation: none;
+}
+
+/* The achievement shimmer is a glare layer — with no motion it only greys
+   the bar, so it goes */
+html:root .AchievementProgressContainer .AchievementProgress::after,
+html:root .faded-progress__fill::after {
+    display: none;
+}
+
+/* --- Light on and around items ------------------------------------------- */
+
+html:root :is(.AppDetailsSection, .PartnerEventRowCapsule_Container.HoversEnabled, .CSSGrid.Grid .Collection)::after,
+html:root .faded-card::before,
+html:root body.v6 :is(
+    #home_maincap_v7 .store_main_capsule.focus,
+    #module_discounts_and_events .carousel__inner-slide a,
+    .personal_calendar_ctn .carousel__inner-slide > div,
+    .home_discounts_block,
+    .community_recommendation_app,
+    .home_content.single,
+    .tab_preview.focus
+)::before,
+html:root body.v6 :is(
+    #home_maincap_v7 .store_main_capsule.focus,
+    #module_discounts_and_events .carousel__inner-slide a,
+    .personal_calendar_ctn .carousel__inner-slide > div,
+    .home_discounts_block,
+    .community_recommendation_app,
+    .home_content.single,
+    .tab_preview.focus
+)::after,
+html:root body.v6 .personal_calendar_ctn::before,
+html:root body.v6 :is(.has_takeover > .home_page_takeover_link, a.home_page_takeunder)::before,
+html:root body.v6 :is(.has_takeover > .home_page_takeover_link, a.home_page_takeunder)::after {
+    display: none;
+}
+
+/* --- "3D tilt" covers behave like "Lift" ----------------------------------- */
+/* options/covers-tilt.css sets --faded-covers-mode: tilt; a style query keeps
+   this to that mode ("Zoom" has its own rules). The values are those of
+   components/card.css, the "Lift" mode. */
+@container style(--faded-covers-mode: tilt) {
+    /* at rest flat: the tilt rule keeps a perspective() matrix, which gives
+       every cover its own compositing layer */
+    html:root:root .Draggable.HoversEnabled .LibraryItemBox {
+        transform: none;
+        transition:
+            transform var(--faded-dur-base) var(--faded-ease),
+            box-shadow var(--faded-dur-base) var(--faded-ease),
+            filter var(--faded-dur-base) var(--faded-ease-hover);
+    }
+
+    html:root:root .Draggable.HoversEnabled .LibraryItemBox:hover {
+        transform: translateY(var(--faded-lift-md));
+        box-shadow: var(--faded-shadow-cover-hover);
+    }
+
+    html:root:root .Draggable.HoversEnabled .LibraryItemBox:hover:active {
+        transform: translateY(var(--faded-lift-md)) scale(var(--faded-press-scale));
+    }
+
+    html:root:root .Draggable.HoversEnabled .LibraryItemBox:hover ~ .LibraryItemBoxSubscript {
+        transform: translateY(var(--faded-lift-md));
+    }
+
+    html:root:root .Draggable.HoversEnabled .LibraryItemBox::after {
+        display: none;
+    }
+}
+
+/* --- The light spots: one static layer ------------------------------------ */
+/* Only windows with background.css generate html::before (it sets content);
+   menus, notifications and the sign-in window get nothing from this */
+
+:where(html:not(.faded-profile-seamless):not(.faded-comm-wallpaper):not(.faded-points):not(.faded-newshub):not(.faded-market))::before {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    border-radius: 0;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    will-change: auto;
+    animation: none;
+}
+
+html:root::after,
+html:root body:not(.DesktopUI)::before {
+    display: none;
+}
+
+/* Scrolling Friends List groups drop backdrop-filter in Balanced mode to avoid per-frame GPU readbacks (High keeps it) */
+html:root:root .FriendsListContent .friendlistListContainer .friendGroup,
+html:root:root .quickAccessFriends .friend,
+html:root:root .FriendsListChatSection,
+html:root:root .friendGroup .friendInviteContainer {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}

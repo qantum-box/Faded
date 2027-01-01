@@ -1,0 +1,5 @@
+/* VAC ban badge: Hide all (theme settings -> "Advanced"). */
+
+html body .profile_ban_status {
+    display: none !important;
+}

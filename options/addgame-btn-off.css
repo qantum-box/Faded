@@ -1,0 +1,5 @@
+/* Add Game button: Off */
+html:root {
+    --faded-top-addgame-display: none;
+    --faded-bottom-addgame-display: none;
+}

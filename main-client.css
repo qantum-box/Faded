@@ -1,0 +1,36 @@
+/* ==========================================================================
+   main-client.css — dedicated fast entry point for ^Steam$ / Steam Games List.
+   Excludes Store WebKit CSS (sections/store.css with root html:has()/body:has()),
+   Friends List CSS (109 KB, 28 blurs), Overlay CSS, and Store selectors (~120 KB).
+   ========================================================================== */
+
+@import url("./colors.css");
+@import url("./dynamic-accent.css");
+@import url("./color-mode.css");
+@import url("./tokens.css");
+@import url("./tokens-full.css");
+@import url("./tokens-client.css");
+@import url("./base.css");
+@import url("./background.css");
+
+@import url("./components/button.css");
+@import url("./components/card.css");
+@import url("./components/panel.css");
+@import url("./components/status.css");
+@import url("./components/input.css");
+@import url("./components/nav.css");
+@import url("./components/menu.css");
+@import url("./components/progress.css");
+@import url("./components/window.css");
+@import url("./components/curtain.css");
+
+@import url("./sections/library.css");
+@import url("./sections/downloads.css");
+@import url("./sections/client-urlbar.css");
+@import url("./sections/client-dialogs.css");
+@import url("./sections/boot.css");
+@import url("./sections/plugins.css");
+@import url("./sections/millennium.css");
+
+@import url("./selectors-client.css");
+@import url("./sections/faded-library.css");

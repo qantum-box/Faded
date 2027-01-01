@@ -1,0 +1,1289 @@
+/* ==========================================================================
+   sections/store-wishlist.css — the wishlist (store.steampowered.com/wishlist/…,
+   the new store engine: React on #StoreTemplate, hashed CSS modules ending in
+   "-"; captured 2026-10-12). The base colors of the page are in selectors.css
+   ([Store, new engine]); here — the redesign and its motion
+   (js/store-wishlist.js).
+
+     the store menu: :has(> [role=navigation]) — a full-width strip
+       [role=navigation] (with form[role=search] inside) — the menu itself
+     the title: #StoreTemplate h2 "<NAME>: WISHLIST" (no class) next to the avatar
+
+   Faded: the menu is the floating capsule of the other store pages (found by
+   role, not by hash — it also fits other new-engine pages); a Dark Veil behind
+   the page in the theme accent; the title as the store headline, its letters
+   split in; currency signs set apart from the mono figures.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The store menu: the floating capsule (as sections/store.css does for the
+   classic store) instead of the full-width strip
+   -------------------------------------------------------------------------- */
+
+/* The strip is the parent of the only [role=navigation] on these pages
+   (checked 2026-10-14). Not :has(> [role=navigation] form[role=search]) on
+   any element: a :has() with a deep argument and no element in front made
+   every style recalc of the page expensive — ~250 ms of main thread a second
+   on the search page while its animations ran (tools/css-rules-bisect.js). */
+/* Reserve 48px sticky flow height on #StoreTemplate (Wishlist, Steam Awards, etc.)
+   so top event banners never slide beneath the Store sub-header. */
+html body #StoreTemplate ._9ATfP764qCw- {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important;
+    height: var(--faded-storebar-height, 48px) !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html body #StoreTemplate .v3B63V0zBTo- {
+    height: auto !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html body #StoreTemplate section.jGMVnjZbmZM- {
+    padding-top: 0 !important;
+}
+
+html body #StoreTemplate div:has(> [role="navigation"]) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    padding-top: 0 !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--faded-border) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 6px 20px -14px var(--faded-shadow-deep) !important;
+    backdrop-filter: none !important;
+}
+
+html body #StoreTemplate [role="navigation"]:has(form[role="search"]) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: min(100% - 32px, var(--faded-storebar-content, 1200px)) !important;
+    max-width: var(--faded-storebar-content, 1200px) !important;
+    min-height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html body #StoreTemplate [role="navigation"]:has(form[role="search"]) :is(button[role="button"], button[aria-expanded]) {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    padding-inline: 10px !important;
+    border-radius: 6px !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body #StoreTemplate [role="navigation"]:has(form[role="search"]) :is(button[role="button"], button[aria-expanded]):hover {
+    background-color: var(--faded-surface) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body #StoreTemplate [role="navigation"] :is(a[href*="/wishlist/"], a[href*="/cart/"]) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body #StoreTemplate [role="navigation"] :is(a[href*="/wishlist/"], a[href*="/cart/"]):hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body #StoreTemplate [role="navigation"] a[href*="/cart/"] {
+    background: var(--faded-accent-soft) !important;
+    border-color: var(--faded-border-accent) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body #StoreTemplate [role="navigation"] :is(a[href*="/wishlist/"], a[href*="/cart/"]) span {
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* The search in the sub-header: clean 8px field */
+html body #StoreTemplate [role="navigation"] form[role="search"] {
+    height: 32px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    box-shadow: none !important;
+}
+
+html body #StoreTemplate [role="navigation"] form[role="search"]:focus-within {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-bg-hover) !important;
+    box-shadow: 0 0 0 2px var(--faded-accent-soft) !important;
+}
+
+html.faded-color-flat body #StoreTemplate div:has(> [role="navigation"]) {
+    border-bottom-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat body #StoreTemplate [role="navigation"] :is(form[role="search"], a[href*="/wishlist/"], a[href*="/cart/"]) {
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+/* Obsolete Wishlist v1 rules (.faded-veil, split-text h2, .faded-cur) removed in Paket 1. */
+
+/* ==========================================================================
+   Wishlist v2 SPA Boot Cloak (parity with store-wishlist-preload.css)
+   Covers SPA navigations into /wishlist/ where TargetCss is not re-injected.
+   Uses opacity/visibility (never display: none) so virtualizer sizing holds.
+   ========================================================================== */
+
+@keyframes faded-wl-boot-reveal {
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+html.faded-wl-booting:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html.faded-wl-booting:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body,
+html.faded-wl-booting:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body #StoreTemplate {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-wl-booting:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body #StoreTemplate :is(
+    .KFyvA5BJClc-,
+    .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+    .n5zwruAY98Q-,
+    .DFhzzTUhoEs-,
+    .PE-3oq-yIvg-
+) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    animation: faded-wl-boot-reveal 160ms ease 4.2s forwards;
+}
+
+html:is(.faded-wl-ready, .faded-wl-mode-list, .faded-wl-fallback) body #StoreTemplate :is(
+    .KFyvA5BJClc-,
+    .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+    .n5zwruAY98Q-,
+    .DFhzzTUhoEs-,
+    .PE-3oq-yIvg-
+) {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.faded-wl-booting:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body #StoreTemplate :is(
+        .KFyvA5BJClc-,
+        .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+        .n5zwruAY98Q-,
+        .DFhzzTUhoEs-,
+        .PE-3oq-yIvg-
+    ) {
+        animation-duration: 0.01ms;
+    }
+}
+
+/* ==========================================================================
+   Wishlist v2 — Minimalist Matte 4-Column Virtualized Grid (Yöntem B)
+   Strictly scoped to html.faded-wishlist-v2 (set only on /wishlist/).
+   Zero live backdrop-filter: blur(, zero neon/glow borders, zero AI slop.
+   ========================================================================== */
+
+html.faded-wishlist-v2 {
+    --faded-wl-ink-dim: rgb(from var(--faded-ink) r g b / 0.44);
+    --faded-wl-ink-soft: rgb(from var(--faded-ink) r g b / 0.56);
+    --faded-wl-ink-mid: rgb(from var(--faded-ink) r g b / 0.74);
+    --faded-wl-ink-hi: rgb(from var(--faded-ink) r g b / 0.88);
+    --faded-wl-surface-low: rgb(from var(--faded-ink) r g b / 0.055);
+    --faded-wl-surface: rgb(from var(--faded-ink) r g b / 0.068);
+    --faded-wl-surface-hover: rgb(from var(--faded-ink) r g b / 0.12);
+    --faded-wl-surface-active: rgb(from var(--faded-ink) r g b / 0.145);
+    --faded-wl-card-border: rgb(from var(--faded-ink) r g b / 0.06);
+    --faded-wl-card-border-hover: rgb(from var(--faded-ink) r g b / 0.11);
+    --faded-wl-divider: rgb(from var(--faded-ink) r g b / 0.05);
+}
+
+html.faded-wishlist-v2::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html.faded-wishlist-v2 body,
+html.faded-wishlist-v2 body #StoreTemplate {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-wishlist-v2 .faded-veil {
+    display: none !important;
+}
+
+/* Keep scroll anchoring off on the virtualized grid container and neutralize
+   Steam's 0.1s store-bar collapse animation that fights Faded's pinned 48px bar
+   when crossing scrollTop > 400px. */
+html.faded-wishlist-v2 #StoreTemplate {
+    overflow-anchor: none;
+}
+
+html.faded-wishlist-v2 #StoreTemplate .WCG-2-OYepA-.xTY7OxAXLGQ-,
+html.faded-wishlist-v2 #StoreTemplate .WCG-2-OYepA-.xTY7OxAXLGQ-.HYxlvQJ2-So-,
+html.faded-wishlist-v2 #StoreTemplate .WCG-2-OYepA-.xTY7OxAXLGQ-.lKEa5PNEb-4-,
+html.faded-wishlist-v2 #StoreTemplate .WCG-2-OYepA-.xTY7OxAXLGQ-.sBy0VbFRfVo- {
+    height: auto !important;
+    animation: none !important;
+    transition: none !important;
+}
+
+/* Visually park Steam's native header/controls offscreen while keeping them mounted
+   so React reconciler and our action/popover bridges remain 100% functional. */
+html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-native-ui="1"] {
+    position: fixed !important;
+    left: -99999px !important;
+    top: 0 !important;
+    width: 1200px !important;
+    height: auto !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+}
+
+/* Grid mode hides native virtual list; action probe reveals it invisibly during atomic row clicks */
+html.faded-wishlist-v2.faded-wl-ready.faded-wl-mode-grid [data-faded-wl-native-list="1"]:not(.faded-wl-action-probe) {
+    display: none !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-native-list="1"].faded-wl-action-probe {
+    display: block !important;
+    visibility: hidden !important;
+    position: relative !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+}
+
+/* List mode aligns Steam's native list seamlessly under the new Faded control dock */
+html.faded-wishlist-v2.faded-wl-ready.faded-wl-mode-list [data-faded-wl-native-list="1"] {
+    box-sizing: border-box !important;
+    width: min(calc(100% - 64px), 1660px) !important;
+    max-width: 1660px !important;
+    margin: 0 auto 48px !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready.faded-wl-mode-list #faded-wl-grid-wrap {
+    display: none !important;
+}
+
+/* Visual scroll lock during offscreen native row actions (zero visual jump) */
+html.faded-wishlist-v2.faded-wl-scroll-lock #faded-wl-shell {
+    position: fixed !important;
+    top: var(--faded-wl-lock-top, 0px) !important;
+    left: var(--faded-wl-lock-left, 0px) !important;
+    width: var(--faded-wl-lock-width, 100%) !important;
+    margin: 0 !important;
+    z-index: 40 !important;
+}
+
+/* Main v2 shell */
+html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-host="1"] {
+    max-width: none !important;
+    width: 100% !important;
+    padding-inline: 0 !important;
+}
+
+/* Collapse Steam's empty outer header wrapper & hide orphaned native item count
+   ("719 ÖĞE") that otherwise sticks to x = 0 once host width is expanded. */
+html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-host="1"] > .KFyvA5BJClc- {
+    margin: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready ._8MgL3GQMdss- ._3TPQhhYp6Ss- {
+    display: none !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready ._8MgL3GQMdss- {
+    box-sizing: border-box !important;
+    width: min(calc(100% - 64px), 1660px) !important;
+    max-width: 1660px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready ._8MgL3GQMdss-:not(:empty) {
+    flex-wrap: wrap !important;
+}
+
+html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-host="1"] > .Panel:not([data-faded-wl-native-list]):not([data-faded-wl-native-ui]) {
+    box-sizing: border-box !important;
+    width: min(calc(100% - 64px), 1660px) !important;
+    max-width: 1660px !important;
+    margin: 0 auto !important;
+}
+
+html.faded-wishlist-v2 #faded-wl-shell {
+    box-sizing: border-box;
+    width: min(calc(100% - 64px), 1660px);
+    max-width: 1660px;
+    margin: 0 auto;
+    padding: 24px 0 48px;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    position: relative;
+    z-index: 2;
+}
+
+html.faded-wishlist-v2.faded-wl-mode-list #faded-wl-shell {
+    padding-bottom: 12px;
+}
+
+/* Header: 48px rounded avatar (no ring, no online dot) + muted user + title (count) */
+html.faded-wishlist-v2 .faded-wl-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+html.faded-wishlist-v2 .faded-wl-avatar {
+    display: block;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: none;
+    box-shadow: none;
+    background: var(--faded-wl-surface);
+}
+
+html.faded-wishlist-v2 .faded-wl-heading-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.faded-wishlist-v2 .faded-wl-user {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faded-wl-ink-soft);
+    line-height: 1.25;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.faded-wishlist-v2 .faded-wl-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+html.faded-wishlist-v2 .faded-wl-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--faded-fg);
+    border: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-count {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--faded-wl-ink-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Floating matte control bar (~64px, borderless, zero live blur) */
+html.faded-wishlist-v2 .faded-wl-dock {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    min-height: 64px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(17, 18, 22, 0.91);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-search-wrap {
+    box-sizing: border-box;
+    position: relative;
+    flex: 0 1 420px;
+    min-width: 220px;
+    height: 38px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    border: none;
+    background: var(--faded-wl-surface);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-search-wrap:focus-within {
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+}
+
+html.faded-wishlist-v2 .faded-wl-search-ico {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    color: var(--faded-wl-ink-dim);
+    pointer-events: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    line-height: 38px;
+    outline: none;
+    box-shadow: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-search::placeholder {
+    font-style: italic;
+    color: var(--faded-wl-ink-dim);
+}
+
+html.faded-wishlist-v2 .faded-wl-search-clear {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--faded-wl-ink-dim);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+html.faded-wishlist-v2 .faded-wl-search-wrap.has-value .faded-wl-search-clear {
+    display: inline-flex;
+}
+
+html.faded-wishlist-v2 .faded-wl-search-clear:hover {
+    color: var(--faded-fg);
+    background: var(--faded-wl-surface);
+}
+
+/* Unboxed typographic stats directly on control bar */
+html.faded-wishlist-v2 .faded-wl-stats {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 0 0 auto;
+}
+
+html.faded-wishlist-v2 .faded-wl-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+html.faded-wishlist-v2 .faded-wl-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--faded-wl-ink-dim);
+    line-height: 1.2;
+}
+
+html.faded-wishlist-v2 .faded-wl-stat-val {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--faded-fg);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Right actions inside control bar */
+html.faded-wishlist-v2 .faded-wl-dock-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+html.faded-wishlist-v2 .faded-wl-ctrl-btn {
+    box-sizing: border-box;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--faded-wl-surface);
+    color: var(--faded-wl-ink-hi);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-ctrl-btn:hover {
+    background: var(--faded-wl-surface-hover);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-ctrl-btn svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    opacity: 0.72;
+}
+
+html.faded-wishlist-v2 .faded-wl-ctrl-prefix {
+    color: var(--faded-wl-ink-soft);
+    font-weight: 400;
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 2px;
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-btn {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--faded-wl-ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-btn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-btn.is-active {
+    background: rgba(116, 158, 156, 0.19);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-btn.is-copied {
+    color: #93cfab;
+}
+
+html.faded-wishlist-v2 .faded-wl-icon-btn svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+/* Filter pill strip */
+html.faded-wishlist-v2 .faded-wl-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+html.faded-wishlist-v2 .faded-wl-pill {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 7px;
+    background: var(--faded-wl-surface);
+    color: var(--faded-wl-ink-mid);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-pill:hover {
+    background: var(--faded-wl-surface-hover);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-pill.is-active {
+    background: var(--faded-wl-surface-active);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-filter-note {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--faded-wl-ink-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Custom matte category dropdown menu */
+html.faded-wishlist-v2 .faded-wl-cat-menu {
+    position: fixed;
+    z-index: 9500;
+    min-width: 200px;
+    max-width: 300px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 10px;
+    border: none;
+    background: #15171c;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56);
+    font-family: var(--faded-font-ui);
+}
+
+html.faded-wishlist-v2 .faded-wl-cat-item {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--faded-wl-ink-hi);
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-cat-item:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-cat-item.is-active {
+    background: var(--faded-wl-surface-active);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-cat-count {
+    font-size: 11.5px;
+    color: var(--faded-wl-ink-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Anchored native Steam popovers (Options / Sort / Category +)
+   Explicitly restore opacity and pointer-events because the popovers sit inside
+   [data-faded-wl-native-ui="1"] (opacity: 0; pointer-events: none). */
+html.faded-wishlist-v2 .faded-wl-popover-pinned {
+    box-sizing: border-box !important;
+    position: fixed !important;
+    inset: auto auto auto auto !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    z-index: 9600 !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: min(72vh, 540px) !important;
+    overflow-y: auto !important;
+    border-radius: 10px !important;
+    background: #15171c !important;
+    color: var(--faded-fg) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    font-family: var(--faded-font-ui) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transition: none !important;
+}
+
+html.faded-wishlist-v2 .faded-wl-popover-pinned.IShbIXSFzbI- {
+    width: min(760px, calc(100vw - 24px)) !important;
+    padding: 18px 22px !important;
+}
+
+html.faded-wishlist-v2 .faded-wl-popover-pinned._8SeGvT1Jess- {
+    min-width: 210px !important;
+    width: max-content !important;
+    padding: 6px !important;
+}
+
+html.faded-wishlist-v2 .faded-wl-popover-pinned._8SeGvT1Jess- > button {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 8px 11px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--faded-wl-ink-hi) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover) !important;
+}
+
+html.faded-wishlist-v2 .faded-wl-popover-pinned._8SeGvT1Jess- > button:hover,
+html.faded-wishlist-v2 .faded-wl-popover-pinned._8SeGvT1Jess- > button:focus-visible {
+    background: rgb(from var(--faded-ink) r g b / 0.09) !important;
+    color: var(--faded-fg) !important;
+    outline: none !important;
+}
+
+/* 4-column virtualized grid stage */
+html.faded-wishlist-v2 #faded-wl-grid-wrap {
+    position: relative;
+    width: 100%;
+}
+
+html.faded-wishlist-v2 #faded-wl-grid-stage {
+    position: relative;
+    width: 100%;
+    contain: layout style;
+    overflow-anchor: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-vrow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--wl-cols, 4), minmax(0, 1fr));
+    gap: var(--wl-gap, 20px);
+    align-items: stretch;
+    contain: layout style;
+}
+
+/* Empty / loading state */
+html.faded-wishlist-v2 .faded-wl-empty {
+    padding: 56px 24px;
+    text-align: center;
+    border-radius: 14px;
+    background: rgba(16, 17, 21, 0.72);
+    border: 1px solid var(--faded-wl-card-border);
+    color: var(--faded-wl-ink-soft);
+    font-size: 14px;
+}
+
+/* Card shell (matte dark #101115 ~84%, 14px radius, faint 0.06 edge, zero neon/glow) */
+html.faded-wishlist-v2 .faded-wl-card {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: var(--wl-card-h, 414px);
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--faded-wl-card-border);
+    background-color: rgba(16, 17, 21, 0.86);
+    background-image: linear-gradient(180deg, rgb(from var(--faded-ink) r g b / 0.035) 0%, transparent 42%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    contain: layout style paint;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-card:hover {
+    background-color: rgba(21, 23, 28, 0.90);
+    border-color: var(--faded-wl-card-border-hover);
+}
+
+/* Cover area: exact Steam 460/215 aspect ratio, top vignette & bottom melt */
+html.faded-wishlist-v2 .faded-wl-cover {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 460 / 215;
+    overflow: hidden;
+    background: #0c0d11;
+    text-decoration: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 56% 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10, 11, 15, 0.50) 0%, transparent 100%);
+}
+
+html.faded-wishlist-v2 .faded-wl-cover::after {
+    content: "";
+    position: absolute;
+    inset: 52% 0 0 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(16, 17, 21, 0.88) 88%, #101115 100%);
+}
+
+html.faded-wishlist-v2 .faded-wl-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Corner badges (borderless, 6px radius) */
+html.faded-wishlist-v2 .faded-wl-badge-rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(16, 17, 21, 0.68);
+    color: var(--faded-fg);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-badge-flag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+html.faded-wishlist-v2 .faded-wl-badge-flag.is-ea {
+    background: rgba(16, 17, 21, 0.68);
+    color: var(--faded-wl-ink-hi);
+}
+
+html.faded-wishlist-v2 .faded-wl-badge-flag.is-discount {
+    background: rgba(68, 122, 94, 0.91);
+    color: #F4F8F9;
+}
+
+html.faded-wishlist-v2 .faded-wl-badge-flag.is-preorder {
+    background: rgba(122, 108, 58, 0.88);
+    color: #F4F8F9;
+}
+
+/* Card body (18px horizontal padding, fixed rhythmic slots for locked row height) */
+html.faded-wishlist-v2 .faded-wl-body {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 18px 10px;
+}
+
+html.faded-wishlist-v2 .faded-wl-card-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 42px;
+    max-height: 42px;
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 21px;
+    letter-spacing: -0.01em;
+    color: var(--faded-fg);
+    text-decoration: none;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-card-title:hover {
+    color: var(--faded-wl-ink-hi);
+}
+
+html.faded-wishlist-v2 .faded-wl-dates {
+    height: 16px;
+    margin: 0 0 5px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--faded-wl-ink-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-wishlist-v2 .faded-wl-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 24px;
+    margin-bottom: 8px;
+}
+
+html.faded-wishlist-v2 .faded-wl-status {
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--faded-wl-ink-mid);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Frameless + (Category) & × (Remove) icon actions */
+html.faded-wishlist-v2 .faded-wl-quick-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+}
+
+html.faded-wishlist-v2 .faded-wl-mini-btn {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--faded-wl-ink-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-mini-btn:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-mini-btn.is-remove:hover {
+    color: var(--faded-live);
+}
+
+html.faded-wishlist-v2 .faded-wl-mini-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+/* Whole-word tags, strictly capped to 2 lines (height: 50px) with calm +N pill */
+html.faded-wishlist-v2 .faded-wl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    height: 50px;
+    max-height: 50px;
+    overflow: hidden;
+}
+
+html.faded-wishlist-v2 .faded-wl-tag {
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 9px;
+    border: none;
+    border-radius: 6px;
+    background: var(--faded-wl-surface);
+    color: var(--faded-wl-ink-mid);
+    font-family: var(--faded-font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 22px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-tag:hover {
+    background: var(--faded-wl-surface-hover);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-tag.is-more {
+    cursor: default;
+    background: rgb(from var(--faded-ink) r g b / 0.04);
+    color: var(--faded-wl-ink-dim);
+}
+
+/* Footer strip (~58px, aligned horizontally across every card via margin-top: auto) */
+html.faded-wishlist-v2 .faded-wl-footer {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    height: 58px;
+    flex: 0 0 58px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.23);
+    border-top: 1px solid var(--faded-wl-divider);
+}
+
+html.faded-wishlist-v2 .faded-wl-price-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+html.faded-wishlist-v2 .faded-wl-price-final {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--faded-fg);
+    white-space: nowrap;
+}
+
+html.faded-wishlist-v2 .faded-wl-price-orig {
+    font-size: 12.5px;
+    color: var(--faded-wl-ink-dim);
+    text-decoration: line-through;
+    white-space: nowrap;
+}
+
+html.faded-wishlist-v2 .faded-wl-price-none {
+    font-size: 13px;
+    color: var(--faded-wl-ink-soft);
+    white-space: nowrap;
+}
+
+/* Flat matte CTAs (zero gradient, zero cart icon) */
+html.faded-wishlist-v2 .faded-wl-cta {
+    box-sizing: border-box;
+    height: 34px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 7px;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 34px;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background-image: none;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-buy {
+    background: rgb(from var(--faded-ink) r g b / 0.13);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-buy:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.20);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-store {
+    background: var(--faded-wl-surface-low);
+    color: var(--faded-wl-ink-mid);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-store:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-incart {
+    background: rgba(68, 122, 94, 0.28);
+    color: var(--faded-fg);
+}
+
+html.faded-wishlist-v2 .faded-wl-cta.is-incart:hover {
+    background: rgba(68, 122, 94, 0.40);
+}
+
+/* Flat (Minimalist) & reduced motion / Low Perf parity */
+html.faded-color-flat.faded-wishlist-v2::before {
+    background: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat.faded-wishlist-v2 .faded-wl-dock {
+    background: var(--faded-bg-elevated);
+    box-shadow: none;
+    border: 1px solid var(--faded-border);
+}
+
+html.faded-color-flat.faded-wishlist-v2 .faded-wl-card {
+    background: var(--faded-bg-raised);
+    border-color: var(--faded-border);
+    box-shadow: none;
+}
+
+html.faded-color-flat.faded-wishlist-v2 .faded-wl-card:hover {
+    background: var(--faded-bg-hover);
+    border-color: var(--faded-border-hover);
+}
+
+html.faded-wishlist-v2 .faded-wl-card.is-busy {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+    html.faded-wishlist-v2 #faded-wl-shell,
+    html.faded-wishlist-v2.faded-wl-ready.faded-wl-mode-list [data-faded-wl-native-list="1"],
+    html.faded-wishlist-v2.faded-wl-ready ._8MgL3GQMdss-,
+    html.faded-wishlist-v2.faded-wl-ready [data-faded-wl-host="1"] > .Panel:not([data-faded-wl-native-list]):not([data-faded-wl-native-ui]) {
+        width: calc(100% - 32px) !important;
+    }
+
+    html.faded-wishlist-v2 .faded-wl-dock {
+        gap: 12px 16px;
+    }
+
+    html.faded-wishlist-v2 .faded-wl-search-wrap {
+        flex: 1 1 260px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.faded-wishlist-v2 .faded-wl-card,
+    html.faded-wishlist-v2 .faded-wl-pill,
+    html.faded-wishlist-v2 .faded-wl-ctrl-btn,
+    html.faded-wishlist-v2 .faded-wl-cta,
+    html.faded-wishlist-v2 .faded-wl-tag {
+        transition-duration: 0ms;
+    }
+}

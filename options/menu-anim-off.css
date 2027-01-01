@@ -1,0 +1,16 @@
+/* options/menu-anim-off.css — Startup preset for "Menu animation: Off".
+   Gated with :not() so live-settings toggles (Cascade / Fade / Morph) override immediately. */
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) {
+    --faded-menu-anim: off;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu.ContextMenuPosition,
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu.ContextMenuPosition > .contextMenuContents,
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem,
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu .AddGameMenu.contextMenuContents > .contextMenuItem::before,
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-morph) body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}

@@ -1,0 +1,10 @@
+/* Game page sidebar: Left (theme settings -> "Library"). */
+
+html .AppDetailsOverviewPanel .RightColumn {
+    float: inline-start !important;
+    margin-inline: 0 var(--faded-space-4, 16px) !important;
+}
+
+html .AppDetailsOverviewPanel .ActivityFeedContainer {
+    max-width: none !important;
+}

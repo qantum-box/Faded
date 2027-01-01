@@ -1,0 +1,22 @@
+/* Millennium settings layout: Centered modal (theme settings -> "Advanced"). */
+
+html body .MillenniumDesktopSidebar {
+    --sidebar-width: min(700px, 92vw);
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--sidebar-width) !important;
+    height: min(72vh, 760px) !important;
+    border-radius: var(--faded-radius-lg, 12px) !important;
+    transform: translate(-50%, -50%) !important;
+    box-shadow:
+        inset 0 0 0 var(--faded-hairline, 1px) var(--faded-border-strong),
+        0 24px 64px rgba(0, 0, 0, 0.72) !important;
+}
+
+html.faded-color-flat body .MillenniumDesktopSidebar {
+    background: var(--faded-bg-elevated) !important;
+    box-shadow: none !important;
+    border: var(--faded-hairline, 1px) solid var(--faded-border-strong) !important;
+}

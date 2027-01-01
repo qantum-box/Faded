@@ -1,0 +1,286 @@
+/* ==========================================================================
+   sections/community-notifications.css — Notifications full page
+   (steamcommunity.com/id|profiles/.../notifications).
+
+   Covers live Steam Community bundle hashes (chunk~a5ef2be4d8.css,
+   chunk~199d23fafb.css), SSR asset hashes (DaLGub-2.css), and legacy hashes
+   from selectors-webkit.css. Zero raw white/black overlays, zero live
+   backdrop-filter: blur(), zero root/body :has().
+   ========================================================================== */
+
+/* Page canvas — clear stock flat_page / navy fill */
+html.faded-comm-notifications body.flat_page,
+html.faded-comm-notifications body.v6,
+html.faded-comm-notifications .responsive_page_template_content {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Heading: "Bildirimler (1862 okunmamış)" */
+html body :is(.ymmfeQlsoo4-, ._1bLYafVT6_4DisbgdimwXc) {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: 600;
+}
+
+html body :is(.ymmfeQlsoo4- ._3zaZGH4YdHc-, ._1bLYafVT6_4DisbgdimwXc ._3iXuG9K_6ttnP8gOhOR7Iv) {
+    color: var(--faded-fg-muted) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Cards list gap & slot sizing */
+html body :is(.YvdMc-u73s0-, ._1cj-7JmCC_IQ4ZdxxUo43Q .KG3qM6Y1DpK-afn15yeaT) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
+html body .Ni1iSmrAzW8- {
+    height: auto !important;
+    min-height: 70px;
+}
+
+/* Notification cards — rounded 12px smoked-glass cards */
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: 70px;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    background: rgb(from var(--faded-bg-elevated) r g b / 0.64) !important;
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.06) !important;
+    font-family: var(--faded-font-ui);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+/* Unread cards — subtle accent tint + left indicator bar */
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx):is(._78CF9aUvUeY-, .BX63D1we1O0-, .vxnSobyArjc-, .inLH4rlYsOQ-, ._1B1XTNsfuwOaDPAkkr8M42) {
+    background: color-mix(in oklab, var(--faded-accent) 10%, rgb(from var(--faded-bg-elevated) r g b / 0.78)) !important;
+    border-color: color-mix(in srgb, var(--faded-accent) 26%, rgb(from var(--faded-ink) r g b / 0.08)) !important;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx):is(._78CF9aUvUeY-, .BX63D1we1O0-, .vxnSobyArjc-, .inLH4rlYsOQ-, ._1B1XTNsfuwOaDPAkkr8M42)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--faded-accent);
+    pointer-events: none;
+}
+
+/* Hover (base & unread) */
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx):hover,
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx):is(._78CF9aUvUeY-, .BX63D1we1O0-, .vxnSobyArjc-, .inLH4rlYsOQ-, ._1B1XTNsfuwOaDPAkkr8M42):hover {
+    background: color-mix(in oklab, var(--faded-accent) 15%, rgb(from var(--faded-bg-elevated) r g b / 0.88)) !important;
+    border-color: color-mix(in srgb, var(--faded-accent) 38%, rgb(from var(--faded-ink) r g b / 0.12)) !important;
+}
+
+/* Game / notification cover icon (8px rounded) */
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.XA47jRZ-kl4-, .yMf71xU3HuI-, ._1VRx9qVxigUC4qeM0NWNMR) {
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.XA47jRZ-kl4-, .yMf71xU3HuI-, ._1VRx9qVxigUC4qeM0NWNMR) img {
+    border-radius: 8px !important;
+    object-fit: cover;
+}
+
+/* Card typography & metadata */
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.uxNRiRH0W-8-, ._6Wb0DKY8LYE-, .hgefYiVi--g-, .vRDjLYqgSA8-, ._26v9mHAi56x63OwY-jxett) {
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui);
+    font-weight: 500;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.ts49d7c2wyQ-, .EE4FCo73JHk-, .DWYZixftu9U-, .deuMJ-KH3oA-, ._3hEeummFKRey8l5VXxZwxz) {
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.YhW9H-T-Hto-, ._4AbLh9tgdX0-, .Z-eNHLrSoUE-, .bOtUDCimuqY-, ._2MGSmn9lIFnmLVIX49POSx) {
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui);
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(._6e5Lw2oBEA8-, .I6MOv-xqRws-, .ZXJX5HYO-1k-, .sC8qgixucHw-, ._7XKFnSNjW_tHfyxaezoD3) {
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.X7vR4UwyQ10-, .UEAh4EwAaiI-, .vp1KFLrEqtk-, .ELD2MEA9Evs-, ._2auM-VHPU-KKomAWyuWrSV) {
+    color: var(--faded-fg-subtle) !important;
+    fill: var(--faded-fg-subtle) !important;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(.X7vR4UwyQ10-, .UEAh4EwAaiI-, .vp1KFLrEqtk-, .ELD2MEA9Evs-, ._2auM-VHPU-KKomAWyuWrSV) :is(svg, svg path) {
+    fill: currentColor;
+    color: inherit;
+}
+
+html body :is(._3GiOMfMgSIk-, .Ng03JSo5DeM-, ._1nE4g4WG-l8-, .nwoRW61OLUU-, .QFW0BtI4l77AFmv1xLAkx) :is(._4zm5jlLQxoY-, ._2yBFTB7cqhM-, .Vx9mVsYGvvw-, .TYXXHfJLmwk-) {
+    background: var(--faded-accent) !important;
+    color: var(--faded-cta-fg) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Legacy caption price, hide cross & unread dot */
+html body .QFW0BtI4l77AFmv1xLAkx ._3hEeummFKRey8l5VXxZwxz span {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body .QFW0BtI4l77AFmv1xLAkx ._3M-7E5Nj8iNX_jL5pAQDy_ {
+    color: var(--faded-fg-subtle);
+}
+
+html body .QFW0BtI4l77AFmv1xLAkx ._3M-7E5Nj8iNX_jL5pAQDy_ svg path {
+    stroke: currentColor;
+}
+
+html body .QFW0BtI4l77AFmv1xLAkx ._3M-7E5Nj8iNX_jL5pAQDy_:hover {
+    color: var(--faded-fg);
+}
+
+html body .QFW0BtI4l77AFmv1xLAkx ._1pIhbqWsrCVPaGGYc6fT-H {
+    filter: drop-shadow(0 0 4px var(--faded-accent-glow));
+}
+
+html body .QFW0BtI4l77AFmv1xLAkx ._1pIhbqWsrCVPaGGYc6fT-H svg {
+    color: var(--faded-accent-bright);
+}
+
+/* Loading placeholder shimmer */
+html body .QFW0BtI4l77AFmv1xLAkx .Lakql1yamweHbP1OPuahF {
+    background-color: var(--faded-bg-raised);
+}
+
+html body .Lakql1yamweHbP1OPuahF :is(._2macs5lWMPN5NfDpGE3Iyh, ._2a2loheX4ZKGZCGNEdAT3h, ._3Ivl8dbxH6D6LwaSLTNTLe) {
+    border-radius: var(--faded-radius-xs);
+    background-image: linear-gradient(to right, var(--faded-transparent) 33.33%, var(--faded-accent-soft) 50%, var(--faded-transparent) 66.66%);
+}
+
+/* Empty state card */
+html body .SFLe-bGViYY- {
+    border-radius: 12px !important;
+    background: rgb(from var(--faded-bg-elevated) r g b / 0.64) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+}
+
+/* --- Right Filter Panel (16px smoked-glass card) --- */
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) {
+    box-sizing: border-box;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    background: rgb(from var(--faded-bg-elevated) r g b / 0.72) !important;
+    box-shadow:
+        0 18px 38px -22px rgb(0 0 0 / 0.72),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08) !important;
+    font-family: var(--faded-font-ui);
+}
+
+/* Action buttons: "Hepsini Okunmuş Say", "Ayarlar", "Sıfırla" */
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) button.DialogButton,
+html body button.DialogButton:is(._89CROveBC5M-, .qaQSjvc6JDQ-, .Aw9bSZZCt3Y-) {
+    border-radius: 10px !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.07) !important;
+    background-image: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    min-height: 36px;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) button.DialogButton:hover,
+html body button.DialogButton:is(._89CROveBC5M-, .qaQSjvc6JDQ-, .Aw9bSZZCt3Y-):hover {
+    background: color-mix(in oklab, var(--faded-accent) 22%, rgb(from var(--faded-ink) r g b / 0.09)) !important;
+    border-color: color-mix(in srgb, var(--faded-accent) 42%, transparent) !important;
+}
+
+/* "FİLTRELE:" heading */
+html body :is(.YKUMDMMkYew-, ._4T-jWhXP-AWt4AatyamIk) {
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui);
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding-top: 16px !important;
+}
+
+/* Filter checkboxes & labels */
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .Fidzlbx42vg- {
+    gap: 8px;
+    padding-top: 10px;
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .DialogCheckbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px !important;
+    background: rgb(from var(--faded-ink) r g b / 0.07) !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.16) !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled) {
+    border-color: color-mix(in srgb, var(--faded-accent) 55%, rgb(from var(--faded-ink) r g b / 0.2)) !important;
+    background: rgb(from var(--faded-ink) r g b / 0.11) !important;
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .DialogCheckbox.Active {
+    background: var(--faded-accent) !important;
+    border-color: var(--faded-accent) !important;
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .DialogCheckbox.Active svg path {
+    stroke: var(--faded-cta-fg) !important;
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) :is(.oyl1IMfOrg8-, .DialogToggle_Label, .DialogToggle_Label span) {
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui);
+    font-size: 13px;
+}
+
+html body :is(.VmFWf-nBpKU-, ._1uSw_aqus0W7yb3vT9_-22) .DialogCheckbox_Container:hover :is(.oyl1IMfOrg8-, .DialogToggle_Label, .DialogToggle_Label span) {
+    color: var(--faded-fg) !important;
+}
+
+/* "Topluluk hareketleri" bottom section */
+html body :is(._6i8VFSSq3gQ-, ._3R-McPl3j1ANvRa0U9reMV) {
+    border-top: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
+    margin-top: 16px !important;
+    padding-top: 14px !important;
+}
+
+html body :is(._6i8VFSSq3gQ-, ._3R-McPl3j1ANvRa0U9reMV) a {
+    color: var(--faded-accent-bright) !important;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+html body :is(._6i8VFSSq3gQ-, ._3R-McPl3j1ANvRa0U9reMV) a:hover {
+    color: var(--faded-fg) !important;
+}

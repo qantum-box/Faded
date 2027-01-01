@@ -1,0 +1,63 @@
+/* ==========================================================================
+   components/progress.css — progress bars.
+
+   A 4 px --faded-surface track, the fill is an accent gradient; a light
+   stripe slowly runs across the fill (transform of a pseudo-element, not
+   background-position — we animate only transform/opacity). With
+   --faded-motion: 0 there is no stripe. Percent and speed use .faded-meta.
+
+   Own classes.faded-progress > .faded-progress__fill (width is inline).
+
+   Steam (captured via CDP 2026-10-04).AchievementProgressContainer > .AchievementProgress — achievements
+       on the game page; Steam (0,1,0), ours (0,1,1)…(0,2,1).
+   the download bar in the bottom panel and on the "Downloads" page —
+   capture the classes while a download is running (it's not in the DOM now).
+   ========================================================================== */
+
+@keyframes faded-shimmer {
+    from {
+        transform: translateX(var(--faded-shine-from));
+    }
+    to {
+        transform: translateX(var(--faded-shine-to));
+    }
+}
+
+/* Track */
+.faded-progress,
+html .AchievementProgressContainer {
+    position: relative;
+    height: var(--faded-progress-height);
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface);
+}
+
+/* Fill */
+.faded-progress__fill,
+html .AchievementProgressContainer .AchievementProgress {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--faded-progress-fill);
+}
+
+/* Shimmer */
+.faded-progress__fill::after,
+html .AchievementProgressContainer .AchievementProgress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--faded-shine-gradient);
+    opacity: var(--faded-motion);
+    animation: faded-shimmer var(--faded-dur-shimmer) var(--faded-ease-ambient) infinite;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faded-progress__fill::after,
+    html .AchievementProgressContainer .AchievementProgress::after {
+        animation: none;
+    }
+}

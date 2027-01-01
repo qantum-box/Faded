@@ -1,0 +1,10 @@
+/* Navigation buttons: Hidden (theme settings -> "Elements"). */
+
+html:root {
+    --faded-supernav-arrows-width: 0px;
+}
+
+html .SuperNavBar .SuperNav > svg,
+html .AvYYV-KXj-0- .TeJUR2Ktcfk- > svg {
+    display: none !important;
+}

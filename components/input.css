@@ -1,0 +1,514 @@
+/* ==========================================================================
+   components/input.css — text fields and dropdowns.
+
+   Steam (captured via CDP 2026-10-04):
+     input.DialogTextInputBase  — text fields in every dialog
+     button._DialogInputContainer.DialogDropDown — a dropdown
+   Steam's base rule is ".DialogTextInputBase, ._DialogInputContainer"
+   (0,1,0); ours is html + tag/class — stronger, without !important.
+
+   Individual fields with hash rules (the search in the library's left panel)
+   are finished in sections / selectors.css.
+   Toggles (.Toggle > .ToggleRail + .ToggleSwitch, on — .On)
+   and checkboxes (.DialogCheckbox) — captured in the settings window 2026-10-04, see the end of the file.
+   ========================================================================== */
+
+html :is(.faded-input, input.DialogTextInputBase, .Login input.TextInput, button._DialogInputContainer) {
+    background-color: var(--faded-bg-raised);
+    border: var(--faded-hairline) solid var(--faded-border-strong);
+    border-radius: var(--faded-radius-md);
+    box-shadow: none;
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-regular);
+    transition:
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html :is(.faded-input, input.DialogTextInputBase, .Login input.TextInput, button._DialogInputContainer):hover {
+    border-color: var(--faded-border-hover);
+}
+
+/* Focus: an accent border + a soft ring. That ring is the focus indicator,
+   so the outline from base.css isn't needed here — otherwise there'd be two rings. */
+html :is(.faded-input, input.DialogTextInputBase, .Login input.TextInput, button._DialogInputContainer):focus-visible,
+html :is(.faded-input, input.DialogTextInputBase, .Login input.TextInput):focus {
+    border-color: var(--faded-accent);
+    box-shadow: var(--faded-shadow-input-focus);
+    outline: none;
+}
+
+html :is(.faded-input, input.DialogTextInputBase, .Login input.TextInput)::placeholder {
+    color: var(--faded-fg-subtle);
+}
+
+/* An open dropdown — same as focused */
+html button._DialogInputContainer[aria-expanded="true"] {
+    border-color: var(--faded-accent);
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+/* Dropdowns in the library filters (.CompatDropDown, "Controller support" etc.):
+   Steam repaints them with a (0,2,0) rule — restore our background */
+html .CompatDropDown button._DialogInputContainer,
+html .AdvancedSearchPane button.DialogDropDown._DialogInputContainer {
+    background-color: var(--faded-bg-raised);
+    border-color: var(--faded-border-strong);
+}
+
+/* The dropdown arrow: Steam paints it gray rgb(150,150,150) with a rule
+   up to (0,3,1), and light blue in places — ours is (0,3,3)…(0,4,3) */
+html button._DialogInputContainer .DialogDropDown_Arrow svg.SVGIcon_Button,
+html button._DialogInputContainer .DialogDropDown_Arrow svg.SVGIcon_Button polygon {
+    fill: var(--faded-fg-subtle);
+}
+
+html button._DialogInputContainer:hover .DialogDropDown_Arrow svg.SVGIcon_Button,
+html button._DialogInputContainer:hover .DialogDropDown_Arrow svg.SVGIcon_Button polygon {
+    fill: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Toggles.Toggle(.On) > .ToggleRail (white 15 %) + .ToggleSwitch
+   (a white knob). Steam — hash twins (0,1,0)…(0,3,0).
+   On — an accent track, a light knob.
+   -------------------------------------------------------------------------- */
+
+html .Toggle .ToggleRail {
+    overflow: hidden;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+    box-shadow: none;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .Toggle:hover .ToggleRail {
+    background: var(--faded-surface-hover);
+}
+
+/* On — the main lavender accent (not --faded-accent-fill: that one is darkened
+   for white button text and reads blue-indigo on a small track —
+   author's fix 2026-10-04: "the switches are blue"), a soft glow */
+html .Toggle.On .ToggleRail {
+    background: var(--faded-accent);
+    box-shadow: 0 0 var(--faded-space-2) var(--faded-accent-glow);
+}
+
+html .Toggle.On:hover .ToggleRail {
+    background: var(--faded-accent-bright);
+    box-shadow: 0 0 var(--faded-space-2) var(--faded-accent-glow);
+}
+
+html .Toggle .ToggleSwitch {
+    background: var(--faded-fg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   .DialogCheckbox checkboxes (black 27 %, hover — almost black). Individual
+   places with special coloring (the red "block" on invites etc.)
+   are styled by Steam's own rules — we leave them alone.
+   -------------------------------------------------------------------------- */
+
+html .DialogCheckbox {
+    border-radius: var(--faded-radius-xs);
+    background-color: var(--faded-surface-active);
+    box-shadow: none;
+}
+
+html :is(.DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled), .DialogCheckbox:hover:not(.Disabled)) {
+    background-color: var(--faded-surface-hover);
+}
+
+html .DialogCheckbox svg,
+html .DialogCheckbox svg path {
+    color: var(--faded-accent-bright);
+    fill: var(--faded-accent-bright);
+}
+
+/* The tick's outline is a blue gradient stroke (seen in Properties → DLC) */
+html .DialogCheckbox svg path {
+    stroke: none;
+}
+
+/* The ring around a toggle on hover/focus (Steam: white 30 %,
+   ".hash:not(.hash):hover" (0,3,0) — we use :not() too) */
+html .Toggle:not(.Disabled):is(:hover, :focus-visible, .gpfocus) {
+    box-shadow: 0 0 0 var(--faded-space-1) var(--faded-accent-haze);
+}
+
+/* A dropdown on hover in dialog windows: Steam has
+   ".hash .DialogDropDown:hover" (0,3,0) — gray #464d58 (e.g. picking a drive
+   in "Storage"). We repeat our hover, stronger. */
+html button._DialogInputContainer.DialogDropDown:not(.Disabled):hover {
+    background-color: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   An open dropdown list inside a window (.DialogMenuPosition >
+   .DialogDropDownMenu._DialogInputContainer, items .DialogDropDownMenu_Item) —
+   e.g. picking a drive in "Storage". Steam: #373c44 with 3 px rounding,
+   the selected/hovered item #3e444d, (0,2,0). Like the Faded menu
+   (components/menu.css): a translucent surface, a shadow, rounding.
+   -------------------------------------------------------------------------- */
+
+/* Opaque (2026-10-20): unlike a menu window it opens over the window's own
+   rows — through 92 % the setting labels under it read through its items
+   (the Millennium theme editor's tab list) */
+html .DialogDropDownMenu._DialogInputContainer {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-bg-raised);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html .DialogDropDownMenu .DialogDropDownMenu_Item {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-transparent);
+    color: var(--faded-fg-muted);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .DialogDropDownMenu .DialogDropDownMenu_Item:is(:hover, :focus, .ContextMenuAutoFocus) {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* Drive items: name, size (mono), icon; "Add Drive…" */
+html .DialogDropDownMenu .InstallDropdownOption .DriveName {
+    color: var(--faded-fg);
+}
+
+html .DialogDropDownMenu .InstallDropdownOption .DriveSize {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DialogDropDownMenu :is(.InstallDropdownOption, .AddFolderDropdownOption) > svg path {
+    fill: var(--faded-fg-subtle);
+}
+
+html .DialogDropDownMenu .AddFolderDropdownOption {
+    color: var(--faded-fg-muted);
+}
+
+/* The "default" star on a drive (yellow, color on the svg) */
+html :is(.DialogDropDownMenu, .DialogDropDown) .DriveName .tool-tip-source > svg {
+    color: var(--faded-warn);
+}
+
+/* The same in the closed dropdown field (the current drive) */
+html .DialogDropDown .InstallDropdownOption .DriveName {
+    color: var(--faded-fg);
+}
+
+html .DialogDropDown .InstallDropdownOption .DriveSize {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html .DialogDropDown .InstallDropdownOption > svg path {
+    fill: var(--faded-fg-subtle);
+}
+
+/* The "on" fill is actually drawn by the track's ::before: Steam shifts
+   it with translateX (off — slides away to the left), color #1a9fff (0,1,1).
+   It hid from checking the computed styles of .ToggleRail itself — found
+   from the author's screenshot 2026-10-04. */
+html .Toggle .ToggleRail::before {
+    background: var(--faded-accent);
+}
+
+html .Toggle.On:hover .ToggleRail::before {
+    background: var(--faded-accent-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Sliders (.SliderControl > .SliderTrack(::before — the fill) + .SliderHandle):
+   Steam's fill is var(--left-track-color, #1a9fff) on ::before, the track is
+   white 15 %, the handle is a white knob with a black shadow. Found by an audit
+   of pseudo-elements 2026-10-04 (settings: "Accessibility", "Voice", "Music").
+   The store player sets its own values in selectors.css — stronger there.
+   -------------------------------------------------------------------------- */
+
+html .SliderControl .SliderTrack {
+    --left-track-color: var(--faded-accent);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-surface-active);
+    box-shadow: none;
+}
+
+html .SliderControl .SliderTrack::before {
+    border-radius: var(--faded-radius-full);
+    background: var(--left-track-color);
+}
+
+html .SliderControl:hover .SliderTrack {
+    --left-track-color: var(--faded-accent-bright);
+}
+
+html .SliderControl .SliderHandle {
+    background: var(--faded-fg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   A segmented toggle group (.Shared_Radio_Group > .Button.RadioButton, the selected one —
+   .Active; Steam has a blue radial gradient, dividers — ::before #3d4450)
+   -------------------------------------------------------------------------- */
+
+html .Shared_Radio_Group > .Button.RadioButton.Active,
+html .Shared_Radio_Group > .Button.RadioButton.Active:hover {
+    background: var(--faded-accent-soft);
+    color: var(--faded-fg);
+    box-shadow: none;
+}
+
+/* The divider between unselected ones: Steam has ".hash:not(.hash) + .hash:not(.hash)::before" (0,4,1) */
+html .Shared_Radio_Group > .Button.RadioButton:not(.Active) + .Button.RadioButton:not(.Active)::before {
+    background: var(--faded-border);
+}
+
+/* The PIN field (moved here from sections/settings.css 2026-10-08 — shared):
+   Family View in the client (.GenericConfirmDialog) and on community pages
+   (#parental_main_content, the "Family View" web page).
+   Four cells.  The dots are monospace with a --faded-pin-pitch step,
+   the first shifted to the cell center; under each cell — a dash
+   (a repeating gradient). The dash color is --faded-pin-line (by state). */
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]) {
+    --faded-pin-line: var(--faded-border-strong);
+    /* The same footprint as the script's cells (.faded-pin-js below), so the
+       dialog never changes size when they take over */
+    --faded-pin-box: calc(var(--faded-pin-digits) * var(--faded-pin-cell) + (var(--faded-pin-digits) - 1) * var(--faded-pin-gap));
+    --faded-pin-pad: calc((var(--faded-pin-box) - var(--faded-pin-digits) * var(--faded-pin-pitch)) / 2);
+    box-sizing: border-box;
+    width: var(--faded-pin-box);
+    max-width: none;
+    height: var(--faded-pin-height);
+    padding: 0 var(--faded-pin-pad);
+    border: var(--faded-hairline) solid var(--faded-border-strong);
+    border-radius: var(--faded-radius-lg);
+    background:
+        repeating-linear-gradient(
+            90deg,
+            var(--faded-transparent) 0 var(--faded-pin-line-inset),
+            var(--faded-pin-line) var(--faded-pin-line-inset) calc(var(--faded-pin-pitch) - var(--faded-pin-line-inset)),
+            var(--faded-transparent) calc(var(--faded-pin-pitch) - var(--faded-pin-line-inset)) var(--faded-pin-pitch)
+        )
+        var(--faded-pin-pad) calc(100% - var(--faded-pin-line-bottom)) / calc(var(--faded-pin-digits) * var(--faded-pin-pitch)) var(--faded-pin-line-width) no-repeat,
+        var(--faded-bg-raised);
+    box-shadow: none;
+    color: var(--faded-fg);
+    caret-color: var(--faded-accent);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-pin-font-size);
+    letter-spacing: calc(var(--faded-pin-pitch) - var(--faded-pin-glyph));
+    text-align: left;
+    text-indent: calc((var(--faded-pin-pitch) - var(--faded-pin-glyph)) / 2);
+    transition:
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+/* Until js/pin-slots.js lays its cells over the field, the field is not shown
+   in this no-script look — otherwise it flashed for a moment and then turned
+   into the cells (author 2026-10-12: "it first shows our old interface, then
+   abruptly the new one"). The client dialog gets the cells in the same frame;
+   a web page gets the script only at full load. No script at all — this look
+   fades in after --faded-pin-fallback-delay. */
+@keyframes faded-pin-fallback {
+    to { opacity: 1; }
+}
+
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]):not(.faded-pin-js) {
+    opacity: 0;
+    animation: faded-pin-fallback var(--faded-dur-base) var(--faded-ease) var(--faded-pin-fallback-delay) forwards;
+}
+
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]):hover {
+    border-color: var(--faded-border-hover);
+}
+
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]):focus {
+    --faded-pin-line: var(--faded-border-accent);
+    border-color: var(--faded-accent);
+    box-shadow: var(--faded-shadow-input-focus);
+    outline: none;
+}
+
+/* The PIN as four animated cells (js/pin-slots.js;
+   motion — Faded's: expo-out, no spring).
+   The script marks the field .faded-pin-js and puts .faded-pin-slots right after
+   it, over it: the field turns see-through (it still takes focus, typing and
+   submit), the cells draw everything. Without the script — the box above. */
+/* The same :is() as the field rules above (an id inside — (1,1,3)) plus the
+   class, otherwise their background dashes, border and focus ring show
+   between the cells */
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]).faded-pin-js {
+    box-sizing: border-box;
+    width: calc(var(--faded-pin-digits) * var(--faded-pin-cell) + (var(--faded-pin-digits) - 1) * var(--faded-pin-gap));
+    padding: 0;
+    border-color: var(--faded-transparent);
+    background: var(--faded-transparent);
+    box-shadow: none;
+    color: var(--faded-transparent);
+    caret-color: var(--faded-transparent);
+}
+
+html :is(.GenericConfirmDialog .Body > input.TextInput[type="password"], #parental_main_content form input[type="password"]).faded-pin-js:is(:hover, :focus) {
+    border-color: var(--faded-transparent);
+    box-shadow: none;
+}
+
+/* The row's parent — marked by the script. Not :has(> .faded-pin-slots) on
+   any element: a :has() with no element in front sat on every page and
+   taxed every style recalc (performance pass 2026-10-14). */
+html .faded-pin-host {
+    position: relative;
+}
+
+html .faded-pin-slots {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(var(--faded-pin-digits), 1fr);
+    gap: var(--faded-pin-gap);
+    pointer-events: none;
+}
+
+html .faded-pin-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-bg-raised);
+    box-shadow: inset 0 0 0 var(--faded-hairline) var(--faded-border-strong), var(--faded-highlight-top);
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease), background-color var(--faded-dur-base) var(--faded-ease-hover);
+}
+
+/* The cell the next digit goes into — the input focus ring, on the cell */
+html .faded-pin-cell.is-active {
+    box-shadow:
+        inset 0 0 0 var(--faded-hairline) var(--faded-accent),
+        var(--faded-shadow-input-focus);
+}
+
+/* The accent fill grows from the center of the cell (and shrinks back) */
+html .faded-pin-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--faded-accent-fill);
+    box-shadow: inset 0 var(--faded-hairline) 0 0 var(--faded-highlight-cta);
+    opacity: 0;
+    transform: scale(var(--faded-pin-fill-from));
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease) var(--faded-pin-delay, 0ms),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover) var(--faded-pin-delay, 0ms);
+}
+
+html .faded-pin-dot {
+    position: relative;
+    width: var(--faded-pin-dot);
+    height: var(--faded-pin-dot);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-on-accent);
+    opacity: 0;
+    transform: translateY(var(--faded-pin-drop)) scale(var(--faded-press-scale));
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease) var(--faded-pin-delay, 0ms),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover) var(--faded-pin-delay, 0ms);
+}
+
+/* Filled: its own accent outline and a short soft shadow — the CTA glow
+   (12 px wide) reached the neighbors and merged into one uneven blot */
+html .faded-pin-cell.is-filled {
+    box-shadow: var(--faded-pin-shadow-filled);
+}
+
+html .faded-pin-cell.is-filled .faded-pin-fill {
+    opacity: 1;
+    transform: none;
+}
+
+/* In: the dot starts a little low and rises into place (Steam's typing is
+   instant — the motion is all ours); out — it drops further and fades */
+@keyframes faded-pin-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--faded-pin-rise));
+    }
+}
+
+html .faded-pin-cell.is-filled .faded-pin-dot {
+    opacity: 1;
+    transform: none;
+    animation: faded-pin-rise var(--faded-dur-enter) var(--faded-ease);
+}
+
+/* The caret: glides to the active cell (a transform across the row), blinks
+   in steps like a terminal cursor */
+@keyframes faded-pin-blink {
+    50% { opacity: 0; }
+}
+
+html .faded-pin-caret {
+    position: absolute;
+    left: 0;
+    top: calc((100% - var(--faded-pin-caret-height)) / 2);
+    width: calc((100% - (var(--faded-pin-digits) - 1) * var(--faded-pin-gap)) / var(--faded-pin-digits));
+    height: var(--faded-pin-caret-height);
+    opacity: 0;
+    transform: translateX(calc(var(--faded-pin-active, 0) * (100% + var(--faded-pin-gap))));
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .faded-pin-caret::before {
+    content: "";
+    display: block;
+    width: var(--faded-pin-caret-width);
+    height: 100%;
+    margin: 0 auto;
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-bright);
+    box-shadow: var(--faded-pin-caret-glow);
+    animation: faded-pin-blink var(--faded-pin-blink) var(--faded-ease-term) infinite;
+}
+
+html .faded-pin-slots.has-caret .faded-pin-caret {
+    opacity: 1;
+}
+
+/* A wrong PIN: the dots fall out right to left (the script staggers
+   --faded-pin-delay), the cells flash red and the row shudders once */
+@keyframes faded-pin-shake {
+    25% { transform: translateX(calc(-1 * var(--faded-pin-shake))); }
+    50% { transform: translateX(var(--faded-pin-shake)); }
+    75% { transform: translateX(calc(-0.5 * var(--faded-pin-shake))); }
+}
+
+html .faded-pin-slots.is-error {
+    animation: faded-pin-shake var(--faded-dur-enter) var(--faded-ease);
+}
+
+html .faded-pin-slots.is-error .faded-pin-cell {
+    background: var(--faded-live-soft);
+    box-shadow: inset 0 0 0 var(--faded-hairline) var(--faded-live);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html :is(.faded-pin-fill, .faded-pin-dot, .faded-pin-caret) {
+        transition-duration: 0ms;
+    }
+
+    html :is(.faded-pin-slots.is-error, .faded-pin-cell.is-filled .faded-pin-dot, .faded-pin-caret::before) {
+        animation: none;
+    }
+}

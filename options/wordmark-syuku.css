@@ -1,0 +1,23 @@
+/* ==========================================================================
+   "Header wordmark: フェイデッド (Yuji Syuku)" (theme settings → Main, author 2026-10-20):
+   the name in katakana, a brush with a sharp, ink-heavy stroke. The font file holds only
+   ア, イ and カ (a Google Fonts subset, OFL — assets/fonts/OFL-YujiSyuku.txt).
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Yuji Syuku Faded";
+    src: url("../assets/fonts/YujiSyuku-Faded.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
+html:root {
+    --faded-wordmark-text: "フェイデッド";
+    --faded-wordmark-font: "Yu Mincho", "MS Mincho", "Yu Gothic", var(--faded-font-display);
+    --faded-wordmark-size: 18px;
+    --faded-wordmark-weight: 400;
+    --faded-wordmark-tracking: 0;
+    --faded-wordmark-leading: 1;
+}

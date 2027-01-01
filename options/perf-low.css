@@ -1,0 +1,254 @@
+/* ==========================================================================
+   "Performance: Low" (theme settings → "Main") — for weak machines.
+   No Faded motion at all: every look stays (shapes, colors, light), but
+   nothing the theme added moves — Steam's own animations are left as they are.
+     - CSS: every Faded duration, delay and stagger token is zero, so our
+       animations and transitions land on their final state at once (a
+       zero-length animation has no active phase, infinite loops included);
+       the scroll-driven ones (they ignore durations) are switched off below.
+     - JS: --faded-motion: 0 — the scripts take their "reduce motion" path:
+       no loading curtain, no page curtain, no cursor glow / tilt / magnet,
+       titles and counters shown as is, the WebGL backgrounds draw one still
+       frame, no autoplaying trailers, notifications move the Steam way.
+     - From Balanced (imported): the light spots as one static gradient
+       layer, no cursor-chasing light, no loops; here the grid layer goes too.
+   Kept: the "no script" fallback delays (they only reveal content).
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+@import url("./perf-balanced.css");
+
+html:root {
+    --faded-gl-still: 1;
+    --faded-motion: 0;
+    --faded-home-depth: translate(0);
+    --faded-home-side-turn: 0deg;
+    --faded-home-side-scale: 1;
+    --faded-gift-tilt: 0deg;
+    --faded-pl-rain: var(--faded-pl-rain-still);
+    --faded-pl-orbits: var(--faded-pl-orbits-still);
+
+    --faded-dur-fast: 0s;
+    --faded-art-dur: 0s;
+    --faded-soft-enter-dur: 0s;
+    --faded-fl-nick-flow: 0s;
+    --faded-dur-base: 0s;
+    --faded-dur-enter: 0s;
+    --faded-dur-expand: 0s;
+    --faded-delay-expand-overflow: 0s;
+    --faded-dur-ambient: 0s;
+    --faded-dur-ambient-alt: 0s;
+    --faded-dur-ambient-short: 0s;
+    --faded-dur-shimmer: 0s;
+    --faded-dur-spin: 0s;
+    --faded-dur-pulse: 0s;
+    --faded-dur-play-flow: 0s;
+    --faded-stagger: 0s;
+
+    --faded-price-shine-dur: 0s;
+    --faded-split-dur: 0s;
+    --faded-split-stagger: 0s;
+    --faded-fold-dur: 0s;
+    --faded-fold-stagger: 0s;
+    --faded-check-in: 0s;
+    --faded-check-out: 0s;
+    --faded-roll-dur: 0s;
+    --faded-wl-dur: 0s;
+    --faded-wl-stagger: 0s;
+    --faded-card-flip: 0s;
+
+    --faded-home-today-spin: 0s;
+    --faded-home-shine-dur: 0s;
+    --faded-home-shine-every: 0s;
+    --faded-home-takeover-dur: 0s;
+    --faded-banner-sweep-dur: 0s;
+    --faded-banner-sweep-delay: 0s;
+    --faded-slot-cascade: 0s;
+    --faded-slot-wash: 0s;
+    --faded-slot-in: 0s;
+    --faded-slot-in-delay: 0s;
+
+    --faded-fab-dur: 0s;
+    --faded-fab-stagger: 0s;
+    --faded-menu-item-stagger: 0s;
+    --faded-cardnav-dur: 0s;
+    --faded-cardnav-item-dur: 0s;
+    --faded-cardnav-item-delay: 0s;
+    --faded-cardnav-card-dur: 0s;
+    --faded-cardnav-card-delay: 0s;
+    --faded-cardnav-card-stagger: 0s;
+    --faded-cardnav-notice-stagger: 0s;
+    --faded-dialog-delay: 0s;
+    --faded-dialog-stagger: 0s;
+    --faded-dialog-cell-stagger: 0s;
+    --faded-dialog-settle: 0s;
+
+    --faded-login-spin: 0s;
+    --faded-login-ripple-dur: 0s;
+    --faded-login-caret: 0s;
+    --faded-boot-fade: 0s;
+    --faded-pin-blink: 0s;
+    --faded-loader-period: 0s;
+
+    /* No hover movement either: without a transition a lift or a zoom would
+       only jump — cards, covers, buttons and arrows stay in place */
+    --faded-lift-sm: 0px;
+    --faded-lift-md: 0px;
+    --faded-press-scale: 1;
+    --faded-nudge: 0px;
+    --faded-explore-nudge: 0px;
+    --faded-home-zoom: 1;
+    --faded-covers-zoom: 1;
+    --faded-tilt-lift: 1;
+    --faded-dock-hover-scale: 1;
+    --faded-menu-icon-hover: 1;
+    --faded-check-hover: 1;
+    --faded-check-press: 1;
+}
+
+html:root a.faded-shot:hover .faded-shot-img {
+    transform: none;
+}
+
+/* The one exception: "Play" keeps its small hover rise and press, animated
+   (author 2026-10-16; --faded-play-* in tokens.css) */
+html:root .PlayBar .PlayButtonContainer .PlayButton {
+    transition: transform var(--faded-play-move) var(--faded-ease);
+}
+
+html:root .PlayBar .PlayButtonContainer .PlayButton:not(.Disabled, :disabled):hover {
+    transform: translateY(var(--faded-play-lift));
+}
+
+html:root .PlayBar .PlayButtonContainer .PlayButton:not(.Disabled, :disabled):active {
+    transform: scale(var(--faded-play-press));
+}
+
+/* No grid and noise layer over the background (background.css, body::after) */
+html:root body::after {
+    display: none;
+}
+
+/* No complex effects — plain matte surfaces (author 2026-10-16):
+     - no backdrop blur: the translucent materials (floating library icons,
+       store arrows and badges, the trailer player, web dialogs) turn solid;
+     - no blurred cover copies behind cards and banners (hidden);
+     - no glow shadows on the store logo and price;
+     - notifications: a solid card — no glass filter (--faded-effects: 0), no glare; the wordmark and spots stay as a picture;
+     - the WebGL backgrounds are not created at all (--faded-effects: 0);
+     - no cursor glow layers (blended spots, Border Glow rims) — below.
+   Colors here are only references to the palette (no new values).
+   html:root:root — colors.css sets these on html:root */
+html:root:root {
+    --faded-effects: 0;
+    --faded-player-blur: none;
+    --faded-web-modal-blur: none;
+    --gd-blur: 0px;
+    --faded-accent-dur: 0ms;
+    --faded-art-dur: 0ms;
+    --faded-fl-glass-blur: none;
+    --faded-fl-profile-blur: 0px;
+    --faded-player-material: var(--faded-bg-raised);
+    --faded-dock-material: var(--faded-bg-raised);
+    --faded-dock-material-hover: var(--faded-bg-hover);
+    --faded-storebar-material: var(--faded-bg-elevated);
+    --faded-blur-cover-filter: opacity(0);
+    --faded-blur-cover-neutral: opacity(0);
+    --faded-store-logo-shadow: none;
+    --faded-price-drop: none;
+    --faded-price-sale-drop: none;
+    --faded-banner-glow-shadow: none;
+    --faded-login-haze-blur: 0px;
+
+    /* No glow (author 2026-10-16): the glow colors are see-through, so every
+       halo shadow built on them (buttons, "Play", toggles, cards, the hero,
+       the section marks, dots, the PIN caret) paints nothing; the accent
+       hairline rings and the focus ring stay. The light washes on store pages
+       and the sign-in haze are gone too; the background light spots stay */
+    --faded-accent-glow: var(--faded-transparent);
+    --faded-accent-haze: var(--faded-transparent);
+    --faded-play-glow: var(--faded-transparent);
+    --faded-play-glow-pink: var(--faded-transparent);
+    --faded-range-glow: var(--faded-transparent);
+    --faded-banner-glow-soft: var(--faded-transparent);
+    --faded-store-app-glow: none;
+    --faded-store-queue-glow: none;
+    --faded-explore-glow: none;
+    --faded-login-haze: none;
+}
+
+/* Glow filters (drop shadows in the accent): the notification dot, the
+   Family View card on the web, the sign-in spinner, the event dot */
+html:root .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .NewIndicator,
+html:root body #parental_main_content form > div::before,
+html:root .Login .SpinnerLoaderContainer::before,
+html:root .Login .SpinnerLoaderContainer::after,
+html:root body .QFW0BtI4l77AFmv1xLAkx ._1pIhbqWsrCVPaGGYc6fT-H {
+    filter: none;
+}
+
+/* The accent glow color doubled as a fill in two places — a solid tint instead */
+html:root ::selection {
+    background: var(--faded-accent-dim);
+}
+
+html:root .Spotlights .ReviewContainer button.ReviewThumbButton:hover {
+    background: var(--faded-accent-dim);
+}
+
+/* Scroll-driven animations follow the scroll, not a duration */
+html:root .TopCapsule .HeaderBackgroundImage .ImgContainer,
+html:root:root body.v6 .faded-pop-near,
+html:root body.v6 .has_takeover > :is(.fullscreen-bg, .static_takeover_ctn, .home_page_takeover_link) {
+    animation: none;
+}
+
+/* Preloader presets (options/preloader-*.css): every layer stands still */
+html:root .LoginStaticBackground::before,
+html:root .LoginStaticBackground::after,
+html:root .Login :is(.LoginStatusContainer, .StatusThrobber, .SpinnerLoaderContainer, .LoadingStatus)::before,
+html:root .Login :is(.LoginStatusContainer, .SpinnerLoaderContainer, .LoadingStatus)::after {
+    animation: none;
+}
+
+/* Library glass panes, Friends List glass, and Home hero/shelf hover zooms stay still & blur-free */
+html:root:is(.MillenniumWindow_FriendsList, .faded-friends-list) {
+    --faded-fl-glass: color-mix(in srgb, var(--gd-glass, #0b0d14) 88%, transparent);
+    --faded-fl-glass-strong: color-mix(in srgb, var(--gd-glass, #0b0d14) 94%, transparent);
+    --faded-fl-glass-soft: color-mix(in srgb, var(--gd-glass, #0b0d14) 80%, transparent);
+    --faded-fl-glass-blur: none;
+    --faded-fl-profile-blur: 0px;
+}
+
+html:root:root .LeftListSizableContainer > .Container,
+html:root:root .MainPanel > .AppDetailsTransitionGroup,
+html:root:root #gd-rail,
+html:root:root .MillenniumSettings .PagedSettingsDialog_PageListColumn,
+html:root:root .MillenniumSettings .PagedSettingDialog_ContentColumn,
+html:root:root .ScrollToTopButton > div {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: linear-gradient(155deg, rgba(16, 18, 28, .94), rgba(10, 12, 18, .97)) !important;
+}
+
+html:root:root .FriendsListContent .friendlistListContainer .friendGroup,
+html:root:root .quickAccessFriends .friend,
+html:root:root .FriendsListChatSection,
+html:root:root .friendGroup .friendInviteContainer {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html:root:root .gd-continue:hover .gd-cont-art,
+html:root:root .gd-cap:hover img,
+html:root:root .gd-cap:hover .gd-cap-text,
+html:root:root .gd-play:hover {
+    transform: none !important;
+    filter: none !important;
+}
+
+html:root:root .gd-cont-art,
+html:root:root .gd-cap img,
+html:root:root .gd-cap .gd-cap-text {
+    transition: none !important;
+}

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   store-wishlist-preload.css — 0ms anti-FOUC backdrop & cloak gate for
+   Steam Wishlist (store.steampowered.com/wishlist/*). Attached via skin.json
+   TargetCss so Steam's old single-column list never flashes before Wishlist v2
+   mounts. Uses opacity/visibility (never display: none) so React/virtualizer
+   layout measurement stays intact; pure-CSS 4.2s reveal guarantees recovery.
+   ========================================================================== */
+
+html:not(.faded-wl-fallback)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+    background-image: linear-gradient(180deg, #1D2F32 0%, #172124 220px, #161B1D 520px, #14181A 100%) !important;
+}
+
+html:not(.faded-wl-fallback) body,
+html:not(.faded-wl-fallback) body #StoreTemplate {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+@keyframes faded-wl-preload-reveal {
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+/* Cloak only native wishlist content (never Store sub-header or #faded-wl-shell). */
+html:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body #StoreTemplate :is(
+    .KFyvA5BJClc-,
+    .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+    .n5zwruAY98Q-,
+    .DFhzzTUhoEs-,
+    .PE-3oq-yIvg-
+) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    animation: faded-wl-preload-reveal 160ms ease 4.2s forwards;
+}
+
+/* Cancel the safety animation immediately once JS picks a state. */
+html:is(.faded-wl-ready, .faded-wl-mode-list, .faded-wl-fallback) body #StoreTemplate :is(
+    .KFyvA5BJClc-,
+    .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+    .n5zwruAY98Q-,
+    .DFhzzTUhoEs-,
+    .PE-3oq-yIvg-
+) {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not(.faded-wl-ready):not(.faded-wl-mode-list):not(.faded-wl-fallback) body #StoreTemplate :is(
+        .KFyvA5BJClc-,
+        .KFyvA5BJClc- ~ :not(#faded-wl-shell):not(._9ATfP764qCw-),
+        .n5zwruAY98Q-,
+        .DFhzzTUhoEs-,
+        .PE-3oq-yIvg-
+    ) {
+        animation-duration: 0.01ms;
+    }
+}

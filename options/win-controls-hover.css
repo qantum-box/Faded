@@ -1,0 +1,15 @@
+/* Window controls: Hover only (theme settings -> "Elements"). */
+
+html:root:not(.faded-win-controls-show):not(.faded-win-controls-hide) {
+    --faded-win-controls: hover;
+}
+
+html:root:not(.faded-win-controls-show):not(.faded-win-controls-hide) .TitleBar .title-bar-actions.window-controls {
+    opacity: 0 !important;
+    transition: opacity calc(120ms * var(--faded-motion, 1)) ease-out;
+}
+
+html:root:not(.faded-win-controls-show):not(.faded-win-controls-hide) .TitleBar > .WindowControls:is(:hover, :focus-within) .title-bar-actions.window-controls,
+html:root:not(.faded-win-controls-show):not(.faded-win-controls-hide) .TitleBar .title-bar-actions.window-controls:is(:hover, :focus-within) {
+    opacity: 1 !important;
+}

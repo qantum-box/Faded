@@ -1,0 +1,138 @@
+/* ==========================================================================
+   color-mode-vars.css — Minimal Flat (Minimalist) 3-color CSS variable core.
+   Shared by popup.css, toast.css, overlay.css and color-mode.css so small
+   windows never pull in Library/Market/Friends/Settings/Inventory rules.
+   ========================================================================== */
+
+html:root:root.faded-color-flat,
+html.faded-color-flat.faded-market,
+html.faded-color-flat.faded-points,
+html.faded-color-flat.faded-newshub,
+html.faded-color-flat.faded-comm-wallpaper {
+    --faded-color-mode: flat;
+    --faded-bg-base: var(--faded-user-bg, #08080A) !important;
+    --faded-bg-deep: var(--faded-user-bg, #08080A) !important;
+    --faded-ink: var(--faded-user-fg, #F5F3F0) !important;
+    --faded-fg: var(--faded-user-fg, #F5F3F0) !important;
+    --gd-fade-static: 1;
+    --gd-accent-lock: 1;
+    --gd-blur: 0px;
+    --faded-community-profile-theme: 0;
+    --faded-flat-accent: var(--faded-user-accent, #8B7FF0);
+    --faded-flat-accent-bright: color-mix(in oklch, var(--faded-flat-accent) 78%, var(--faded-user-fg, #F5F3F0));
+    --faded-flat-on-accent: var(--faded-user-on-accent, #FFFAF5);
+    --faded-accent: var(--faded-flat-accent) !important;
+    --faded-accent-bright: var(--faded-flat-accent-bright) !important;
+    --faded-light-1: var(--faded-bg-base) !important;
+    --faded-light-2: var(--faded-bg-base) !important;
+    --faded-light-3: var(--faded-bg-base) !important;
+    --faded-bg-glow: var(--faded-bg-base) !important;
+    --faded-perf-spots: none !important;
+    --faded-bg-gradient: none !important;
+    --faded-play-fill-to: var(--faded-flat-accent) !important;
+    --faded-accent-fill: var(--faded-flat-accent) !important;
+    --faded-accent-fill-hover: var(--faded-flat-accent-bright) !important;
+    --faded-on-accent: var(--faded-flat-on-accent) !important;
+    --faded-accent-glow: var(--faded-transparent) !important;
+    --faded-accent-haze: var(--faded-transparent) !important;
+    --faded-play-glow: var(--faded-transparent) !important;
+    --faded-play-glow-pink: var(--faded-transparent) !important;
+    --faded-range-glow: var(--faded-transparent) !important;
+    --faded-banner-glow-soft: var(--faded-transparent) !important;
+    --faded-store-app-glow: none !important;
+    --faded-store-queue-glow: none !important;
+    --faded-explore-glow: none !important;
+    --faded-login-haze: none !important;
+    --faded-shadow-cta: none !important;
+    --faded-shadow-cta-hover: none !important;
+    --faded-shadow-play: none !important;
+    --faded-shadow-play-hover: none !important;
+    --faded-store-logo-shadow: none !important;
+    --faded-price-drop: none !important;
+    --faded-price-sale-drop: none !important;
+    --faded-banner-glow-shadow: none !important;
+    --faded-blur-cover-filter: opacity(0) !important;
+    --faded-blur-cover-neutral: opacity(0) !important;
+
+    --faded-profile-accent: var(--faded-bg-base) !important;
+    --faded-profile-accent-2: var(--faded-bg-base) !important;
+    --faded-profile-accent-mid: var(--faded-bg-base) !important;
+    --faded-live-accent: var(--faded-flat-accent) !important;
+    --faded-live-accent-bright: var(--faded-flat-accent-bright) !important;
+    --faded-live-light-1: var(--faded-bg-base) !important;
+    --faded-live-light-2: var(--faded-bg-base) !important;
+    --faded-live-light-3: var(--faded-bg-base) !important;
+    --faded-live-accent-fill: var(--faded-flat-accent) !important;
+    --faded-live-accent-fill-hover: var(--faded-flat-accent-bright) !important;
+    --faded-live-play-fill-to: var(--faded-flat-accent) !important;
+    --faded-live-on-accent: var(--faded-flat-on-accent) !important;
+
+    --fm-profile-1: var(--faded-bg-base) !important;
+    --fm-profile-2: var(--faded-bg-base) !important;
+    --fm-profile-3: var(--faded-bg-base) !important;
+    --fm-accent: var(--faded-flat-accent) !important;
+    --fm-accent-2: var(--faded-flat-accent) !important;
+    --fm-accent-soft: color-mix(in srgb, var(--faded-flat-accent) 14%, var(--faded-bg-raised)) !important;
+    --fm-popover-bg: var(--faded-bg-elevated) !important;
+    --fc-wp-1: var(--faded-bg-base) !important;
+    --fc-wp-2: var(--faded-bg-base) !important;
+    --fc-wp-3: var(--faded-bg-base) !important;
+    --nh-accent: var(--faded-flat-accent) !important;
+    --nh-accent-2: var(--faded-flat-accent) !important;
+    --nh-accent-mid: var(--faded-flat-accent) !important;
+    --pt-accent: var(--faded-flat-accent) !important;
+    --pt-accent-2: var(--faded-flat-accent) !important;
+    --pt-accent-mid: var(--faded-flat-accent) !important;
+
+    --gd-accent: var(--faded-flat-accent) !important;
+    --gd-accent-2: var(--faded-flat-accent) !important;
+    --gd-accent-mid: var(--faded-flat-accent) !important;
+    --gd-accent-ink: var(--faded-flat-on-accent) !important;
+    --gd-accent-fill: var(--faded-flat-accent) !important;
+    --gd-accent-run: var(--faded-flat-accent) !important;
+    --gd-glass: var(--faded-bg-elevated) !important;
+    --gd-card: var(--faded-bg-raised) !important;
+    --gd-glass-fill: var(--faded-bg-elevated) !important;
+    --gd-card-fill: var(--faded-bg-raised) !important;
+    --gd-ink: var(--faded-fg) !important;
+    --gd-ink-soft: var(--faded-fg-muted) !important;
+    --gd-ink-faint: var(--faded-fg-subtle) !important;
+    --gd-soft: var(--faded-surface) !important;
+    --gd-hover: var(--faded-surface-hover) !important;
+    --gd-field: var(--faded-bg-raised) !important;
+    --gd-line: var(--faded-border) !important;
+    --faded-fl-glass: var(--faded-bg-elevated) !important;
+    --faded-fl-glass-strong: var(--faded-bg-raised) !important;
+    --faded-fl-glass-soft: var(--faded-bg-base) !important;
+    --faded-fl-glass-blur: none !important;
+    --faded-fl-profile-blur: 0px !important;
+}
+
+/* Live Custom accent = Off in Flat (Minimalist) mode */
+html:root:root:root.faded-color-flat.faded-accent-off,
+html.faded-color-flat.faded-accent-off.faded-market,
+html.faded-color-flat.faded-accent-off.faded-points,
+html.faded-color-flat.faded-accent-off.faded-newshub,
+html.faded-color-flat.faded-accent-off.faded-comm-wallpaper {
+    --faded-custom-accent: 0;
+    --faded-flat-accent: color-mix(in srgb, var(--faded-user-fg, #F5F3F0) 76%, var(--faded-user-bg, #08080A)) !important;
+    --faded-flat-accent-bright: var(--faded-user-fg, #F5F3F0) !important;
+    --faded-flat-on-accent: var(--faded-user-bg, #08080A) !important;
+    --faded-accent-soft: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    --faded-accent-tint: rgb(from var(--faded-ink) r g b / 0.06) !important;
+    --faded-accent-ring: rgb(from var(--faded-ink) r g b / 0.35) !important;
+    --faded-border-accent: rgb(from var(--faded-ink) r g b / 0.22) !important;
+    --faded-accent-dim: var(--faded-bg-hover) !important;
+}
+
+/* Live Custom accent = On override in Flat (Minimalist) mode */
+html:root:root:root.faded-color-flat.faded-accent-on,
+html.faded-color-flat.faded-accent-on.faded-market,
+html.faded-color-flat.faded-accent-on.faded-points,
+html.faded-color-flat.faded-accent-on.faded-newshub,
+html.faded-color-flat.faded-accent-on.faded-comm-wallpaper {
+    --faded-custom-accent: 1;
+    --faded-flat-accent: var(--faded-user-accent, #8B7FF0) !important;
+    --faded-flat-accent-bright: color-mix(in oklch, var(--faded-user-accent, #8B7FF0) 78%, var(--faded-user-fg, #F5F3F0)) !important;
+    --faded-flat-on-accent: var(--faded-user-on-accent, #FFFAF5) !important;
+}

@@ -1,0 +1,13 @@
+/* Game banner focus: Left (theme settings -> "Library"). */
+
+html .AppDetailsMain .Header .TopCapsule .HeaderBackgroundImage,
+html .AppDetailsMain .Header .TopCapsule .ImgContainer {
+    height: clamp(460px, 50vh, 560px) !important;
+}
+
+html .AppDetailsMain .Header .TopCapsule .HeaderBackgroundImage img.ImgSrc,
+html .TopCapsule .HeaderBackgroundImage img {
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: left center !important;
+}

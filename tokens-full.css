@@ -1,0 +1,240 @@
+/* tokens-full.css — shared non-popup tokens across Client, Friends, Modal, WebKit, Login, Overlay. */
+
+:root {
+    --faded-bg-deep: var(--faded-preset-bg-deep, #030303);
+    --faded-bg-glow: var(--faded-preset-bg-glow, #0E0C0B);
+    --faded-bg-high: var(--faded-preset-bg-high, #262321);
+    --faded-card-top: rgb(from var(--faded-ink) r g b / 0.06);
+    --faded-card-bottom: rgb(from var(--faded-ink) r g b / 0.015);
+    --faded-player-track: rgb(from var(--faded-fg) r g b / 0.22);
+    --faded-player-buffer: rgb(from var(--faded-fg) r g b / 0.38);
+    --faded-fg-fade: rgb(from var(--faded-fg) r g b / 0.7);
+    --faded-accent-fill-hover: var(--faded-preset-accent-fill-hover, oklch(from var(--faded-accent) calc(l - 0.10) c h));
+    --faded-accent-spot: rgb(from var(--faded-accent) r g b / 0.06);
+    --faded-accent-none: rgb(from var(--faded-accent) r g b / 0);
+    --faded-accent-mid: color-mix(in oklab, var(--faded-accent) 55%, var(--faded-bg-base));
+    --faded-close-hover: #C42B1C;
+    --faded-ok-soft: rgb(from var(--faded-ok) r g b / 0.14);
+    --faded-ok-mid: color-mix(in oklab, var(--faded-ok) 50%, var(--faded-bg-base));
+    --faded-shadow-far: rgba(0, 0, 0, 0.2);
+    --faded-highlight-cta: rgb(from var(--faded-ink) r g b / 0.2);
+    --faded-shine: rgb(from var(--faded-ink) r g b / 0.22);
+    --faded-shine-edge: rgb(from var(--faded-ink) r g b / 0);
+    --faded-scrim: rgb(from var(--faded-bg-base) r g b / 0.75);
+    --faded-scrim-none: rgb(from var(--faded-bg-base) r g b / 0);
+    --faded-glare: rgb(from var(--faded-ink) r g b / 0.14);
+    --faded-perf-spots: radial-gradient(
+            calc(var(--faded-light-1-size) / 2 * var(--faded-perf-spot-spread))
+            calc(var(--faded-light-1-size) / var(--faded-light-aspect) / 2 * var(--faded-perf-spot-spread))
+            at calc(var(--faded-light-1-x) + var(--faded-light-1-size) / 2)
+               calc(var(--faded-light-1-y) + var(--faded-light-1-size) / var(--faded-light-aspect) / 2),
+            rgb(from var(--faded-light-1) r g b / var(--faded-light-1-opacity)) var(--faded-perf-spot-hold),
+            rgb(from var(--faded-light-1) r g b / calc(var(--faded-light-1-opacity) * 0.5)) var(--faded-perf-spot-half),
+            rgb(from var(--faded-light-1) r g b / 0) 100%),
+        radial-gradient(
+            calc(var(--faded-light-2-size) / 2 * var(--faded-perf-spot-spread))
+            calc(var(--faded-light-2-size) / var(--faded-light-aspect) / 2 * var(--faded-perf-spot-spread))
+            at calc(var(--faded-light-2-x) + var(--faded-light-2-size) / 2)
+               calc(var(--faded-light-2-y) + var(--faded-light-2-size) / var(--faded-light-aspect) / 2),
+            rgb(from var(--faded-light-2) r g b / var(--faded-light-2-opacity)) var(--faded-perf-spot-hold),
+            rgb(from var(--faded-light-2) r g b / calc(var(--faded-light-2-opacity) * 0.5)) var(--faded-perf-spot-half),
+            rgb(from var(--faded-light-2) r g b / 0) 100%),
+        radial-gradient(
+            calc(var(--faded-light-3-size) / 2 * var(--faded-perf-spot-spread))
+            calc(var(--faded-light-3-size) / var(--faded-light-aspect) / 2 * var(--faded-perf-spot-spread))
+            at calc(var(--faded-light-3-x) + var(--faded-light-3-size) / 2)
+               calc(var(--faded-light-3-y) + var(--faded-light-3-size) / var(--faded-light-aspect) / 2),
+            rgb(from var(--faded-light-3) r g b / var(--faded-light-3-opacity)) var(--faded-perf-spot-hold),
+            rgb(from var(--faded-light-3) r g b / calc(var(--faded-light-3-opacity) * 0.5)) var(--faded-perf-spot-half),
+            rgb(from var(--faded-light-3) r g b / 0) 100%);
+    --faded-loader-mask-on: #000;
+    --faded-loader-mask-rest: rgba(0, 0, 0, 0.3);
+    --faded-font-mono: "Geist Mono", "JetBrains Mono", "Cascadia Code", monospace;
+    --faded-font-display: var(--faded-font-ui);
+    --faded-font-heavy: var(--faded-font-ui);
+    --faded-text-h1: clamp(24px, 20px + 0.4vw, 28px);
+    --faded-text-h2: clamp(18px, 16px + 0.2vw, 20px);
+    --faded-weight-heavy: 800;
+    --faded-tracking-h1: -0.02em;
+    --faded-tracking-h2: -0.01em;
+    --faded-tracking-heavy: -0.02em;
+    --faded-text-heavy-title: 22px;
+    --faded-leading-body: 1.55;
+    --faded-text-gradient: linear-gradient(to bottom, var(--faded-fg), var(--faded-fg-fade));
+    --faded-radius-xs: 3px;
+    --faded-radius-xl: 16px;
+    --faded-indicator: 3px;
+    --faded-divider: linear-gradient(to right, var(--faded-transparent), var(--faded-border-strong), var(--faded-transparent));
+    --faded-shadow-card: 0 2px 20px var(--faded-shadow-near),
+        0 0 40px var(--faded-shadow-far);
+    --faded-shadow-card-hover: 0 8px 40px var(--faded-shadow-deep),
+        0 0 80px var(--faded-accent-haze);
+    --faded-shadow-cta-press: inset 0 var(--faded-hairline) 0 0 rgb(from var(--faded-ink) r g b / 0.12),
+        0 2px 6px rgba(0, 0, 0, 0.55);
+    --faded-shadow-secondary: var(--faded-highlight-top);
+    --faded-shadow-secondary-hover: 0 4px 14px -6px var(--faded-shadow-near),
+        var(--faded-highlight-top);
+    --faded-shadow-panel: 0 2px 20px var(--faded-shadow-near),
+        0 0 40px var(--faded-shadow-far);
+    --faded-shadow-cover: 0 4px 16px var(--faded-shadow-near);
+    --faded-shadow-cover-hover: 0 12px 28px var(--faded-shadow-deep);
+    --faded-card-bg: linear-gradient(to bottom, var(--faded-card-top), var(--faded-card-bottom));
+    --faded-card-accent-bg: linear-gradient(to bottom, var(--faded-accent-tint), var(--faded-card-bottom));
+    --faded-card-border-gradient: linear-gradient(to bottom, var(--faded-border-accent), var(--faded-transparent));
+    --faded-store-banner-shade: linear-gradient(270deg, var(--faded-scrim-none) 37%, var(--faded-bg-base) 81%);
+    --faded-player-blur: none;
+    --faded-player-inset: var(--faded-space-3);
+    --faded-player-track-height: 4px;
+    --faded-player-track-height-hover: 7px;
+    --faded-player-button: 30px;
+    --faded-split-fallback-delay: 6s;
+    --faded-home-shine-dur: 900ms;
+    --faded-slot-cascade: 70ms;
+    --faded-slot-wash: 700ms;
+    --faded-slot-wash-from: 0.2;
+    --faded-slot-rise: 18px;
+    --faded-slot-in: 600ms;
+    --faded-slot-in-delay: 120ms;
+    --faded-home-glare: linear-gradient(115deg, var(--faded-transparent) 35%, var(--faded-glare) 50%, var(--faded-transparent) 65%);
+    --faded-store-review-fade: linear-gradient(to bottom, var(--faded-transparent), var(--faded-bg-elevated));
+    --faded-spot-x: 50%;
+    --faded-spot-y: 0%;
+    --faded-spot-size: var(--faded-setting-spot-size, 160px);
+    --faded-shine-gradient: linear-gradient(
+        105deg,
+        var(--faded-shine-edge) 30%,
+        var(--faded-shine) 50%,
+        var(--faded-shine-edge) 70%
+    );
+    --faded-shadow-focus: 0 0 0 var(--faded-focus-gap) var(--faded-bg-base),
+        0 0 0 var(--faded-focus-ring) var(--faded-accent-ring);
+    --faded-ease-term: steps(2, end);
+    --faded-ease-ambient: ease-in-out;
+    --faded-dur-enter: 360ms;
+    --faded-lift-sm: -1px;
+    --faded-lift-md: -4px;
+    --faded-nudge: 2px;
+    --faded-press-scale: 0.98;
+    --faded-hold-scale: 0.96;
+    --faded-appear-scale: 0.97;
+    --faded-appear-shift: 12px;
+    --faded-stagger: 40ms;
+    --faded-disabled-opacity: 0.4;
+    --faded-shine-from: -100%;
+    --faded-shine-to: 100%;
+    --faded-space-5: 20px;
+    --faded-space-6: 24px;
+    --faded-panel-header: 34px;
+    --faded-dock-inset: var(--faded-space-4);
+    --faded-dock-clearance: calc(var(--faded-dock-size) + 2 * var(--faded-dock-inset));
+    --faded-millennium-sidebar-width: 420px;
+    --faded-blur-cover-opacity: 0.35;
+    --faded-blur-cover-filter: blur(16px) brightness(0.5) saturate(1.2);
+    --faded-blur-cover-neutral: blur(16px) grayscale(1) sepia(0.2) brightness(0.5);
+    --faded-genre-label-shadow: 0 1px 2px var(--faded-shadow-deep), 0 0 8px var(--faded-shadow-deep);
+    --faded-tint-accent: grayscale(1) sepia(1) saturate(2.4) hue-rotate(var(--faded-tint-hue)) brightness(0.95);
+    --faded-icon-community: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10.4 3.6h8.2a2.8 2.8 0 0 1 2.8 2.8v5a2.8 2.8 0 0 1-2.8 2.8h-1.1l-1.9 2.2v-2.2h-5.2a2.8 2.8 0 0 1-2.8-2.8v-5a2.8 2.8 0 0 1 2.8-2.8z' fill='url(%23g)' opacity='0.44'/%3E%3Cpath fill-rule='evenodd' d='M5.4 7.6h8.8a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-2.8 2.8H8.6l-3.2 2.5v-2.5h-.05A2.75 2.75 0 0 1 2.6 15.6v-5.2a2.8 2.8 0 0 1 2.8-2.8zm1.7 6.3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z' fill='url(%23g)'/%3E%3C/svg%3E");
+    --faded-menu-icon-box: 28px;
+    --faded-icon-menu-view: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='15' rx='3'/%3E%3Cpath d='M9 4.5v15'/%3E%3C/svg%3E");
+    --faded-icon-menu-friends: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16H7a2.5 2.5 0 0 1-2.5-2.5z'/%3E%3Cpath d='M9 9.5h6M9 12.5h3.5'/%3E%3C/svg%3E");
+    --faded-icon-menu-games: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 7h9a4.5 4.5 0 0 1 4.4 5.5l-.8 3.6a2.4 2.4 0 0 1-4 1.2L14 15.5h-4l-2.1 1.8a2.4 2.4 0 0 1-4-1.2l-.8-3.6A4.5 4.5 0 0 1 7.5 7z'/%3E%3Cpath d='M8 10v3M6.5 11.5h3'/%3E%3Cpath d='M15.5 10.5h.01M17 12.5h.01'/%3E%3C/svg%3E");
+    --faded-icon-menu-help: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M9.6 9.6a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.5'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+    --faded-icon-snooze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5a7 7 0 0 0 7.5 9.5A8 8 0 1 1 12 4.5z'/%3E%3Cpath d='M16 2.5h4l-4 4.5h4'/%3E%3C/svg%3E");
+    --faded-icon-mobile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='2.5' width='11' height='19' rx='3'/%3E%3Cpath d='M10.5 18h3'/%3E%3C/svg%3E");
+    --faded-status-icon-size: 12px;
+    --faded-window-icon-size: 10px;
+    --faded-window-button-width: 46px;
+    --faded-window-button-height: 32px;
+    --faded-icon-win-minimize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 5.5h10'/%3E%3C/svg%3E");
+    --faded-icon-win-maximize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1.75'/%3E%3C/svg%3E");
+    --faded-icon-win-restore: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1'%3E%3Crect x='.5' y='2.5' width='7' height='7' rx='1.5'/%3E%3Cpath d='M2.5 2.5V2A1.5 1.5 0 0 1 4 .5h4A1.5 1.5 0 0 1 9.5 2v4A1.5 1.5 0 0 1 8 7.5h-.5'/%3E%3C/svg%3E");
+    --faded-icon-win-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M.75.75l8.5 8.5M9.25.75l-8.5 8.5'/%3E%3C/svg%3E");
+    --faded-wordmark-text: "Faded";
+    --faded-wordmark-font: var(--faded-font-display);
+    --faded-wordmark-weight: var(--faded-weight-semibold);
+    --faded-wordmark-tracking: var(--faded-tracking-h2);
+    --faded-wordmark-pad: 0px;
+    --faded-menu-icon: 16px;
+    --faded-cardnav-card-rise: 36px;
+    --faded-cardnav-card-delay: 60ms;
+    --faded-cardnav-card-stagger: 44ms;
+    --faded-cardnav-link-icon: 11px;
+    --faded-dialog-rise: 14px;
+    --faded-dialog-delay: 52ms;
+    --faded-dialog-stagger: 38ms;
+    --faded-dialog-cell-stagger: 28ms;
+    --faded-dialog-cell-scale: 0.6;
+    --faded-dialog-settle: 520ms;
+    --faded-icon-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E");
+    --faded-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+    --faded-progress-height: 4px;
+    --faded-progress-fill: linear-gradient(to right, var(--faded-accent), var(--faded-accent-bright));
+    --faded-modal-topbar-opacity: 0.6;
+    --faded-modal-topbar: linear-gradient(to right, var(--faded-transparent), var(--faded-accent-bright) 50%, var(--faded-transparent));
+    --faded-dur-shimmer: 2.8s;
+    --faded-throbber-size: 40px;
+    --faded-throbber-width: 3px;
+    --faded-dur-spin: 0.9s;
+    --faded-shadow-event: var(--faded-highlight-top),
+        0 0 40px var(--faded-accent-haze),
+        0 8px 40px var(--faded-shadow-deep);
+    --faded-badge-pad-y: 2px;
+    --faded-sticky-fade: linear-gradient(to bottom,
+        var(--faded-transparent),
+        var(--faded-scrim) 30%,
+        var(--faded-scrim) 70%,
+        var(--faded-transparent));
+    --faded-banner-fade: linear-gradient(to bottom,
+        var(--faded-bg-elevated) 55%,
+        var(--faded-transparent));
+    --faded-banner-mask: linear-gradient(to bottom, var(--faded-bg-deep) 55%, var(--faded-transparent));
+    --faded-dot: 6px;
+    --faded-dur-pulse: 2.4s;
+    --faded-pulse-dim: 0.35;
+    --faded-bg-gradient: radial-gradient(
+        ellipse at top,
+        var(--faded-bg-glow) 0%,
+        var(--faded-bg-base) 50%,
+        var(--faded-bg-deep) 100%
+    );
+    --faded-light-aspect: 1.6;
+    --faded-light-1-size: clamp(900px, 70vw, 1920px);
+    --faded-light-1-x: 15vw;
+    --faded-light-1-y: clamp(-580px, -30vw, -220px);
+    --faded-light-1-opacity: 0.25;
+    --faded-light-2-size: clamp(640px, 50vw, 1440px);
+    --faded-light-2-x: -20vw;
+    --faded-light-2-y: 25vh;
+    --faded-light-2-opacity: 0.12;
+    --faded-light-3-size: clamp(580px, 45vw, 1300px);
+    --faded-light-3-x: 65vw;
+    --faded-light-3-y: 60vh;
+    --faded-light-3-opacity: 0.10;
+    --faded-perf-spot-spread: 1.5;
+    --faded-perf-spot-hold: 35%;
+    --faded-perf-spot-half: 70%;
+    --faded-z-lights: -2;
+    --faded-z-texture: -1;
+    --faded-pin-digits: 4;
+    --faded-pin-pitch: 44px;
+    --faded-pin-font-size: 28px;
+    --faded-pin-glyph: 0.6em;
+    --faded-pin-height: 60px;
+    --faded-pin-line-inset: 8px;
+    --faded-pin-line-bottom: 12px;
+    --faded-pin-line-width: 2px;
+    --faded-pin-cell: 48px;
+    --faded-pin-fallback-delay: 4s;
+    --faded-pin-gap: 12px;
+    --faded-pin-shadow-filled: inset 0 var(--faded-hairline) 0 0 var(--faded-highlight-cta),
+        0 2px 6px var(--faded-accent-haze);
+    --faded-pin-dot: 12px;
+    --faded-pin-rise: 8px;
+    --faded-pin-drop: 14px;
+    --faded-pin-fill-from: 0.2;
+    --faded-pin-caret-width: 2px;
+    --faded-pin-caret-height: 40%;
+    --faded-pin-blink: 1s;
+    --faded-pin-caret-glow: 0 0 8px var(--faded-accent-glow);
+    --faded-pin-shake: 4px;
+}

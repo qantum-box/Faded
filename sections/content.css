@@ -1,0 +1,681 @@
+/* ==========================================================================
+   sections/content.css — profile "Content": screenshots, artwork, videos,
+   Workshop items, collections (steamcommunity.com/(id|profiles)/…/
+   screenshots | images | videos | myworkshopfiles …).
+   Imported via webkit.css. Captured via CDP 2026-10-05, old markup,
+   readable classes and ids, Steam's strength is id + class (1,1,0) at most:
+     #BG_top_sharedfiles (.sharedfiles_header_ctn) — the header: #HeaderUserAvatar,
+       #HeaderUserBreadcrumbs = #HeaderUserInfoName a » .HeaderUserInfoSection a,
+       #FilterContainer — "Filter by game", "Show" (.favoritesRadioText);
+     .sharedfiles_tabs_ctn .sectionTabs .sectionTab[.active] — tabs;
+     #ScreenshotManagementControlsTop — the "Showing / sort /
+       visibility / Manage screenshots / Upload" strip;
+     .sharedfiles_filterselect > .sharedfiles_filterselect_activeoption —
+       dropdowns (a PNG arrow), the list — .popup_block >
+       .sharedfiles_filterselect_options.shadow_content > .option;
+     #image_wall .imageWallRow … a.profile_media_item > .imgWallItem — the wall
+       (image as background, a 1px black border).
+   Per-game shelves (.faded-shelves-list) are built by js/content-shelves.js.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The "Name » Screenshots" header: Steam has a gray-blue plate #3a3e4780
+   -------------------------------------------------------------------------- */
+
+html #BG_top_sharedfiles {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: min(clamp(948px, 49vw, 1520px), calc(100% - 32px)) !important;
+    margin-inline: auto !important;
+    padding: 12px;
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background:
+        radial-gradient(ellipse 55% 150% at 0% 0%, var(--faded-accent-tint), var(--faded-transparent) 68%),
+        linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.052), rgb(from var(--faded-ink) r g b / 0.018));
+    box-shadow:
+        0 20px 44px -26px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.085);
+    font-family: var(--faded-font-ui);
+}
+
+/* Avatar: Steam's status frame — a light-blue gradient */
+html #HeaderUserAvatar .playerAvatar {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-fg-subtle);
+}
+
+html #HeaderUserAvatar .playerAvatar.online {
+    background: var(--faded-accent-bright);
+}
+
+html #HeaderUserAvatar .playerAvatar.in-game {
+    background: var(--faded-ok);
+}
+
+html #HeaderUserAvatar .playerAvatar img:not(.profile_avatar_frame img) {
+    border-radius: calc(var(--faded-radius-md) - 1px);
+    background: var(--faded-bg-raised);
+}
+
+/* The profile item frame — as is, without the status backing */
+html #HeaderUserAvatar .playerAvatar:has(.profile_avatar_frame img) {
+    background: var(--faded-transparent);
+}
+
+html #HeaderUserAvatar .playerAvatar .profile_avatar_frame img {
+    border-radius: 0;
+    background: none;
+}
+
+/* The "Name » Screenshots" path: name — large, » — accent, section — light accent;
+   Steam's line under it is gray #4c4c4c — the Faded divider */
+html #BG_top_sharedfiles #HeaderUserBreadcrumbs {
+    border-color: transparent;
+}
+
+html #HeaderUserBreadcrumbs #HeaderUserInfoName a {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h1);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #HeaderUserBreadcrumbs #HeaderUserInfoName a:hover {
+    color: var(--faded-accent-bright);
+}
+
+html #HeaderUserBreadcrumbs .separatorArrows {
+    color: var(--faded-accent);
+}
+
+html #HeaderUserBreadcrumbs .HeaderUserInfoSection a {
+    color: var(--faded-accent-bright);
+    font-weight: var(--faded-weight-medium);
+}
+
+html #HeaderUserBreadcrumbs .HeaderUserInfoSection a:hover {
+    color: var(--faded-fg);
+}
+
+/* The selected game in the filter (#searchedForApp.profileAppFilter.searchedForTerm,
+   a click clears the filter): Steam has a green plate #68932f, text #d2ff96 —
+   an accent chip; Steam's PNG cross stays, muted */
+html .sharedfiles_header_ctn .profileAppFilter.searchedForTerm {
+    padding: var(--faded-space-1) var(--faded-space-3);
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background-color: var(--faded-accent-soft);
+    color: var(--faded-fg);
+    cursor: pointer;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .sharedfiles_header_ctn .profileAppFilter.searchedForTerm:hover {
+    background-color: var(--faded-accent-glow);
+}
+
+html .sharedfiles_header_ctn .profileAppFilter.searchedForTerm .searchedForTermImage {
+    margin-left: var(--faded-space-1);
+    vertical-align: middle;
+    opacity: 0.6;
+}
+
+/* The "Filter by game:", "Show:" labels and radio buttons */
+html #FilterContainer .sharedfiles_usercontrols_label {
+    color: var(--faded-fg-subtle);
+}
+
+html #FilterContainer .favoritesRadioText {
+    color: var(--faded-fg-muted);
+}
+
+html #FilterContainer .favoritesRadio {
+    accent-color: var(--faded-accent);
+    margin: 0 6px 0 12px !important;
+    vertical-align: middle;
+}
+
+/* --------------------------------------------------------------------------
+   The "Screenshots / Artwork / Videos / …" tabs: inactive ones muted,
+   the active one — an accent line (sections/community.css), hover — lighter
+   -------------------------------------------------------------------------- */
+
+html .sharedfiles_tabs_ctn .sectionTabs .sectionTab {
+    color: var(--faded-fg-muted);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .sharedfiles_tabs_ctn .sectionTabs .sectionTab:hover,
+html .sharedfiles_tabs_ctn .sectionTabs .sectionTab.active {
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   The management strip: Steam has black 0.3 without rounding
+   -------------------------------------------------------------------------- */
+
+html :is(#image_wall, #video_wall) #ScreenshotManagementControlsTop {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background: linear-gradient(160deg, rgb(from var(--faded-ink) r g b / 0.048), rgb(from var(--faded-ink) r g b / 0.016));
+    box-shadow:
+        0 14px 32px -20px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.075);
+    font-family: var(--faded-font-ui);
+}
+
+html :is(#image_wall, #video_wall) #ScreenshotManagementControlsTop .ScreenshotManagementLabel {
+    color: var(--faded-fg-subtle);
+}
+
+html :is(#image_wall, #video_wall) .AdditionalSharedFilesControls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html :is(#image_wall, #video_wall) .AdditionalSharedFilesControls :is(#ScreenshotManagementToggle, #ScreenshotUploadLink) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 30px !important;
+    padding: 0 14px !important;
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background: rgb(from var(--faded-ink) r g b / 0.058);
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html :is(#image_wall, #video_wall) .AdditionalSharedFilesControls :is(#ScreenshotManagementToggle, #ScreenshotUploadLink):hover {
+    border-color: transparent;
+    background: rgb(from var(--faded-ink) r g b / 0.11);
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Dropdowns (game, view, sort, visibility): 30px smoked-glass pills matching right buttons
+   -------------------------------------------------------------------------- */
+
+html #mainContents_sharedfiles div.sharedfiles_filterselect {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 30px !important;
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-size: 12.5px;
+    transition:
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #mainContents_sharedfiles div.sharedfiles_filterselect:hover {
+    border-color: transparent;
+    background: rgb(from var(--faded-ink) r g b / 0.095);
+}
+
+html #mainContents_sharedfiles div.sharedfiles_filterselect div.sharedfiles_filterselect_activeoption {
+    position: relative;
+    line-height: 28px !important;
+    padding-right: calc(var(--faded-chevron-size) + var(--faded-space-3));
+    padding-left: 12px !important;
+    background: var(--faded-transparent);
+    color: var(--faded-fg-muted);
+}
+
+html #mainContents_sharedfiles div.sharedfiles_filterselect div.sharedfiles_filterselect_activeoption::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--faded-space-2);
+    width: var(--faded-chevron-size);
+    height: var(--faded-chevron-size);
+    background-color: currentColor;
+    -webkit-mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    transform: translateY(-50%);
+}
+
+html #mainContents_sharedfiles div.sharedfiles_filterselect:hover div.sharedfiles_filterselect_activeoption {
+    color: var(--faded-fg);
+}
+
+/* The list: Steam's PNG shadows hidden, the plate is an Faded menu */
+html #mainContents_sharedfiles .popup_block :is(.shadow_left, .shadow_right, .shadow_bl, .shadow_bottom, .shadow_br) {
+    display: none;
+}
+
+html #mainContents_sharedfiles .popup_block .sharedfiles_filterselect_options {
+    overflow: hidden auto;
+    padding: var(--faded-space-1);
+    border: none;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-surface-translucent);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html #mainContents_sharedfiles .popup_block .sharedfiles_filterselect_options div.option {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-transparent);
+    color: var(--faded-fg-muted);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html #mainContents_sharedfiles .popup_block .sharedfiles_filterselect_options div.option:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html #mainContents_sharedfiles .popup_block .sharedfiles_filterselect_options input[type="text"] {
+    border: none;
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-bg-raised);
+    box-shadow: none;
+    color: var(--faded-fg);
+}
+
+/* The game list under the search field: Steam has light-blue #79a1db lines above and below;
+   the PNG magnifier next to the field is unnecessary */
+html #mainContents_sharedfiles .popup_block div#sharedfiles_filterselect_app_filterable {
+    border-color: transparent;
+}
+
+html #mainContents_sharedfiles .popup_block #sharedfiles_filterselect_search_img {
+    display: none;
+}
+
+html #mainContents_sharedfiles .popup_block .sharedfiles_filterselect_options input[type="text"]:focus {
+    border-color: transparent;
+    box-shadow: var(--faded-shadow-input-focus);
+    outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Steam's wall (filtered by game, "Manage screenshots"): rounded
+   cards instead of a 1px black border
+   -------------------------------------------------------------------------- */
+
+html #image_wall .profile_media_item .imgWallItem {
+    overflow: hidden;
+    border-color: transparent;
+    border-radius: var(--faded-radius-lg);
+    background-color: var(--faded-bg-raised);
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html #image_wall .profile_media_item:hover .imgWallItem {
+    box-shadow: var(--faded-shadow-card-hover);
+    transform: translateY(calc(-1 * var(--faded-lift-sm)));
+}
+
+/* Empty ("No matching videos found."): Steam has a black 0.4 plate
+   without rounding — a quiet Faded card */
+html #BatchScreenshotManagement #NoItemsContainer {
+    border: var(--faded-hairline) dashed var(--faded-border-strong);
+    border-radius: var(--faded-radius-xl);
+    background-color: var(--faded-surface);
+    color: var(--faded-fg-subtle);
+}
+
+/* The hover caption (.imgWallHover > .imgWallHoverBottom >
+   .imgWallHoverDescription > q — the artwork / screenshot title):
+   Steam has light-blue #7cc5fb text right on the image — light text
+   on a darkening at the bottom */
+html #image_wall .imgWallHover .imgWallHoverBottom {
+    background: linear-gradient(to top, var(--faded-scrim), var(--faded-scrim-none));
+}
+
+html #image_wall .imgWallHover .imgWallHoverDescription q {
+    color: var(--faded-fg);
+}
+
+/* ==========================================================================
+   Per-game shelves (js/content-shelves.js): while they exist, Steam's wall is hidden
+   ========================================================================== */
+
+html.faded-shelves #image_wall #BatchScreenshotManagement,
+html.faded-shelves #image_wall #action_wait,
+html.faded-shelves #image_wall #BackToTop,
+html:not(.faded-shelves) .faded-shelves-list {
+    display: none;
+}
+
+/* Before the script decides, Steam's wall isn't shown — it flashed and then got
+   replaced by the shelves (author 2026-10-12). The script sets .faded-shelves or
+   .faded-shelves-off; no script — the wall fades in after --faded-shelves-fallback-delay */
+@keyframes faded-shelves-fallback {
+    to { opacity: 1; }
+}
+
+/* Only the Screenshots tab — Artwork has the same wall and no script */
+html.faded-screenshots-active:not(.faded-shelves, .faded-shelves-off) #image_wall #BatchScreenshotManagement {
+    opacity: 0;
+    animation: faded-shelves-fallback var(--faded-dur-base) var(--faded-ease) var(--faded-shelves-fallback-delay) forwards;
+}
+
+/* "Showing: wall / grid" — doesn't apply to shelves */
+html.faded-shelves #image_wall #ScreenshotManagementControlsTop :is(.ScreenshotManagementLabel, .ScreenshotManagementLabel + div) {
+    display: none;
+}
+
+.faded-shelves-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--faded-space-6);
+    margin-top: var(--faded-space-5);
+    padding-bottom: var(--faded-space-8);
+}
+
+.faded-shelf {
+    position: relative;
+    animation: faded-shelf-in var(--faded-dur-enter) var(--faded-ease) both;
+}
+
+@keyframes faded-shelf-in {
+    from { opacity: 0; transform: translateY(var(--faded-appear-shift)); }
+}
+
+/* Shelf header: icon + game title (a link to the filter), arrows on the right */
+.faded-shelf-head {
+    display: flex;
+    align-items: center;
+    gap: var(--faded-space-3);
+    margin-bottom: var(--faded-space-3);
+}
+
+.faded-shelf-title {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--faded-space-3);
+    min-width: 0;
+    color: var(--faded-fg);
+    text-decoration: none;
+}
+
+.faded-shelf-icon {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    width: var(--faded-shelf-icon);
+    height: var(--faded-shelf-icon);
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-bg-raised);
+    box-shadow: var(--faded-shadow-cover);
+}
+
+/* The first letter of the title — while the icon loads or if there is none */
+.faded-shelf-icon::before {
+    content: attr(data-letter);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-body);
+    font-weight: var(--faded-weight-semibold);
+}
+
+.faded-shelf-icon-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--faded-dur-base) var(--faded-ease);
+}
+
+.faded-shelf-icon.is-ready .faded-shelf-icon-img {
+    opacity: 1;
+}
+
+.faded-shelf-name {
+    overflow: hidden;
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-h3);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+.faded-shelf-title:hover .faded-shelf-name {
+    color: var(--faded-accent-bright);
+}
+
+/* Carousel arrows: appear when there is somewhere to scroll */
+.faded-shelf-nav {
+    display: flex;
+    flex: none;
+    gap: var(--faded-space-1);
+}
+
+.faded-shelf-arrow {
+    position: relative;
+    width: var(--faded-shelf-arrow);
+    height: var(--faded-shelf-arrow);
+    padding: 0;
+    border: none;
+    border-radius: var(--faded-radius-full);
+    background: rgb(from var(--faded-ink) r g b / 0.055);
+    color: var(--faded-fg-muted);
+    cursor: pointer;
+    opacity: var(--faded-disabled-opacity);
+    pointer-events: none;
+    transition:
+        opacity var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+.faded-shelf-arrow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--faded-chevron-size);
+    height: var(--faded-chevron-size);
+    background-color: currentColor;
+    -webkit-mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+}
+
+.faded-shelf-prev::before { transform: rotate(90deg); }
+.faded-shelf-next::before { transform: rotate(-90deg); }
+
+.faded-shelf.can-prev .faded-shelf-prev,
+.faded-shelf.can-next .faded-shelf-next {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.faded-shelf-arrow:hover {
+    border-color: transparent;
+    background: var(--faded-accent-soft);
+    color: var(--faded-fg);
+}
+
+.faded-shelf-arrow:focus-visible {
+    outline: none;
+    box-shadow: var(--faded-shadow-focus);
+}
+
+/* The strip: horizontal scrolling snapping to cards, fading edges */
+.faded-shelf-track {
+    display: flex;
+    gap: var(--faded-space-3);
+    overflow: auto hidden;
+    height: var(--faded-shot-height);
+    padding: var(--faded-space-2) var(--faded-space-1);
+    margin: calc(-1 * var(--faded-space-2)) calc(-1 * var(--faded-space-1));
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--faded-space-1);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.faded-shelf-track::-webkit-scrollbar {
+    display: none;
+}
+
+.faded-shelf.can-next .faded-shelf-track {
+    -webkit-mask: linear-gradient(to right, #000 calc(100% - var(--faded-space-8)), transparent);
+    mask: linear-gradient(to right, #000 calc(100% - var(--faded-space-8)), transparent);
+}
+
+.faded-shelf.can-prev .faded-shelf-track {
+    -webkit-mask: linear-gradient(to left, #000 calc(100% - var(--faded-space-8)), transparent);
+    mask: linear-gradient(to left, #000 calc(100% - var(--faded-space-8)), transparent);
+}
+
+.faded-shelf.can-prev.can-next .faded-shelf-track {
+    -webkit-mask: linear-gradient(to right, transparent, #000 var(--faded-space-8), #000 calc(100% - var(--faded-space-8)), transparent);
+    mask: linear-gradient(to right, transparent, #000 var(--faded-space-8), #000 calc(100% - var(--faded-space-8)), transparent);
+}
+
+/* A screenshot card: rounded smoked-glass edge, width follows frame proportions */
+.faded-shot {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    height: 100%;
+    aspect-ratio: var(--faded-shot-aspect, 16 / 9);
+    border-radius: var(--faded-radius-lg);
+    background: rgb(from var(--faded-ink) r g b / 0.04);
+    box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+    scroll-snap-align: start;
+    transition:
+        transform var(--faded-dur-base) var(--faded-ease),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+.faded-shot-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition:
+        opacity var(--faded-dur-base) var(--faded-ease),
+        transform var(--faded-dur-enter) var(--faded-ease);
+}
+
+.faded-shot.is-ready .faded-shot-img {
+    opacity: 1;
+}
+
+a.faded-shot:hover {
+    box-shadow: var(--faded-shadow-card-hover);
+    transform: translateY(calc(-1 * var(--faded-lift-sm)));
+}
+
+a.faded-shot:hover .faded-shot-img {
+    transform: scale(1.03);
+}
+
+a.faded-shot:focus-visible {
+    outline: none;
+    box-shadow: var(--faded-shadow-focus);
+}
+
+/* A placeholder while Steam serves the game page: compositor-only transform shimmer */
+.faded-shot-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--faded-bg-raised);
+}
+
+.faded-shot-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, var(--faded-transparent) 20%, var(--faded-surface-hover) 50%, var(--faded-transparent) 80%);
+    transform: translateX(-100%);
+    animation: faded-shot-shimmer var(--faded-dur-shimmer) linear infinite;
+    pointer-events: none;
+}
+
+@keyframes faded-shot-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faded-shot-skeleton::after {
+        animation: none;
+        display: none;
+    }
+}
+
+/* "All screenshots of the game" — the last arrow card */
+.faded-shot-more {
+    display: grid;
+    aspect-ratio: auto;
+    width: var(--faded-shot-more-width);
+    place-items: center;
+    color: var(--faded-fg-muted);
+}
+
+.faded-shot-more-icon {
+    width: var(--faded-shelf-arrow);
+    height: var(--faded-shelf-arrow);
+    border-radius: var(--faded-radius-full);
+    background: var(--faded-accent-soft);
+    box-shadow: none;
+    position: relative;
+}
+
+.faded-shot-more-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--faded-chevron-size);
+    height: var(--faded-chevron-size);
+    background-color: var(--faded-accent-bright);
+    -webkit-mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    mask: var(--faded-icon-chevron-down) center / contain no-repeat;
+    transform: rotate(-90deg);
+}
+
+/* No screenshots (deleted / hidden) or Steam didn't respond — the shelf isn't shown */
+.faded-shelf.is-empty,
+.faded-shelf.is-error {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faded-shelf,
+    .faded-shot-skeleton {
+        animation: none;
+    }
+}

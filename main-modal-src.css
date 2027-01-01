@@ -1,0 +1,33 @@
+/* ==========================================================================
+   main-modal-src.css — clean source entry point for .ModalDialogPopup (including
+   Shift+Tab Overlay sub-windows via sections/overlay.css).
+   Excludes Library (faded-library.css, library.css, downloads.css), Friends
+   List (112 KB, 36 blurs), Store (sections/store.css with root :has()),
+   and 157 KB selectors.css. Compiled to main-modal.css by
+   tools/build-fast-css.mjs.
+   ========================================================================== */
+
+@import url("./colors.css");
+@import url("./dynamic-accent.css");
+@import url("./color-mode.css");
+@import url("./tokens.css");
+@import url("./tokens-full.css");
+@import url("./base.css");
+@import url("./background.css");
+
+@import url("./components/button.css");
+@import url("./components/card.css");
+@import url("./components/panel.css");
+@import url("./components/status.css");
+@import url("./components/input.css");
+@import url("./components/menu.css");
+@import url("./components/progress.css");
+@import url("./components/window.css");
+@import url("./components/hero-editor.css");
+
+@import url("./sections/client-dialogs.css");
+@import url("./sections/settings.css");
+@import url("./sections/millennium.css");
+@import url("./sections/plugins.css");
+@import url("./sections/overlay.css");
+@import url("./selectors-popup.css");

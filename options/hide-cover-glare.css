@@ -1,0 +1,9 @@
+/* Library cover glare: Hide (theme settings -> "Library"). */
+
+html:root {
+    --faded-cover-glare-display: none;
+}
+
+html .LibraryItemBox .LibraryItemBoxShine {
+    display: none !important;
+}

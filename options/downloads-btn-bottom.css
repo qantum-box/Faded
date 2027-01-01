@@ -1,0 +1,5 @@
+/* Downloads button: Bottom bar only */
+html:root {
+    --faded-top-downloads-display: none;
+    --faded-bottom-downloads-display: flex;
+}

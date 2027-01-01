@@ -1,0 +1,939 @@
+/* ==========================================================================
+   community-profile.css — the profile page (steamcommunity.com/id/…/ and
+   /profiles/…/), imported through webkit.css.
+
+   Steam's own profile is a bright template tinted by the user's profile theme
+   (blue / purple header, 30 % black plates, a blue-to-purple gradient on every
+   showcase header, 2–3 px corners). Here it gets the same material as the rest
+   of the theme: a near-black page, cards with a hairline and 12 px corners,
+   file-panel-style headers, accent-only highlights. The user's profile
+   background art and the theme's tint stay as the user equipped them.
+
+   Classes are readable, captured via CDP 2026-10-23:
+     .profile_page.has_profile_background
+       .profile_header_bg > .profile_header_bg_texture > .profile_header
+       .profile_content > .profile_content_inner
+         .profile_leftcol  — showcases: .profile_customization
+                             (.profile_customization_header, _area, .showcase_content_bg)
+         .profile_rightcol — level, awards, badges, counts, friends, groups
+   Steam's strength is (0,1,0)…(0,3,0); ours start with html .profile_page.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Page colours
+
+   --faded-profile-text: light pink, the text colour of the whole profile page
+   Status colours (online / in game) and the accent hover stay.
+   -------------------------------------------------------------------------- */
+
+/* The colours come from the user's own profile theme (Game Profile): Steam
+   tints the header and content (rgba purple / blue) and the showcase headers
+   (a gradient) per theme — those are left alone so the page matches the
+   equipped theme; only shape, type and edges follow Faded. */
+
+/* --------------------------------------------------------------------------
+   Seamless Profile Wallpaper Framing
+   Keeps full-bleed wallpaper aligned to the WebKit viewport (top: 0, 100% width)
+   with zero -82px crop, zero scrollbar shift, and a soft top-edge dissolve
+   mask melting directly into the main window's atmospheric TopBar canvas.
+   -------------------------------------------------------------------------- */
+
+html.faded-profile-seamless {
+    background-color: var(--faded-bg-deep, #050608) !important;
+}
+
+html.faded-profile-seamless::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-color: var(--faded-bg-deep, #050608);
+    background-image:
+        radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 26%, transparent) 0%, transparent 72%),
+        radial-gradient(ellipse 72% max(520px, 48vh) at 88% calc(max(280px, 26vh) - var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--gd-accent-2, var(--gd-accent, var(--faded-accent))) 16%, transparent) 0%, transparent 74%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 15%, var(--faded-bg-deep, #050608)) 0px,
+            color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 9%, var(--faded-bg-deep, #050608)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
+            var(--faded-bg-deep, #050608) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+html.faded-has-global-header {
+    --faded-topbar-h: 0px !important;
+}
+
+html.faded-profile-seamless.faded-profile-static::before,
+html.faded-profile-seamless.faded-profile-animated::before {
+    content: "" !important;
+    position: fixed !important;
+    top: calc(-1 * var(--faded-topbar-h, 82px)) !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    height: calc(100vh + var(--faded-topbar-h, 82px)) !important;
+    min-height: calc(100vh + var(--faded-topbar-h, 82px)) !important;
+    z-index: -1 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    transform: none !important;
+    background-color: transparent !important;
+    background-image: var(--faded-profile-bg-img, none) !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+}
+
+html.faded-profile-seamless.faded-profile-static :is(
+    body.has_profile_background,
+    .responsive_page_frame,
+    .responsive_page_content,
+    .responsive_page_template_content,
+    .profile_page.has_profile_background,
+    .profile_background_image_content,
+    .profile_background_holder_content
+) {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-profile-seamless.faded-profile-animated :is(
+    body.has_profile_background,
+    .responsive_page_frame,
+    .responsive_page_content,
+    .responsive_page_template_content,
+    .profile_page.has_profile_background
+) {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html.faded-profile-seamless.faded-profile-animated .profile_animated_background {
+    position: fixed !important;
+    top: calc(-1 * var(--faded-topbar-h, 82px)) !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 100vw !important;
+    height: calc(100vh + var(--faded-topbar-h, 82px)) !important;
+    min-width: 100vw !important;
+    min-height: calc(100vh + var(--faded-topbar-h, 82px)) !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+
+html.faded-profile-seamless.faded-profile-animated .profile_animated_background :is(video, img) {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    transform: none !important;
+}
+
+html.faded-profile-seamless.faded-profile-cutout {
+    background-image:
+        radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 22%, transparent) 0%, transparent 72%),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 12%, var(--faded-bg-deep, #050608)) 0px,
+            var(--faded-bg-deep, #050608) max(540px, 50vh));
+    background-repeat: no-repeat;
+}
+
+html.faded-profile-seamless.faded-profile-cutout:is(.faded-profile-static, .faded-profile-animated)::before,
+html.faded-profile-seamless.faded-profile-animated.faded-profile-cutout .profile_animated_background :is(video, img) {
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 0px,
+        #000 calc(50% - var(--faded-cut-out, 26.25%)),
+        transparent calc(50% - var(--faded-cut-in, 24%)),
+        transparent calc(50% + var(--faded-cut-in, 24%)),
+        #000 calc(50% + var(--faded-cut-out, 26.25%)),
+        #000 100%
+    ) !important;
+    mask-image: linear-gradient(
+        90deg,
+        #000 0px,
+        #000 calc(50% - var(--faded-cut-out, 26.25%)),
+        transparent calc(50% - var(--faded-cut-in, 24%)),
+        transparent calc(50% + var(--faded-cut-in, 24%)),
+        #000 calc(50% + var(--faded-cut-out, 26.25%)),
+        #000 100%
+    ) !important;
+}
+
+html.faded-profile-seamless.faded-profile-animated div.profile_page.has_profile_background > :not(.profile_animated_background) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Keep profile header & its action dropdowns strictly above .profile_content / .profile_rightcol */
+html .profile_page .profile_header_bg {
+    position: relative !important;
+    z-index: 30 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html .profile_page :is(
+    .profile_header_bg_texture,
+    .profile_header,
+    .profile_header_content,
+    .profile_header_centered_persona,
+    .profile_header_badgeinfo,
+    .profile_header_actions
+) {
+    overflow: visible !important;
+}
+
+html .profile_page .profile_content {
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+html .profile_page :is(
+    #profile_action_dropdown,
+    .profile_menu_dropdown,
+    .profile_header .popup_block_new,
+    .profile_header_actions .popup_block_new
+) {
+    z-index: 200 !important;
+    overflow: hidden !important;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.12) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(
+        155deg,
+        color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 10%, rgb(14 16 22 / 0.96)),
+        rgb(10 12 18 / 0.98)
+    ) !important;
+    box-shadow: var(--faded-shadow-menu) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html .profile_page :is(#profile_action_dropdown, .profile_menu_dropdown, .profile_header .popup_block_new) .popup_body.popup_menu {
+    padding: 6px !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html .profile_page :is(#profile_action_dropdown, .profile_menu_dropdown, .profile_header .popup_block_new) .popup_menu_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px !important;
+    padding: 7px 10px !important;
+    color: rgb(from var(--faded-ink) r g b / 0.92) !important;
+    font-family: var(--faded-font-ui) !important;
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover), color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .profile_page :is(#profile_action_dropdown, .profile_menu_dropdown, .profile_header .popup_block_new) .popup_menu_item img {
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+}
+
+html .profile_page :is(#profile_action_dropdown, .profile_menu_dropdown, .profile_header .popup_block_new) .popup_menu_item:hover {
+    background: rgb(from var(--faded-ink) r g b / 0.10) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Cards — every plate on the page
+   -------------------------------------------------------------------------- */
+
+html .profile_page :is(
+    .profile_rightcol,
+    .profile_customization,
+    .profile_comment_area,
+    .profile_header_badge,
+    .recent_game,
+    .profile_ban_status_cont
+) {
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    box-shadow: var(--faded-highlight-top);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Disable Valve's live blur(20px) on scrolling profile surfaces for smooth 60/144fps scrolling */
+html .profile_page :is(
+    .profile_header_bg,
+    .profile_header_bg_texture,
+    .profile_content,
+    .showcase_content_bg
+) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html .profile_page .profile_customization {
+    overflow: hidden;
+    border-radius: var(--faded-radius-xl);
+}
+
+html .profile_page .profile_customization .profile_customization_block {
+    padding: var(--faded-space-2);
+}
+
+/* The page's inner blocks (stat rows, game rows, comments) sit one level
+   deeper than the card — concentric radius: outer r - 8px padding */
+html .profile_page .showcase_content_bg {
+    padding: var(--faded-space-2);
+    border-radius: max(4px, calc(var(--faded-radius-xl) - var(--faded-space-2)));
+}
+
+html .profile_page .profile_comment_area .commentthread_area {
+    padding: var(--faded-space-3);
+}
+
+html .profile_page .profile_comment_area .commentthread_comment_container {
+    border-radius: var(--faded-radius-md);
+}
+
+html .profile_page .recent_game {
+    padding: var(--faded-space-2);
+    border-radius: var(--faded-radius-xl);
+}
+
+html .profile_page .profile_customization .showcase_content_bg {
+    border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Headers — Faded type and edge, the theme's own gradient
+   -------------------------------------------------------------------------- */
+
+html .profile_page :is(.profile_customization_header, .profile_recentgame_header, .profile_friends.title_bar) {
+    border-bottom: none;
+    color: var(--faded-profile-text);
+    font-family: var(--faded-font-ui);
+    font-size: var(--faded-text-label);
+    font-weight: var(--faded-weight-medium, 500);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+}
+
+html .profile_page :is(.profile_customization_header, .profile_recentgame_header) :is(a, span) {
+    color: inherit;
+}
+
+html .profile_page .profile_customization_header .whiteLink:hover,
+html .profile_page .profile_recentgame_header a:hover {
+    color: var(--faded-profile-text);
+}
+
+/* --------------------------------------------------------------------------
+   Name block
+   -------------------------------------------------------------------------- */
+
+html .profile_page .persona_name,
+html .profile_page .persona_name .actual_persona_name {
+    color: var(--faded-profile-text);
+    font-family: var(--faded-font-ui);
+    letter-spacing: var(--faded-tracking-h1);
+}
+
+html .profile_page :is(.header_real_name, .profile_summary, .profile_header_summary) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .profile_summary a,
+html .profile_page .profile_header_summary a,
+html .profile_page .header_real_name a {
+    color: var(--faded-accent-bright);
+}
+
+/* Avatar — rounded like the avatars elsewhere; the equipped frame is left alone */
+html .profile_page .playerAvatarAutoSizeInner > img:not(.profile_avatar_frame img),
+html .profile_page .playerAvatar img:not(.profile_avatar_frame img) {
+    border-radius: var(--faded-radius-md);
+}
+
+html .profile_page .playerAvatar:has(.profile_avatar_frame img) img:not(.profile_avatar_frame img) {
+    border-radius: 0;
+}
+
+html .profile_page .profile_in_game.in-game .profile_in_game_header { color: var(--faded-ok); }
+html .profile_page .profile_in_game.online .profile_in_game_header { color: #57cbde; }
+html .profile_page .profile_in_game.offline .profile_in_game_header { color: var(--faded-fg-subtle); }
+html .profile_page .profile_in_game_name { color: var(--faded-profile-text); }
+html .profile_page .playerAvatar.online { --faded-profile-ring: var(--faded-accent-bright); }
+
+/* --------------------------------------------------------------------------
+   Buttons — Edit Profile, View more info, "Add friend"…
+   -------------------------------------------------------------------------- */
+
+html .profile_page :is(.btn_profile_action, .btn_green_white_innerfade, .btn_darkblue_white_innerfade) {
+    border: 1px solid color-mix(in srgb, var(--btn-outline, var(--faded-ink)) 42%, transparent);
+    border-radius: var(--faded-radius-md);
+    background: var(--btn-background, var(--faded-surface));
+    box-shadow: none;
+    color: var(--faded-profile-text);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .profile_page :is(.btn_profile_action, .btn_green_white_innerfade, .btn_darkblue_white_innerfade):hover {
+    border-color: color-mix(in srgb, var(--btn-outline, var(--faded-ink)) 62%, transparent);
+    background: var(--btn-background-hover, var(--faded-surface-hover));
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .btn_profile_action > span {
+    background: transparent !important;
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Right column — level, awards, badges, counts, friends, groups
+   -------------------------------------------------------------------------- */
+
+html .profile_page .profile_rightcol {
+    overflow: hidden;
+    padding: 10px;
+    color: var(--faded-profile-text);
+}
+
+html .profile_page :is(.profile_badges, .profile_awards, .profile_group_links, .profile_item_links, .profile_friend_links) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page :is(.profile_awards, .profile_badges) .profile_count_link_preview {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: auto !important;
+    line-height: normal !important;
+    overflow: visible !important;
+}
+
+html .profile_page :is(.profile_awards, .profile_badges) .profile_count_link_preview > [style*="clear"] {
+    display: none !important;
+}
+
+html .profile_page :is(.profile_awards, .profile_badges) .profile_badges_badge {
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    flex: 0 0 52px !important;
+}
+
+html .profile_page .profile_awards .profile_badges_badge img.award_icon,
+html .profile_page .profile_badges .profile_badges_badge img {
+    width: 48px !important;
+    height: 48px !important;
+    object-fit: contain !important;
+}
+
+html .profile_page :is(.profile_count_link a, .profile_count_link_preview) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .profile_count_link a:hover {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .profile_count_link_total {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+html .profile_page :is(.profile_xp_block_xp, .profile_xp_block_remaining) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .profile_xp_block_xp .value,
+html .profile_page .profile_xp_block_level {
+    color: var(--faded-profile-text);
+}
+
+
+
+/* Friends / favourites list rows */
+html .profile_page :is(.friendBlock, .profile_friend_block, .profile_topfriends .friendBlock) {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .profile_page :is(.friendBlock, .profile_topfriends .friendBlock):hover {
+    background-color: var(--faded-surface-hover);
+}
+
+html .profile_page .friendBlockLinkOverlay { border-radius: var(--faded-radius-lg); }
+html .profile_page .friend_block_v2 { border-radius: var(--faded-radius-lg); }
+html .profile_page :is(.friendBlock, .profile_friend_block, .profile_topfriends .friendBlock) .playerAvatar {
+    border-radius: var(--faded-radius-md);
+}
+html .profile_page :is(.friendBlock, .profile_friend_block, .profile_topfriends .friendBlock) .playerAvatar img:not(.profile_avatar_frame img) {
+    border-radius: var(--faded-radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   Showcases — game collector, favourite group, recent activity, badges
+   -------------------------------------------------------------------------- */
+
+html .profile_page .showcase_stat {
+    color: var(--faded-profile-text);
+    font-family: var(--faded-font-ui);
+}
+
+html .profile_page .showcase_stat .label {
+    color: var(--faded-fg-subtle);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+html .profile_page .gamecollector_showcase .showcase_featuredgames img,
+html .profile_page .game_capsule img,
+html .profile_page .game_capsule {
+    border-radius: var(--faded-radius-md);
+}
+
+html .profile_page .game_info_details,
+html .profile_page .game_info_cap + .game_info_details {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .game_name,
+html .profile_page .game_name a {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .recent_game_content {
+    background: none;
+}
+
+html .profile_page .recent_game .achievement_progress_bar_ctn,
+html .profile_page .recent_game .achievement_progress_bar {
+    border-radius: var(--faded-radius-full);
+}
+
+html .profile_page .profile_customization_block .recentgame_quicklinks:not(.recentgame_recentplaytime) {
+    float: none !important;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding: 4px 8px 10px;
+    color: rgb(from var(--faded-ink) r g b / 0.68);
+    font-size: 12.5px;
+}
+
+html .profile_page .favoritegroup_showcase_group .favoritegroup_namerow a,
+html .profile_page .favoritegroup_showcase_group .favoritegroup_name {
+    color: var(--faded-profile-text);
+}
+
+/* Links: accent instead of Steam's blue */
+html .profile_page .profile_content a:not(.btn_profile_action, .whiteLink):hover {
+    color: var(--faded-accent-bright);
+}
+
+/* Comments and fields — keep wrapper transparent so textarea never double-boxes */
+html .profile_page .commentthread_entry_quotebox {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+html .profile_page :is(.commentthread_textarea, .commentthread_entry_quotebox textarea) {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.09);
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-bg-raised);
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .commentthread_textarea:focus {
+    outline: none;
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+html .profile_page .commentthread_comment .commentthread_comment_author a {
+    color: var(--faded-accent-bright);
+}
+
+html .profile_page .commentthread_comment_text {
+    color: var(--faded-profile-text);
+}
+
+/* --------------------------------------------------------------------------
+   Shapes for the stat strips, bars and avatars (colours stay the theme's)
+   -------------------------------------------------------------------------- */
+
+html .profile_page :is(.game_info_stats, .commentthread_header) {
+    border-top: none;
+}
+
+html .profile_page .favoritegroup_stat.favoritegroup_inchat,
+html .profile_page .showcase_stat.favoritegroup_inchat {
+    border-radius: var(--faded-radius-md);
+}
+
+html .profile_page .achievement_progress_bar_ctn {
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: var(--faded-radius-full);
+    background: rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+html .profile_page :is(.achievement_progress_bar, .segment) {
+    border-radius: var(--faded-radius-full);
+}
+
+html .profile_page :is(.achievement_segmented_bar .segment.base, .achievement_progress_bar) {
+    background: var(--gd-accent, var(--faded-accent-fill, var(--faded-accent))) !important;
+}
+
+html .profile_page .showcase_completion_ribbon_group {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--gd-accent, var(--faded-accent-bright, var(--faded-accent))) !important;
+}
+
+html .profile_page .showcase_completion_ribbon_group.empty {
+    color: rgb(from var(--faded-ink) r g b / 0.52) !important;
+}
+
+html .profile_page .showcase_completion_ribbon_count {
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+}
+
+html .profile_page .showcase_completion_ribbon {
+    background-color: transparent !important;
+    background-image: url("https://community.fastly.steamstatic.com/public/images/profile/achievement_trophy.svg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+    border: 0 !important;
+}
+
+html .profile_page .showcase_completion_ribbon_group.dlc .showcase_completion_ribbon {
+    background-image: url("https://community.fastly.steamstatic.com/public/images/profile/achievement_trophy_dlc.svg") !important;
+}
+
+html .profile_page .showcase_completion_ribbon_group.empty .showcase_completion_ribbon {
+    opacity: 0.62 !important;
+    filter: grayscale(1) brightness(0.92) !important;
+}
+
+/* In game — the theme's ok green, as everywhere */
+html .profile_page :is(.persona.in-game, .friendBlock.in-game) {
+    color: var(--faded-ok);
+}
+
+/* Right-column labels follow the profile text; ban/warning colors stay Steam's. */
+html .profile_page .profile_rightcol :is(
+    .profile_count_link a, .profile_count_link .count_link_label,
+    .profile_group_links, .profile_item_links, .profile_friend_links,
+    .profile_badges, .profile_awards, .profile_xp_block_xp, .profile_xp_block_remaining
+) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page .profile_rightcol .profile_count_link_total,
+html .profile_page .profile_rightcol :is(.profile_group_links, .profile_item_links) .profile_count_link_total {
+    color: var(--faded-profile-text);
+    opacity: 0.8;
+}
+
+html .profile_page .profile_rightcol .profile_count_link a:hover {
+    color: var(--faded-accent-bright);
+}
+
+/* Group member counts and the like (the gray lines under the names) */
+html .profile_page .profile_rightcol :is(.profile_group_membercount, .groupMemberCount, .profile_group .member_count, .profile_group_links .profile_group div) {
+    color: var(--faded-profile-text);
+    opacity: 0.85;
+}
+
+/* Comment text — light pink */
+html .profile_page :is(.commentthread_comment_text, .commentthread_comment_content .commentthread_comment_text) {
+    color: var(--faded-profile-text);
+}
+
+/* Everything else on the page — ink-derived neutral with a subtle theme accent tint */
+html .profile_page {
+    --faded-profile-text: color-mix(in srgb, var(--faded-ink, #fff6ec) 88%, var(--gd-accent, var(--faded-accent-bright, var(--faded-ink, #fff6ec))) 12%);
+}
+
+html .profile_page :is(.profile_content, .profile_header_bg) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page :is(
+    .persona_name, .actual_persona_name, .header_real_name, .profile_summary, .profile_header_summary,
+    .profile_customization_header, .profile_recentgame_header, .showcase_stat, .game_name, .game_name a,
+    .game_info_details, .game_info_stats, .profile_count_link a, .profile_count_link_total,
+    .profile_xp_block_level, .profile_group_membercount, .commentthread_comment_text,
+    .whiteLink, .friendSmallText, .favoritegroup_stat
+) {
+    color: var(--faded-profile-text);
+}
+
+html .profile_page :is(
+    .favorite_badge_description .name, .favorite_badge_description .xp,
+    .btn_profile_action, .btn_profile_action > span,
+    .friendBlock.persona.offline .friendBlockContent, .friendBlock .friendSmallText,
+    .showcase_stat .value, .showcase_stat .label,
+    .showcase_bodylabel, .favoritegroup_namerow,
+    .profile_customization_editlink_text, .published_file_link,
+    .game_info_achievement.plus_more,
+    .commentthread_header_label, .commentthread_subscribe_desc,
+    .commentthread_comment_timestamp, .commentthread_comment .commentthread_comment_author a,
+    .bb_link
+) {
+    color: var(--faded-profile-text);
+}
+
+/* Level numbers sit on the level rings — kept readable on their own colours */
+html .profile_page .friendPlayerLevelNum { color: var(--faded-ink, #fff6ec); }
+
+/* --------------------------------------------------------------------------
+   Type — the Inter face of the theme, a little tighter, with real weights
+   instead of Steam's thin 200 / 300 numbers and names
+   -------------------------------------------------------------------------- */
+
+html .profile_page .profile_content,
+html .profile_page .profile_header_bg {
+    font-family: var(--faded-font-ui);
+    font-feature-settings: "cv11", "ss01", "tnum" 0;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+}
+
+html .profile_page :is(.profile_rightcol, .profile_leftcol, .profile_header, .commentthread_comment_text, .game_name, .header_real_name) {
+    font-family: var(--faded-font-ui);
+}
+
+html .profile_page .persona_name,
+html .profile_page .actual_persona_name {
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+
+html .profile_page .header_real_name {
+    font-weight: 500;
+}
+
+/* Large numbers: Counts, stats, level */
+html .profile_page :is(.showcase_stat .value, .showcase_stat, .profile_count_link_total, .profile_xp_block_level, .profile_level) {
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+/* Section titles in the right column (Profile Awards, Badges, Friends…) and
+   links in the lists */
+html .profile_page .profile_rightcol :is(.profile_badges, .profile_awards, .profile_topfriends, .profile_group_block) > :is(.profile_count_link, .profile_group_links) a,
+html .profile_page .profile_rightcol .profile_count_link a {
+    font-weight: 500;
+}
+
+html .profile_page :is(.game_name, .game_name a, .favoritegroup_name, .friendBlockContent) {
+    font-weight: 550;
+}
+
+html .profile_page .recent_game .game_info_details,
+html .profile_page .commentthread_comment_text {
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+html .profile_page .profile_summary {
+    font-size: 12.5px;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive & aspect-ratio safety for narrow/square Shift+Tab Overlay windows
+   -------------------------------------------------------------------------- */
+
+html body.profile_page,
+html .profile_page {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: clip;
+}
+
+html .profile_page .profile_header_bg_texture {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 976px !important;
+    margin-inline: auto !important;
+    min-width: 0;
+    border-radius: var(--faded-radius-xl) var(--faded-radius-xl) 0 0;
+}
+
+html .profile_page .profile_content {
+    box-sizing: border-box;
+    max-width: 976px;
+    margin-inline: auto;
+    min-width: 0;
+    border-radius: 0 0 var(--faded-radius-xl) var(--faded-radius-xl);
+}
+
+/* Preserve all equipped Steam profile themes (Default, Summer, Midnight, Steel,
+   Cosmic, DarkMode & Game Profiles) — apply only Faded's subtle top edge gleam. */
+html .profile_page .profile_header_bg_texture {
+    box-shadow: inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.08);
+}
+
+html .profile_page :is(.profile_header, .profile_content_inner, .profile_leftcol, .profile_rightcol) {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+html .profile_page :is(.playerAvatarAutoSizeInner img, .profile_badges_badge img, .showcase_achievement img) {
+    object-fit: cover;
+}
+
+@media (max-width: 1024px) {
+    html .profile_page .profile_header_bg_texture,
+    html .profile_page .profile_content {
+        width: min(976px, calc(100% - 16px)) !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        margin-inline: auto !important;
+    }
+
+    html .profile_page .profile_header {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    html .profile_page .profile_content_inner {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 16px !important;
+        width: 100% !important;
+        padding: 12px 0 !important;
+    }
+
+    html .profile_page .profile_leftcol {
+        flex: 1 1 520px !important;
+        float: none !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    html .profile_page .profile_rightcol {
+        flex: 1 1 240px !important;
+        float: none !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    html .profile_page :is(.profile_customization, .profile_customization_area, .showcase_content_bg) {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 780px) {
+    html .profile_page .profile_header_bg {
+        height: auto !important;
+        min-height: 0 !important;
+        padding-bottom: 16px !important;
+    }
+
+    html .profile_page .profile_header_content {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    html .profile_page .profile_header_centered_persona,
+    html .profile_page .profile_header_badgeinfo {
+        position: static !important;
+        float: none !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+}
+
+/* Keep profile theme accents/cyan lines out of modal dialogs opened on a profile page */
+html body.profile_page .newmodal {
+    border-color: rgb(from var(--faded-ink) r g b / 0.10) !important;
+    color: rgb(from var(--faded-ink) r g b / 0.72);
+}
+
+html body.profile_page .newmodal :is(.modal_top_bar, hr, .newmodal_header) {
+    border-color: rgb(from var(--faded-ink) r g b / 0.08) !important;
+}
+
+html body.profile_page .newmodal :is(.newmodal_header, .newmodal_content) img {
+    border-radius: 8px !important;
+}
+
+/* === FADED-DIRECT-3FIX === */
+/* Yalnizca duvar kagidi OLMAYAN profillerde (GEBES KAPLUMBAGA vb.) Steam'in stok
+   bg_dots.png zeminini temizle. .has_profile_background olan tum arkadas/kendi
+   profillerin gercek duvar kagidina ASLA dokunma! */
+html.faded-comm-wallpaper body.profile_page:not(.has_profile_background),
+html.faded-comm-wallpaper body.profile_page:not(.has_profile_background) .responsive_page_frame,
+html.faded-comm-wallpaper body.profile_page:not(.has_profile_background) .responsive_page_content,
+html.faded-comm-wallpaper body.profile_page:not(.has_profile_background) .responsive_page_template_content,
+html.faded-comm-wallpaper .no_header.profile_page:not(.has_profile_background),
+html.faded-comm-wallpaper div.profile_page:not(.has_profile_background) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Baslik (.profile_header_bg_texture) ile govde (.profile_content) genisligini
+   birebir 976px'te esitle -> sol/sag 13px basamak kirilmasi = 0, ic 926px hiza korunur. */
+html .profile_page .profile_header_bg_texture,
+html .profile_page .profile_content {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 976px !important;
+    margin-inline: auto !important;
+    min-width: 0 !important;
+}
+@media (min-width: 1025px) {
+    html .profile_page .profile_content {
+        padding-left: 25px !important;
+        padding-right: 25px !important;
+    }
+}
+/* === /FADED-DIRECT-3FIX === */

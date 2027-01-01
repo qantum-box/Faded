@@ -1,0 +1,5 @@
+/* Game list text scroll: On hover (theme settings -> "Animations"). */
+
+html:root {
+    --faded-sidebar-marquee: 1;
+}

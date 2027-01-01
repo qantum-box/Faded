@@ -1,0 +1,27 @@
+/* ==========================================================================
+   main-friends-src.css — clean source entry point for .friendsui-container.
+   Excludes Library (faded-library.css, library.css, downloads.css), Store
+   (sections/store.css with root :has()), Settings, Overlay, and 157 KB
+   selectors.css. Compiled to main-friends.css by tools/build-fast-css.mjs.
+   ========================================================================== */
+
+@import url("./colors.css");
+@import url("./dynamic-accent.css");
+@import url("./color-mode.css");
+@import url("./tokens.css");
+@import url("./tokens-full.css");
+@import url("./tokens-friends.css");
+@import url("./base.css");
+@import url("./background.css");
+
+@import url("./components/button.css");
+@import url("./components/card.css");
+@import url("./components/panel.css");
+@import url("./components/status.css");
+@import url("./components/input.css");
+@import url("./components/menu.css");
+@import url("./components/progress.css");
+@import url("./components/window.css");
+
+@import url("./sections/friends.css");
+@import url("./sections/friends-list.css");

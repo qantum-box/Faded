@@ -1,0 +1,14 @@
+/* Game banner size: Tall (theme settings -> "Library"). */
+
+html .AppDetailsMain .Header .TopCapsule,
+html .AppDetailsMain .Header .TopCapsule .HeaderBackgroundImage,
+html .AppDetailsMain .Header .TopCapsule .ImgContainer {
+    min-height: clamp(580px, 62vh, 680px) !important;
+    height: clamp(580px, 62vh, 680px) !important;
+    max-height: none !important;
+}
+
+html .AppDetailsMain .Header .TopCapsule .HeaderBackgroundImage img.ImgSrc {
+    height: 100% !important;
+    object-fit: cover !important;
+}

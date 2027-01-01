@@ -1,0 +1,35 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs, backups, and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+_backups/
+_yedek_*/
+ek-inceleme.txt
+metadata.json
+
+# Build / package artifacts
+node_modules/
+dist/
+
+# Local notes, drafts, and debug captures
+scratch/
+diagnostics/
+.claude/
+SSforClaude/
+screenshots.txt
+color-concepts/
+DESIGN.md
+CLAUDE.md
+AGENTS.md
+ROADMAP.md

@@ -1,0 +1,71 @@
+/* colors.css — Unified 3-color Faded palette engine.
+   html:root (0,1,1) outranks Millennium's :root color injection. */
+
+html:root {
+    --faded-bg-base: #08080A;
+    --faded-bg-deep: #08080A;
+    --faded-ink: #F5F3F0;
+    --faded-fg: #F5F3F0;
+    --faded-neutral-accent: color-mix(in srgb, var(--faded-fg) 56%, var(--faded-bg-base));
+    --faded-accent: var(--faded-neutral-accent);
+    --faded-accent-bright: color-mix(in srgb, var(--faded-fg) 82%, var(--faded-bg-base));
+    --faded-on-accent: var(--faded-fg);
+    --faded-accent-fill: color-mix(in srgb, var(--faded-fg) 22%, var(--faded-bg-raised));
+    --faded-accent-fill-hover: color-mix(in srgb, var(--faded-fg) 30%, var(--faded-bg-raised));
+    --faded-tint-hue: 206deg;
+
+    /* Ambient light spots stay subtly luminous neutral until dynamic-accent.js provides live art */
+    --faded-light-1: color-mix(in srgb, var(--faded-fg) 14%, var(--faded-bg-base));
+    --faded-light-2: color-mix(in srgb, var(--faded-fg) 10%, var(--faded-bg-base));
+    --faded-light-3: color-mix(in srgb, var(--faded-fg) 8%, var(--faded-bg-base));
+    --faded-play-fill-to: var(--faded-accent-fill);
+}
+
+:root {
+    /* Stepped matte surface scale (matches Spotify dark minimalism on #000000 + #F5F5F5) */
+    --faded-bg-elevated: color-mix(in srgb, var(--faded-bg-base) 95.5%, var(--faded-ink));
+    --faded-bg-raised: color-mix(in srgb, var(--faded-bg-base) 92%, var(--faded-ink));
+    --faded-bg-hover: color-mix(in srgb, var(--faded-bg-base) 88.5%, var(--faded-ink));
+    --faded-bg-high: color-mix(in srgb, var(--faded-bg-base) 84%, var(--faded-ink));
+    --faded-bg-edge: color-mix(in srgb, var(--faded-bg-base) 79%, var(--faded-ink));
+    --faded-bg-line: color-mix(in srgb, var(--faded-bg-base) 73%, var(--faded-ink));
+    --faded-bg-glow: var(--faded-bg-base);
+
+    --faded-surface: rgb(from var(--faded-ink) r g b / 0.04);
+    --faded-surface-hover: rgb(from var(--faded-ink) r g b / 0.075);
+    --faded-surface-active: rgb(from var(--faded-ink) r g b / 0.11);
+    --faded-surface-translucent: rgb(from var(--faded-bg-elevated) r g b / 0.94);
+    --faded-player-material: rgb(from var(--faded-bg-elevated) r g b / 0.84);
+
+    --faded-fg-muted: color-mix(in srgb, var(--faded-fg) 64%, var(--faded-bg-base));
+    --faded-fg-subtle: rgb(from var(--faded-fg) r g b / 0.52);
+
+    --faded-cta-bg: rgb(from var(--faded-ink) r g b / 0.10);
+    --faded-cta-bg-hover: rgb(from var(--faded-ink) r g b / 0.165);
+    --faded-cta-fg: var(--faded-fg);
+
+    --faded-accent-glow: rgb(from var(--faded-accent) r g b / 0.30);
+    --faded-accent-soft: rgb(from var(--faded-accent) r g b / 0.12);
+    --faded-accent-ring: rgb(from var(--faded-accent) r g b / 0.50);
+    --faded-accent-haze: rgb(from var(--faded-accent) r g b / 0.10);
+    --faded-border-accent: rgb(from var(--faded-accent) r g b / 0.32);
+    --faded-accent-tint: rgb(from var(--faded-accent) r g b / 0.08);
+    --faded-accent-dim: color-mix(in oklab, var(--faded-accent) 28%, var(--faded-bg-base));
+
+    --faded-border: rgb(from var(--faded-ink) r g b / 0.07);
+    --faded-border-hover: rgb(from var(--faded-ink) r g b / 0.12);
+    --faded-border-strong: rgb(from var(--faded-ink) r g b / 0.11);
+
+    --faded-ok: #8BD49C;
+    --faded-live: #F07A6B;
+    --faded-warn: #E8C170;
+    --faded-live-soft: rgb(from var(--faded-live) r g b / 0.14);
+    --faded-ok-dim: color-mix(in oklab, var(--faded-ok) 22%, var(--faded-bg-base));
+
+    --faded-shadow-near: rgba(0, 0, 0, 0.4);
+    --faded-shadow-deep: rgba(0, 0, 0, 0.5);
+    --faded-highlight: rgb(from var(--faded-ink) r g b / 0.08);
+    --faded-storebar-material: rgb(from var(--faded-bg-elevated) r g b / 0.88);
+    --faded-dock-material-menu: rgb(from var(--faded-bg-raised) r g b / 0.90);
+    --faded-transparent: rgb(from var(--faded-ink) r g b / 0);
+}

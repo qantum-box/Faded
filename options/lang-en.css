@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Language: English (theme settings → "Language" tab).
+   Explicit marker so js/settings-l10n.js, js/custom-wordmark.js and library
+   strings switch cleanly to English regardless of Steam's client language.
+   ========================================================================== */
+
+html:root {
+    --faded-lang: en;
+    --gd-lang: en;
+}

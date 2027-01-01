@@ -1,0 +1,25 @@
+/* options/menu-anim-morph.css — Startup preset for "Menu animation: Morph".
+   Gated with :not() so live-settings toggles (Cascade / Fade / Off) override immediately. */
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off) {
+    --faded-menu-anim: morph;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) {
+    animation: faded-menu-morph-slide calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off).faded-menu-open:not(.Account_Menu):not(.Notifications_Menu) body .contextMenu.ContextMenuPosition:not([data-faded-sub]) > .contextMenuContents {
+    transform-origin: top center;
+    animation: faded-menu-morph-scale calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off).faded-menu-open:is(.Account_Menu, .Notifications_Menu) body .contextMenu.ContextMenuPosition > .contextMenuContents {
+    transform-origin: top center;
+    animation: faded-menu-morph-box calc(210ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off).faded-menu-open body .contextMenu:not([data-faded-sub]) .contextMenuContents > :is(.contextMenuItem, hr.Separator),
+html:root:not(.faded-menu-anim-cascade):not(.faded-menu-anim-fade):not(.faded-menu-anim-off).faded-menu-open body .contextMenu .NotificationsMenu :is(.NotificationHeader, .NotificationMenuItem) {
+    animation: faded-menu-morph-item calc(200ms * var(--faded-motion, 1)) cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+    animation-delay: calc(16ms * var(--faded-motion, 1) + var(--faded-menu-i, 0) * 10ms * var(--faded-motion, 1)) !important;
+}

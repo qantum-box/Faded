@@ -1,0 +1,19 @@
+/* Custom accent: Off (theme settings -> "Colors").
+   Suppresses static --faded-user-accent in Flat (Minimalist) mode to a clean
+   monochrome palette derived strictly from Background + Text & secondary.
+   Gradient mode already isolates backgrounds from static user accents. */
+
+html:root:root:root:not(.faded-accent-on) {
+    --faded-custom-accent: 0;
+}
+
+html:root:root:root.faded-color-flat:not(.faded-accent-on) {
+    --faded-flat-accent: color-mix(in srgb, var(--faded-user-fg, #F5F3F0) 76%, var(--faded-user-bg, #08080A)) !important;
+    --faded-flat-accent-bright: var(--faded-user-fg, #F5F3F0) !important;
+    --faded-flat-on-accent: var(--faded-user-bg, #08080A) !important;
+    --faded-accent-soft: rgb(from var(--faded-ink) r g b / 0.08) !important;
+    --faded-accent-tint: rgb(from var(--faded-ink) r g b / 0.06) !important;
+    --faded-accent-ring: rgb(from var(--faded-ink) r g b / 0.35) !important;
+    --faded-border-accent: rgb(from var(--faded-ink) r g b / 0.22) !important;
+    --faded-accent-dim: var(--faded-bg-hover) !important;
+}

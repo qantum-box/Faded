@@ -1,0 +1,11 @@
+/* ==========================================================================
+   "Privacy blur: Balance" (theme settings → "Main"; the default).
+   The wallet balance in the header account menu is blurred until hovered
+   (components/window.css); inside the account menu — the login and the balance
+   (components/menu.css).
+   ========================================================================== */
+
+:root {
+    --faded-privacy-menu: var(--faded-privacy-blur);   /* the login and the balance inside the account menu (components/menu.css) */
+    --faded-privacy-balance: var(--faded-privacy-blur);
+}

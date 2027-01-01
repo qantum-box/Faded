@@ -1,0 +1,107 @@
+/* ==========================================================================
+   background.css — the layered Faded background.
+
+   Layers bottom to top (all behind the interface):
+     html            — Layer 1, base: radial light from the top glow → base → deep
+     html::before    — Layer 3, spot 1: the main one, top center (--faded-light-1)
+     html::after     — Layer 3, spot 2: pink, on the left (--faded-light-2)
+     body::before    — Layer 3, spot 3: warm, bottom right, pulsing
+     body::after     — Layer 4 + Layer 2: grid and noise in one layer
+
+   Why grid and noise share a layer: html/body have only four pseudo-elements,
+   and there are five layers. They have the same opacity (0.02), so the layer
+   is shared; the mask fades both grid and noise toward the edges — banding
+   isn't visible on the near-black edges anyway.
+
+   Spots are large static layers: blur on them is acceptable,
+   they move only via transform.
+   Disable motion: --faded-motion: 0 or the system "reduce motion".
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Layer 1 — base (no background-attachment: fixed, which stalls Chromium scroll)
+   -------------------------------------------------------------------------- */
+
+html {
+    background-color: var(--faded-bg-deep);
+}
+
+body {
+    background: var(--faded-transparent);
+}
+
+/* The root wrapper of the Steam window (div.Wrapper.ForceOpaqueBackground).
+   Steam paints it solid black over the whole window — it hides the background.
+   A readable class (not a hash). Verified: 2026-10-04 via DevTools. */
+.Wrapper.ForceOpaqueBackground {
+    background: var(--faded-transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Layer 3 — light spots (single static pixel-matched gradient layer:
+   identical ambient glow to the 3 ellipses without 110–140px Gaussian blur
+   passes or continuous transform animations on low/mid-end CPUs/GPUs)
+   -------------------------------------------------------------------------- */
+
+html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: var(--faded-z-lights);
+    background-image: var(--faded-perf-spots), var(--faded-bg-gradient);
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 4 — Faded atmospheric depth vignette (replaces the square mosaic
+   grid with a soft editorial vignette & quiet top-to-bottom haze at 0 GPU cost)
+   -------------------------------------------------------------------------- */
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: var(--faded-z-texture);
+    background:
+        radial-gradient(120% 85% at 50% 0%, rgb(from var(--faded-ink) r g b / 0.022), transparent 58%),
+        radial-gradient(130% 110% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.42) 100%);
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   In-game overlay panels (GitHub issue #5): the overlay's popups ("About this
+   game" and others) are html.ModalDialogPopup windows, so they get main.css —
+   and this backdrop covered the running game. Their body has the readable
+   OverlayPopupBody; Steam paints the panel itself. No backdrop there.
+   Scope :has() to dialog roots. An unqualified html:has() invalidates the
+   main library root when Steam mounts virtualized list rows; that root
+   invalidation made every descendant restyle (40–50 ms frames on scroll).
+   Removing the rule at runtime does not clear Chromium's invalidation flags:
+   restart Steam when checking this change. Overlay's own window: overlay.css.
+   Verified: 2026-10-28, Fallout Shelter, the overlay's game panel.
+   -------------------------------------------------------------------------- */
+
+html.ModalDialogPopup:has(> body.OverlayPopupBody) {
+    background: var(--faded-transparent);
+}
+
+html.ModalDialogPopup:has(> body.OverlayPopupBody)::before,
+html.ModalDialogPopup:has(> body.OverlayPopupBody)::after,
+html.ModalDialogPopup:has(> body.OverlayPopupBody) body::before,
+html.ModalDialogPopup:has(> body.OverlayPopupBody) body::after {
+    content: none;
+}
+
+html.HoverPopup,
+html.HoverPopup body {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html.HoverPopup::before,
+html.HoverPopup::after,
+html.HoverPopup body::before,
+html.HoverPopup body::after {
+    content: none !important;
+    display: none !important;
+}

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   "Cover press: Ripple" (theme settings → "Animations").
+   While a library cover is held, rings of accent light run out from the
+   press point one after another over a soft light under the finger; the cover
+   sinks as with "Press". js/cover-hold.js marks the held cover
+   (data-faded-held) and gives the point (--faded-hold-x / -y); the layer
+   .faded-hold-fx is set up in components/card.css. Option files load before
+   the theme entry — html:root wins over card.css.
+   ========================================================================== */
+
+@property --faded-hold-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes faded-hold-ripple {
+    from { --faded-hold-r: 0px; opacity: 1; }
+    to { --faded-hold-r: var(--faded-hold-ripple-size); opacity: 0; }
+}
+
+html:root .Draggable .LibraryItemBox > .faded-hold-fx {
+    transition: opacity var(--faded-dur-base) var(--faded-ease);
+}
+
+html:root .Draggable .LibraryItemBox[data-faded-held] > .faded-hold-fx {
+    opacity: 1;
+    transition-duration: var(--faded-dur-fast);
+}
+
+/* The light under the finger */
+html:root .Draggable .LibraryItemBox > .faded-hold-fx::before,
+html:root .Draggable .LibraryItemBox > .faded-hold-fx::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+html:root .Draggable .LibraryItemBox > .faded-hold-fx::before {
+    mix-blend-mode: screen;
+    background: radial-gradient(
+        circle at var(--faded-hold-x, 50%) var(--faded-hold-y, 50%),
+        var(--faded-hold-glow),
+        var(--faded-transparent) 55%
+    );
+}
+
+/* The rings */
+html:root .Draggable .LibraryItemBox > .faded-hold-fx::after {
+    background: radial-gradient(
+        circle at var(--faded-hold-x, 50%) var(--faded-hold-y, 50%),
+        var(--faded-transparent) calc(var(--faded-hold-r) - var(--faded-hold-ripple-width)),
+        var(--faded-hold-ring) var(--faded-hold-r),
+        var(--faded-transparent) calc(var(--faded-hold-r) + 1px)
+    );
+    opacity: 0;
+}
+
+html:root .Draggable .LibraryItemBox[data-faded-held] > .faded-hold-fx::after {
+    animation: faded-hold-ripple var(--faded-hold-ripple-dur) var(--faded-ease-hover) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:root .Draggable .LibraryItemBox[data-faded-held] > .faded-hold-fx::after {
+        animation: none;
+    }
+}

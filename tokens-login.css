@@ -1,0 +1,114 @@
+/* tokens-login.css — Sign-in / Preloader window tokens. */
+
+:root {
+    --faded-login-veil: radial-gradient(120% 90% at 50% 100%, rgb(from var(--faded-light-2) r g b / 0.10), transparent 60%),
+        linear-gradient(rgb(from var(--faded-bg-deep) r g b / 0.84), rgb(from var(--faded-bg-deep) r g b / 0.94));
+    --faded-login-haze: radial-gradient(closest-side, rgb(from var(--faded-accent) r g b / 0.34), rgb(from var(--faded-light-1) r g b / 0.10) 60%, transparent);
+    --faded-login-track: rgb(from var(--faded-ink) r g b / 0.10);
+    --faded-login-comet-tail: rgb(from var(--faded-accent) r g b / 0.25);
+    --faded-login-grid-tint: rgb(from var(--faded-accent) r g b / 0.5);
+    --faded-price-shine-angle: 120deg;
+    --faded-price-shine-dur: 3.6s;
+    --faded-price-shine-size: 260%;
+    --faded-dur-ambient-short: 9s;
+    --faded-icon-steam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 30 30'%3E%3Cpath d='M17.974 3C10.0808 3 3.61438 9.07573 3 16.7967L11.0534 20.121C11.7357 19.6551 12.56 19.383 13.447 19.383C13.5265 19.383 13.6056 19.3849 13.684 19.3892L17.2658 14.2073C17.2658 14.1826 17.2652 14.1585 17.2652 14.1342C17.2652 11.0149 19.807 8.47686 22.9319 8.47686C26.0568 8.47686 28.5987 11.0149 28.5987 14.1342C28.5987 17.2532 26.0568 19.7915 22.9319 19.7915C22.8887 19.7915 22.8463 19.7903 22.8035 19.7889L17.6954 23.4276C17.6981 23.4944 17.7004 23.5615 17.7004 23.6287C17.7004 25.9704 15.7923 27.8749 13.447 27.8749C11.3885 27.8749 9.66695 26.4079 9.27686 24.4652L3.51756 22.0881C5.30075 28.3844 11.0953 33 17.974 33C26.2726 33 33 26.2842 33 18.0001C32.9999 9.71534 26.2725 3 17.974 3Z'/%3E%3Cpath d='M12.4163 25.7599L10.5704 24.9989C10.8977 25.6791 11.4633 26.2478 12.2149 26.5608C13.8388 27.2363 15.7116 26.4665 16.3884 24.8446C16.7162 24.0596 16.7186 23.193 16.3933 22.4064C16.0691 21.6196 15.457 21.0054 14.6698 20.6778C13.889 20.3538 13.0526 20.3656 12.317 20.6422L14.2241 21.4296C15.4222 21.928 15.9884 23.3013 15.4894 24.497C14.9906 25.6931 13.6143 26.2586 12.4163 25.7599Z'/%3E%3Cpath d='M26.7079 14.1338C26.7079 12.0555 25.0142 10.3645 22.9321 10.3645C20.8502 10.3645 19.1559 12.0554 19.1559 14.1338C19.1559 16.2122 20.8501 17.9027 22.9321 17.9027C25.0141 17.9027 26.7079 16.2122 26.7079 14.1338ZM20.1018 14.1273C20.1018 12.5634 21.372 11.296 22.9384 11.296C24.505 11.296 25.7749 12.5634 25.7749 14.1273C25.7749 15.6912 24.5051 16.9586 22.9384 16.9586C21.372 16.9585 20.1018 15.6912 20.1018 14.1273Z'/%3E%3C/svg%3E");
+    --faded-login-ring-width: 2px;
+    --faded-login-spin: 1.1s;
+    --faded-login-ripple-dur: 2.8s;
+    --faded-login-ripple-scale: 1.9;
+    --faded-login-ripple-opacity: 0.7;
+    --faded-login-haze-size: 360px;
+    --faded-login-haze-top: 150px;
+    --faded-login-haze-blur: 40px;
+    --faded-login-status-gap: 18px;
+    --faded-login-caret: 1.05s;
+    --faded-login-caret-width: 2px;
+    --faded-login-mark-box: 100px;
+    --faded-login-mark-size: 44px;
+    --faded-pl-vignette: radial-gradient(300px 230px at 50% 56%, rgb(from var(--faded-bg-base) r g b / 0.94), rgb(from var(--faded-bg-base) r g b / 0.5) 70%, transparent);
+    --faded-pl-dot-matrix: radial-gradient(circle, #000 42%, transparent 56%);
+    --faded-pl-tick-rest: rgb(from var(--faded-ink) r g b / 0.10);
+    --faded-pl-sky: radial-gradient(1px 1px at 12% 20%, rgb(from var(--faded-ink) r g b / 0.55), transparent),
+        radial-gradient(1px 1px at 78% 14%, rgb(from var(--faded-ink) r g b / 0.4), transparent),
+        radial-gradient(1px 1px at 64% 38%, rgb(from var(--faded-ink) r g b / 0.35), transparent),
+        radial-gradient(1px 1px at 30% 46%, rgb(from var(--faded-ink) r g b / 0.3), transparent),
+        radial-gradient(1px 1px at 88% 52%, rgb(from var(--faded-ink) r g b / 0.35), transparent),
+        radial-gradient(1px 1px at 6% 58%, rgb(from var(--faded-ink) r g b / 0.3), transparent),
+        radial-gradient(1px 1px at 45% 9%, rgb(from var(--faded-ink) r g b / 0.45), transparent),
+        linear-gradient(var(--faded-bg-deep), rgb(from var(--faded-light-1) r g b / 0.05) 70%, rgb(from var(--faded-light-2) r g b / 0.08));
+    --faded-pl-bloom: radial-gradient(closest-side, rgb(from var(--faded-light-3) r g b / 0.55), rgb(from var(--faded-light-2) r g b / 0.32) 40%, rgb(from var(--faded-light-1) r g b / 0.14) 70%, transparent);
+    --faded-pl-planet: radial-gradient(circle at 50% 0, var(--faded-bg-elevated), var(--faded-bg-deep) 40%);
+    --faded-pl-rim: inset 0 1px 0 rgb(from var(--faded-light-3) r g b / 0.9), inset 0 6px 24px -6px rgb(from var(--faded-light-2) r g b / 0.5);
+    --faded-pl-track: rgb(from var(--faded-ink) r g b / 0.08);
+    --faded-pl-shine: linear-gradient(100deg, var(--faded-fg) 38%, var(--faded-accent-bright) 47%, var(--faded-ink) 50%, var(--faded-accent-bright) 53%, var(--faded-fg) 62%);
+    --faded-pl-scanline: linear-gradient(90deg, transparent, var(--faded-accent-bright), transparent);
+    --faded-pl-under-text: radial-gradient(230px 120px at 50% 74%, rgb(from var(--faded-bg-base) r g b / 0.9), transparent);
+    --faded-pl-aurora-palette: linear-gradient(90deg, var(--faded-light-1), var(--faded-light-2), var(--faded-light-3), var(--faded-light-1));
+    --faded-pl-aurora-floor: radial-gradient(520px 260px at 50% 100%, rgb(from var(--faded-light-2) r g b / 0.10), transparent 70%);
+    --faded-pl-line-run: linear-gradient(90deg, transparent, var(--faded-accent-bright), var(--faded-ink));
+    --faded-pl-dots: radial-gradient(rgb(from var(--faded-ink) r g b / 0.08) 1px, transparent 1.4px);
+    --faded-pl-beam-fill: conic-gradient(transparent 0 62%, rgb(from var(--faded-light-1) r g b / 0.6) 78%, var(--faded-light-3) 86%, var(--faded-ink) 88%, transparent 90%);
+    --faded-pl-beam-track: rgb(from var(--faded-ink) r g b / 0.06);
+    --faded-pl-warp-core: radial-gradient(260px 200px at 50% 40%, rgb(from var(--faded-light-1) r g b / 0.05), transparent), var(--faded-bg-deep);
+    --faded-pl-warp-glow: rgb(from var(--faded-accent) r g b / 0.22);
+    --faded-pl-squircle: conic-gradient(var(--faded-light-1), var(--faded-light-2), var(--faded-light-3), var(--faded-light-1));
+    --faded-pl-stars: radial-gradient(1.0px 1.0px at 40% 29%, var(--faded-light-1), transparent),
+        radial-gradient(1.5px 1.5px at 59% 64%, var(--faded-light-2), transparent),
+        radial-gradient(1.2px 1.2px at 7% 7%, var(--faded-light-3), transparent),
+        radial-gradient(2.0px 2.0px at 18% 55%, var(--faded-ink), transparent),
+        radial-gradient(1.6px 1.6px at 14% 19%, var(--faded-light-1), transparent),
+        radial-gradient(1.7px 1.7px at 5% 6%, var(--faded-light-2), transparent),
+        radial-gradient(1.2px 1.2px at 22% 27%, var(--faded-light-3), transparent),
+        radial-gradient(1.1px 1.1px at 75% 77%, var(--faded-ink), transparent),
+        radial-gradient(1.6px 1.6px at 57% 29%, var(--faded-light-1), transparent),
+        radial-gradient(2.2px 2.2px at 27% 14%, var(--faded-light-2), transparent),
+        radial-gradient(1.9px 1.9px at 30% 76%, var(--faded-light-3), transparent),
+        radial-gradient(1.2px 1.2px at 23% 95%, var(--faded-ink), transparent),
+        radial-gradient(2.1px 2.1px at 29% 94%, var(--faded-light-1), transparent),
+        radial-gradient(1.1px 1.1px at 72% 91%, var(--faded-light-2), transparent),
+        radial-gradient(1.2px 1.2px at 28% 92%, var(--faded-light-3), transparent),
+        radial-gradient(1.3px 1.3px at 86% 64%, var(--faded-ink), transparent),
+        radial-gradient(2.0px 2.0px at 32% 32%, var(--faded-light-1), transparent),
+        radial-gradient(1.5px 1.5px at 70% 80%, var(--faded-light-2), transparent),
+        radial-gradient(1.1px 1.1px at 50% 46%, var(--faded-light-3), transparent),
+        radial-gradient(1.8px 1.8px at 71% 21%, var(--faded-ink), transparent),
+        radial-gradient(1.9px 1.9px at 51% 54%, var(--faded-light-1), transparent),
+        radial-gradient(2.1px 2.1px at 92% 48%, var(--faded-light-2), transparent),
+        radial-gradient(2.0px 2.0px at 29% 82%, var(--faded-light-3), transparent),
+        radial-gradient(1.3px 1.3px at 50% 18%, var(--faded-ink), transparent),
+        radial-gradient(2.0px 2.0px at 72% 58%, var(--faded-light-1), transparent),
+        radial-gradient(1.5px 1.5px at 80% 18%, var(--faded-light-2), transparent),
+        radial-gradient(1.3px 1.3px at 33% 48%, var(--faded-light-3), transparent),
+        radial-gradient(1.5px 1.5px at 8% 10%, var(--faded-ink), transparent),
+        radial-gradient(1.7px 1.7px at 86% 23%, var(--faded-light-1), transparent),
+        radial-gradient(1.2px 1.2px at 96% 65%, var(--faded-light-2), transparent),
+        radial-gradient(1.8px 1.8px at 89% 9%, var(--faded-light-3), transparent),
+        radial-gradient(1.6px 1.6px at 75% 53%, var(--faded-ink), transparent),
+        radial-gradient(1.3px 1.3px at 52% 78%, var(--faded-light-1), transparent),
+        radial-gradient(1.3px 1.3px at 60% 41%, var(--faded-light-2), transparent);
+    --faded-pl-font-onest: var(--faded-font-friends);
+    --faded-pl-font-wide: var(--faded-font-heavy);
+    --faded-pl-text-lg: 15px;
+    --faded-pl-weight-light: 300;
+    --faded-pl-rain-opacity: 0.5;
+    --faded-pl-ticks: 1s;
+    --faded-pl-logo-size: 19px;
+    --faded-pl-ticks-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(0%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(30%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(60%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(90%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(120%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(150%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(180%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(210%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(240%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(270%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(300%2050%2050)'%2F%3E%3Crect%20x%3D'48'%20y%3D'1'%20width%3D'4'%20height%3D'11'%20rx%3D'1.5'%20transform%3D'rotate(330%2050%2050)'%2F%3E%3C%2Fsvg%3E");
+    --faded-pl-logo-pitch: 2px;
+    --faded-pl-status-size: 16px;
+    --faded-pl-status-pitch: 2px;
+    --faded-pl-bloom-dur: 7s;
+    --faded-pl-scan: 2s;
+    --faded-pl-orbit-1: 1.4s;
+    --faded-pl-orbit-2: 2.1s;
+    --faded-pl-orbit-3: 3.2s;
+    --faded-pl-aurora: 9s;
+    --faded-pl-rays: 7s;
+    --faded-pl-hue: 16s;
+    --faded-pl-aurora-opacity: 0.36;
+    --faded-pl-line: 1.5s;
+    --faded-pl-beam: 5s;
+    --faded-pl-beat: 1.3s;
+    --faded-pl-warp: 4.5s;
+    --faded-pl-morph: 3.2s;
+}

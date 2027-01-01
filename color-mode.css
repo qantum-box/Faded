@@ -1,0 +1,406 @@
+/* ==========================================================================
+   color-mode.css — Pure Windows-solid-color Flat (Minimalist) 3-color rules.
+   Active when html.faded-color-flat is set.
+   No relational selectors, no live blur, zero gradient fills anywhere.
+   ========================================================================== */
+
+@import url("./color-mode-vars.css");
+
+/* 1. Flat solid canvas — never bleeds over Overlay, ContextMenu or DesktopToast */
+html.faded-color-flat.MillenniumWindow_MainSteamWindow,
+html.faded-color-flat.MillenniumWindow_Settings,
+html.faded-color-flat.MillenniumWindow_FriendsList,
+html.faded-color-flat.MillenniumWindow_SteamBrowser,
+html.faded-color-flat.faded-comm-wallpaper,
+html.faded-color-flat.faded-market,
+html.faded-color-flat.faded-points,
+html.faded-color-flat.faded-newshub {
+    background-color: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat:not(.ContextMenuPopup):not(.HoverPopup):not(.DesktopToastContainer):not(.faded-profile-static):not(.faded-profile-animated)::before,
+html.faded-color-flat.MillenniumWindow_MainSteamWindow::before,
+html.faded-color-flat.MillenniumWindow_MainSteamWindow::after,
+html.faded-color-flat.MillenniumWindow_Settings::before,
+html.faded-color-flat.MillenniumWindow_Settings::after,
+html.faded-color-flat.MillenniumWindow_FriendsList::before,
+html.faded-color-flat.MillenniumWindow_FriendsList::after,
+html.faded-color-flat.MillenniumWindow_SteamBrowser::before,
+html.faded-color-flat.MillenniumWindow_SteamBrowser::after,
+html.faded-color-flat.faded-comm-wallpaper::before,
+html.faded-color-flat.faded-market::before,
+html.faded-color-flat.faded-points::before,
+html.faded-color-flat.faded-newshub::before,
+html.faded-color-flat body.DesktopUI::before,
+html.faded-color-flat.faded-on-web body.DesktopUI::before,
+html.faded-color-flat.faded-on-web.faded-web-neutral body.DesktopUI::before {
+    background: var(--faded-bg-base) !important;
+    background-color: var(--faded-bg-base) !important;
+    background-image: none !important;
+    animation: none !important;
+    filter: none !important;
+}
+
+html.faded-color-flat body.DesktopUI::after,
+html.faded-color-flat body.DesktopUI > #gd-art,
+html.faded-color-flat body.DesktopUI > #gd-art-prev,
+html.faded-color-flat:not(.faded-on-web) body.DesktopUI > #faded-topbar-media,
+html.faded-color-flat:not(.faded-topbar-has-media) body.DesktopUI > #faded-topbar-media {
+    display: none !important;
+    opacity: 0 !important;
+    background-image: none !important;
+    filter: none !important;
+}
+
+/* Wallpapered profiles in Flat (Minimalist) mode keep seamless #faded-topbar-media
+   behind the transparent TopBar, using matte --faded-bg-base behind cutout areas */
+html.faded-color-flat.faded-on-web.faded-topbar-has-media body.DesktopUI > #faded-topbar-media {
+    background-color: var(--faded-bg-base) !important;
+}
+
+html.faded-color-flat.faded-profile-seamless {
+    background-color: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+/* Wordmark strictly follows single Accent in Flat mode */
+html.faded-color-flat .RootMenuBar .RootMenuButton .SteamButton::after {
+    background: none !important;
+    -webkit-text-fill-color: var(--faded-accent) !important;
+    color: var(--faded-accent) !important;
+}
+
+html:root.faded-color-flat.faded-menu-classic .TopBar .SuperNav .SuperNavMenu.Selected > .MenuButton::after {
+    background: var(--faded-accent) !important;
+    box-shadow: none !important;
+}
+
+/* 2. Client Library, Settings & Sidebar — crisp matte solid hierarchy */
+html.faded-color-flat .LeftListSizableContainer > .Container,
+html.faded-color-flat #gd-rail,
+html.faded-color-flat .MillenniumSettings .PagedSettingsDialog_PageListColumn,
+html.faded-color-flat .MillenniumDesktopSidebar {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .MainPanel > .AppDetailsTransitionGroup,
+html.faded-color-flat .MillenniumSettings .PagedSettingDialog_ContentColumn {
+    background: var(--faded-bg-base) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .AppDetailsMain .AppDetailsSection:not(.LinksSection):not(.ActivityFeedContainer),
+html.faded-color-flat .AppDetailsMain .ReviewContainer,
+html.faded-color-flat .AppDetailsMain .RatingContainer,
+html.faded-color-flat .AppDetailsMain .Highlight,
+html.faded-color-flat .AppDetailsMain .Body.WorkshopContainer,
+html.faded-color-flat .AppDetailsMain .TradingCardSection .Panel,
+html.faded-color-flat .ActivityFeedContainer .EventBody,
+html.faded-color-flat .ActivityFeedContainer .gD19oc1L2Rg- .jxUdB556VLE-,
+html.faded-color-flat .ActivityFeedContainer .Body.InnerContainer .mbkXtfckgi4-,
+html.faded-color-flat .CommunityContentContainer .CommunityItem,
+html.faded-color-flat .MainPanel .Collection.Focusable,
+html.faded-color-flat .MainPanel .Collection.NewCollection,
+html.faded-color-flat .gd-continue,
+html.faded-color-flat .MillenniumDesktopSidebar .Field {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .ActivityFeedContainer .gD19oc1L2Rg- .jxUdB556VLE-:hover,
+html.faded-color-flat .ActivityFeedContainer .Body.InnerContainer .mbkXtfckgi4-:hover {
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat .ActivityFeedContainer .BackgroundEffects,
+html.faded-color-flat .gd-fortnight-bar {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .ReactVirtualized__List .Container:is(.Installed, .Uninstalled):not(.Selected):hover,
+html.faded-color-flat .ReactVirtualized__List .Container[data-gd-own]:not(.Selected):hover {
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat .ReactVirtualized__List .Container.Selected,
+html.faded-color-flat .ReactVirtualized__List .Container.Selected:hover,
+html.faded-color-flat .HomeBox .Bar.Selected {
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+    box-shadow: inset 2px 0 0 var(--faded-accent) !important;
+}
+
+html.faded-color-flat .PlayButtonContainer,
+html.faded-color-flat .gd-play,
+html.faded-color-flat .gd-cont-ach b,
+html.faded-color-flat .DetailsProgressBar,
+html.faded-color-flat .AchievementProgress,
+html.faded-color-flat .AchievementsPageContainer .ProgressBar .Percent,
+html.faded-color-flat .LibraryItemActionButton.Play:not(.Disabled),
+html.faded-color-flat .AdvancedSearchPane button.DialogButton.Primary:not(.Disabled):not(:disabled) {
+    background: var(--faded-accent) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--faded-on-accent) !important;
+}
+
+html.faded-color-flat .PlayButtonContainer:hover,
+html.faded-color-flat .gd-play:hover,
+html.faded-color-flat .AdvancedSearchPane button.DialogButton.Primary:not(.Disabled):not(:disabled):hover {
+    background: var(--faded-accent-bright) !important;
+    background-image: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.ModalDialogPopup body.DesktopUI,
+html.faded-color-flat.ModalDialogPopup #popup_target {
+    background: var(--faded-bg-base) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat .LaunchOptionDialog,
+html.faded-color-flat .ModalOverlayContent .ModalPosition_Content > .DialogContent,
+html.faded-color-flat .ModalDialogPopup :where(.PopupFullWindow > .ModalPosition > .ModalPosition_Content) > .DialogContent {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .LaunchOptionDialog .KVtgQIySK-g- .PlayButton {
+    background: var(--faded-accent) !important;
+    background-image: none !important;
+    border-color: var(--faded-accent) !important;
+    color: var(--faded-on-accent) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.ModalDialogPopup .PagedSettingsDialog .PagedSettingsDialog_PageListColumn {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border-right: 1px solid var(--faded-border) !important;
+}
+
+html.faded-color-flat .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active,
+html.faded-color-flat .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem:focus {
+    background: var(--faded-bg-hover) !important;
+    box-shadow: inset 2px 0 0 var(--faded-accent) !important;
+}
+
+html.faded-color-flat .AppDetailsMain > .PlayBar.Container,
+html.faded-color-flat .AppDetailsOverviewPanel .Container.InPage .Row,
+html.faded-color-flat .AppDetailsOverviewPanel .Container.InPage .Row.SharedLibrary,
+html.faded-color-flat .AdvancedSearchPane,
+html.faded-color-flat .AppPortraitHover {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .ScrollToTopButton > div {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border-strong) !important;
+}
+
+/* 3. Community Market — Flat (Minimalist) overrides live in sections/community-market.css (§9)
+   so they follow the Market rules in webkit.css cascade order with zero selector drift. */
+
+/* 4. Store Points Shop — 0 gradients */
+html.faded-color-flat.faded-points body.v6.rewards .d7He2hxHNDQ-,
+html.faded-color-flat.faded-points body.v6.rewards .J1G3dVDPaJY-,
+html.faded-color-flat.faded-points body.v6.rewards .FiYqYZBSUy8-.sas-eCiyqL4-,
+html.faded-color-flat.faded-points body.v6.rewards .E4DS2G3IwKU-,
+html.faded-color-flat.faded-points body.v6.rewards .zUSOplRwSbY-,
+html.faded-color-flat.faded-points body.v6.rewards .JDQq5qM7-gM-,
+html.faded-color-flat.faded-points body.v6.rewards .YVX5aLJY7O8-,
+html.faded-color-flat.faded-points body.v6.rewards .cL3tfa-JDBE-,
+html.faded-color-flat.faded-points body.v6.rewards .D8D5fq7YDxI-,
+html.faded-color-flat.faded-points body.v6.rewards .LJkqBse2ao8-,
+html.faded-color-flat.faded-points body.v6.rewards .fHJpsy--17U-,
+html.faded-color-flat.faded-points body.v6.rewards .YVX5aLJY7O8- ._6psFyKVNQmw-,
+html.faded-color-flat.faded-points body.v6.rewards .cL3tfa-JDBE- .w6UtE24wq8w- {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.faded-points body.v6.rewards .YVX5aLJY7O8-:hover,
+html.faded-color-flat.faded-points body.v6.rewards .cL3tfa-JDBE-:hover,
+html.faded-color-flat.faded-points body.v6.rewards .D8D5fq7YDxI-:hover,
+html.faded-color-flat.faded-points body.v6.rewards .LJkqBse2ao8-:hover {
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.faded-points body.v6.rewards .f3jq-dFbY74- .dvvggF7L08Y-,
+html.faded-color-flat.faded-points body.v6.rewards .yxbPpSfTX2w-,
+html.faded-color-flat.faded-points body.v6.rewards ._412b5kWi3yQ-,
+html.faded-color-flat.faded-points body.v6.rewards .yEbVhDS-mQE- {
+    background: var(--faded-accent) !important;
+    background-image: none !important;
+    color: var(--faded-on-accent) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat.faded-points body.v6.rewards .Q7z0VMP-i2w-,
+html.faded-color-flat.faded-points body.v6.rewards ._3z-SJMDRMwU- {
+    background: none !important;
+    -webkit-text-fill-color: var(--faded-fg) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* 5. Store News Hub — 0 gradients */
+html.faded-color-flat.faded-newshub body.events_hub.v6 ._1-sUXu7fTvU-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 ._7wtqpIaQJlI-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 ._4O47-h0zJ1s-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .izaCQUJJRYU-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .SWQ4gmR-Kcs-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .HorizontalTileCtn .JTFHmASEfjQ- .bOEXfqM27eQ-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .JTFHmASEfjQ- .bOEXfqM27eQ-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .Fnuar37s9I8- .T2iU2AqrPNk- .W4Cf-yWZmwE-,
+html.faded-color-flat.faded-newshub body.events_hub.v6 .Fnuar37s9I8- .Klp-wIxHGMI- .W4Cf-yWZmwE- {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+/* 6. Inventory & Workshop — 0 gradients */
+html.faded-color-flat #games_list_public,
+html.faded-color-flat .games_list_separator,
+html.faded-color-flat #tabcontent_inventory,
+html.faded-color-flat #inventories .item,
+html.faded-color-flat .inventory_iteminfo,
+html.faded-color-flat #iteminfo0,
+html.faded-color-flat #iteminfo1,
+html.faded-color-flat .item_desc_content .item_desc_icon,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom .browseApps,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom #game_select_suggestions_ctn,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom .browseHighlightedApps,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom #announcementsBlock .announcement.detailBox,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom #rightContents .panel,
+html.faded-color-flat #BG_top_workshop ~ #ig_bottom #rightContents .joinGroup,
+html.faded-color-flat .workshop_home_content .workshop_browse_carousel_ctn,
+html.faded-color-flat .workshop_home_content .workshop_section,
+html.faded-color-flat .workshop_home_content .sidebar .rightDetailsBlock,
+html.faded-color-flat .workshop_home_content .sidebar .panel,
+html.faded-color-flat.faded-comm-workshop .workshopBrowsePaging,
+html.faded-color-flat .workshopItemDetailsHeader,
+html.faded-color-flat .workshopItemControlsCtn,
+html.faded-color-flat .game_area_purchase_game,
+html.faded-color-flat.faded-comm-filedetails .detailBox,
+html.faded-color-flat.faded-comm-filedetails .panel,
+html.faded-color-flat .creatorsBlock,
+html.faded-color-flat .rightDetailsBlock,
+html.faded-color-flat.faded-comm-filedetails .commentthread_area {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat #inventories .item:hover {
+    background: var(--faded-bg-hover) !important;
+    background-image: none !important;
+}
+
+/* 7. WebKit legacy dialogs & primary buttons */
+html.faded-color-flat .newmodal,
+html.faded-color-flat #modalContent.modal_frame {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat body .newmodal :is(.btn_green_steamui, .btn_green_white_innerfade, .btn_blue_steamui, .btnv6_lightblue_blue) > span,
+html.faded-color-flat body .report_profile_ctn #btn_submit_report {
+    background: var(--faded-accent) !important;
+    background-image: none !important;
+    border-color: var(--faded-accent) !important;
+    color: var(--faded-on-accent) !important;
+}
+
+/* 8. Flat Friends List */
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) {
+    --faded-fl-card: var(--faded-bg-raised) !important;
+    --faded-fl-card-hover: var(--faded-bg-hover) !important;
+    --faded-fl-card-strong: var(--faded-bg-elevated) !important;
+    --faded-fl-card-border: var(--faded-border) !important;
+    --faded-fl-card-border-hover: var(--faded-border-strong) !important;
+    --faded-fl-shadow: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-miniprofile-bg {
+    display: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer,
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer::before,
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .TabSearchButton,
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection,
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .friend {
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .FriendsListChatSection {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .currentUserContainer::before {
+    display: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-bar {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn.is-active {
+    background: var(--faded-bg-hover) !important;
+}
+
+html.faded-color-flat:is(.MillenniumWindow_FriendsList, .faded-friends-list) .faded-fl-filter-btn.is-active::after {
+    background: var(--faded-accent) !important;
+}
+
+/* 9. Flat Search View Toggle & Grid Cards */
+html.faded-color-flat .faded-search-view-toggle {
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat .faded-search-view-toggle .faded-sv-btn.is-active {
+    background: var(--faded-accent) !important;
+    background-image: none !important;
+    color: var(--faded-on-accent) !important;
+}
+
+html.faded-color-flat body.v6.search_page.faded-search-grid #search_result_container .search_result_row {
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    border: 1px solid var(--faded-border) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat body.v6.search_page.faded-search-grid #search_result_container .search_result_row:hover {
+    background: var(--faded-bg-hover) !important;
+}

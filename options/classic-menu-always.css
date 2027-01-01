@@ -1,0 +1,22 @@
+/* ==========================================================================
+   "Classic Steam menu: Always open" (theme settings -> "Main").
+   Keeps Steam / View / Friends / Games / Help always visible in Classic Steam mode.
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+html:root:not(.faded-classic-menu-hover) {
+    --faded-classic-menu-open: 1;
+}
+
+html:root:not(.faded-classic-menu-hover) .TopBar > .TitleBar > .RootMenuBar {
+    pointer-events: auto !important;
+    -webkit-app-region: no-drag !important;
+}
+
+html:root:not(.faded-classic-menu-hover) .RootMenuBar .RootMenuButton:not(:first-child) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    -webkit-app-region: no-drag !important;
+    transform: none !important;
+}

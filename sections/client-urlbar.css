@@ -1,0 +1,12 @@
+/* Client-only browser URLBar hiding (zero :has() / zero universal :not() —
+   display: contents keeps plugin toolbars like Extendium & Auto-Claim visible
+   while Steam's own URLBar navigation & address boxes stay hidden at O(1) cost). */
+html .ContentFrame .BrowserWrapper > .URLBar {
+    display: contents;
+}
+
+html .ContentFrame .BrowserWrapper > .URLBar > .eOiy3VS-dTs-,
+html .ContentFrame .BrowserWrapper > .URLBar > .g3QfAAQoQkU-,
+html .LocalContentContainer > .URLBarReplacement {
+    display: none;
+}

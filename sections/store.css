@@ -1,0 +1,2556 @@
+/* ==========================================================================
+   store.css — the store.
+
+   The store in Steam is two different things:
+   a) the "frame" inside the main window (the address bar, back/forward buttons,
+      the store submenu) — it gets here via main.css;
+   b) the store.steampowered.com web pages themselves — a separate document,
+      they get here via webkit.css (the Steam-WebKit field in skin.json).
+
+   Since the file is imported in both places, rules for different
+   documents must be separated by root selectors.
+
+   File sections:
+   1. The browser bar (address, reload).
+   2. The web store, home: design system variables, background, menu, search,
+      prices, purchase buttons, capsules, tabs, the hover card.
+   3. The game page (app/…): summary, right column, purchase, DLC,
+      description and requirements, controllers, carousels at the bottom.
+      Hash parts (screenshot player, reviews, carousel panels) — selectors.css.
+   wishlist, cart, search (search/…), the "Browse…" menu.
+   ========================================================================== */
+
+/* Scroll performance (author 2026-10-13: the store home stuttered when scrolling
+   down). While the store menu docks and floats (the first ~700 px of a page),
+   Steam rewrites --store-menu-floating-height inline on
+   #responsive_page_template_content several times a frame. A custom property is
+   inherited, so every write re-styled the whole page — with the theme's
+   hundreds of --faded-* tokens that was a ~65 ms frame, four in a row. No Steam
+   CSS reads this variable (its script does, from that element), so it is
+   registered as non-inherited: the writes stay on that one element.
+   Measured on a fast scroll of the store home: frames over 50 ms 4 → 0. */
+@property --store-menu-floating-height {
+    syntax: "*";
+    inherits: false;
+}
+
+/* --------------------------------------------------------------------------
+   1. The client browser bar above web pages (store, community)
+      (captured via CDP 2026-10-04, main window).BrowserWrapper > .URLBar
+          > .StatusIcon.ReloadButton          — reload (while a page loads:
+            gone, a .Spinner shows inside .URLBarText — captured 2026-10-16)
+          > .URLBarText (.StatusIcon.LockIcon + .URL) — the address
+      Hidden in every header mode (author 2026-10-16): the address floats over
+      the page instead, as a small capsule beside the store menu — drawn inside
+      the page by js/url-capsule.js (components/url-capsule.css), since nothing
+      of the window's DOM can lie over those native pages. Loading shows in that
+      capsule (a Heart Pulse dot matrix).
+      The library keeps an empty strip of the same height (.URLBarReplacement)
+      — hidden too, so the content starts under the tabs on every page.
+   -------------------------------------------------------------------------- */
+
+/* .ContentFrame — to also beat the maximized window variant
+   (".Maximized .hash .hash", (0,3,0)) */
+html .ContentFrame .BrowserWrapper > .URLBar,
+html .LocalContentContainer > .URLBarReplacement {
+    display: none;
+}
+
+/* …except when the Extendium plugin has put its extension toolbar into it
+   (.extensions-bar-container, captured 2026-10-20): then the bar takes no
+   room (display: contents — no strip, the page still starts under the tabs),
+   Steam's reload button and address stay hidden (the address is in the page
+   capsule), and the toolbar floats in the top bar right after ← →
+   (sections/plugins.css). */
+html .ContentFrame .BrowserWrapper > .URLBar:has(> :is(.extensions-bar-container, .autoclaim-toolbar-container)) {
+    display: contents;
+}
+
+html .ContentFrame .BrowserWrapper > .URLBar:has(> :is(.extensions-bar-container, .autoclaim-toolbar-container)) > :not(.extensions-bar-container, .autoclaim-toolbar-container) {
+    display: none;
+}
+
+/* ==========================================================================
+   2. The web store store.steampowered.com (a Steam-WebKit document).
+      Captured via CDP 2026-10-04 (home page, during a seasonal sale).
+
+      All rules are under body.v6: only store pages have this class,
+      so they don't reach the main window (which also gets this file via main.css).
+
+      Store v7 is painted with its own CSS variables: the old "container" ones
+      (--light-ctn-bg, --price-dark-bg, --green, --blue…) are set on :root
+      and on `:root .seasonal_sale` (0,2,0) — the seasonal sale skin;
+      the new React blocks take --font-family and --color-text-light-*.
+      We remap them to the Faded palette once — this survives both a sale skin
+      change and markup updates.
+
+      Two levels:
+      a) the store document's :root — html:root:has(> body.v6), (0,2,2):
+         the design system scales (Radix-like --color-greyneutral-1…12 —
+         "dull", --color-blue-1…12 — "accent"), the --color-text-light-* texts,
+         the font. Steam declares the derivatives (--color-dull-N, --color-text-body-*)
+         on :root via var() — they're computed right there, so
+         the source scales must be replaced on :root, not on body.
+         Scale: 1–2 canvas, 3–5 surfaces, 6–8 borders, 9–10 solids,
+         11 — secondary text, 12 — primary.
+      b) body.v6 — :root body.v6 (0,2,1): the old variables that the
+         seasonal skin redeclares on body.
+   ========================================================================== */
+
+/* The new store engine (wishlist etc., 2026): body without .v6,
+   everything inside #StoreTemplate — the same scales, a different root */
+html:root.faded-store-v6,
+html:root.faded-store-ssr {
+    --font-family: var(--faded-font-ui);
+    --color-text-light-title: var(--faded-fg);
+    --color-text-light-subtitle: var(--faded-fg);
+    --color-text-light-body: var(--faded-fg-muted);
+    --color-text-light-description: var(--faded-fg-muted);
+    --color-text-light-note: var(--faded-fg-subtle);
+
+    --color-greyneutral-1: var(--faded-bg-deep);
+    --color-greyneutral-2: var(--faded-bg-base);
+    --color-greyneutral-3: var(--faded-bg-elevated);
+    --color-greyneutral-4: var(--faded-bg-raised);
+    --color-greyneutral-5: var(--faded-bg-hover);
+    --color-greyneutral-6: var(--faded-bg-high);
+    --color-greyneutral-7: var(--faded-bg-edge);
+    --color-greyneutral-8: var(--faded-bg-line);
+    --color-greyneutral-9: var(--faded-bg-line);
+    --color-greyneutral-10: var(--faded-fg-subtle);
+    --color-greyneutral-11: var(--faded-fg-muted);
+    --color-greyneutral-12: var(--faded-fg);
+
+    --color-blue-1: var(--faded-accent-deep);
+    --color-blue-2: var(--faded-accent-deep);
+    --color-blue-3: var(--faded-accent-deep);
+    --color-blue-4: var(--faded-accent-dim);
+    --color-blue-5: var(--faded-accent-dim);
+    --color-blue-6: var(--faded-accent-dim);
+    --color-blue-7: var(--faded-accent-mid);
+    --color-blue-8: var(--faded-accent-fill);
+    --color-blue-9: var(--faded-accent-fill);
+    --color-blue-10: var(--faded-accent-fill-hover);
+    --color-blue-11: var(--faded-accent-bright);
+    --color-blue-12: var(--faded-fg);
+
+    /* "Store green" — supported, owned, a good deal: Faded ok */
+    --color-storegreen-1: var(--faded-ok-dim);
+    --color-storegreen-2: var(--faded-ok-dim);
+    --color-storegreen-3: var(--faded-ok-dim);
+    --color-storegreen-4: var(--faded-ok-dim);
+    --color-storegreen-5: var(--faded-ok-mid);
+    --color-storegreen-6: var(--faded-ok-mid);
+    --color-storegreen-7: var(--faded-ok);
+    --color-storegreen-8: var(--faded-ok);
+    --color-storegreen-9: var(--faded-ok);
+    --color-storegreen-10: var(--faded-ok);
+    --color-storegreen-11: var(--faded-ok);
+    --color-storegreen-12: var(--faded-fg);
+
+    /* React store neutrals (mega menu etc.): Steam doesn't declare them,
+       it takes the fallback from var(--Neutrals-*, #…) — we declare them ourselves */
+    --Neutrals-white: var(--faded-fg);
+    --Neutrals-lightestGrey: var(--faded-fg-muted);
+    --Neutrals-lighterGrey: var(--faded-fg-subtle);
+    --Colors-blue: var(--faded-accent-bright);
+    --Blue-gredient: var(--faded-accent-fill);
+    --Text-Main: var(--faded-on-accent);
+    --Blues-darkestGrey: var(--faded-fg);
+
+    /* New engine popovers: background and shadow via
+       var(--popover-*, …), Steam doesn't declare them */
+    --popover-background: var(--faded-surface-translucent);
+    --popover-shadow: var(--faded-shadow-menu);
+
+    /* Footer (React, footer#footer): Steam has rgba(15,25,36,.9) */
+    --footer-bg-color: var(--faded-bg-elevated);
+}
+
+:root body.v6 {
+    --light-fg: var(--faded-fg);
+    --midlight-fg: var(--faded-fg-muted);
+    --dimlight-fg: var(--faded-fg-subtle);
+    --dimmestlight-fg: var(--faded-border-hover);
+    --bright-fg: var(--faded-fg);
+
+    /* Containers: sections, plates, price backings */
+    --page-background: var(--faded-bg-deep);
+    --light-ctn-bg: var(--faded-surface);
+    --light-ctn-bg-hover: var(--faded-surface-hover);
+    --light-ctn-bg-gradient: var(--faded-card-bg);
+    --light-ctn-bg-gradient-top-color: var(--faded-border-hover);
+    --mid-ctn-bg: var(--faded-surface-active);
+    --dark-ctn-bg: var(--faded-surface);
+    --dark-ctn-bg-gradient: var(--faded-card-bg);
+    --price-dark-bg: var(--faded-bg-raised);
+    --blue-gradient-bg-bold: var(--faded-card-accent-bg);
+    --blue-gradient-bg-muted: var(--faded-card-bg);
+    --blue-gradient-bg-muted-opaque: var(--faded-raised-bg);
+    --multi-color-bg-gradient-1: var(--faded-card-accent-bg);
+    --multi-color-bg-gradient-2: var(--faded-card-accent-bg);
+    /* 3–6: teal / magenta event labels and plates on the home page */
+    --multi-color-bg-gradient-3: var(--faded-card-accent-bg);
+    --multi-color-bg-gradient-4: var(--faded-card-bg);
+    --multi-color-bg-gradient-5: var(--faded-card-accent-bg);
+    --multi-color-bg-gradient-6: var(--faded-card-accent-bg);
+    --hightlight-bottom: var(--faded-highlight-top);
+
+    /* Semantic: a discount — Faded green (like Steam — "a good deal"),
+       Steam blue — accent */
+    --green: var(--faded-ok);
+    --green-mid: var(--faded-ok);
+    --blue: var(--faded-accent-fill);
+    --blue-translucent: var(--faded-accent-soft);
+    --blue-translucent-light: var(--faded-border-accent);
+    --bright-teal: var(--faded-accent-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Page background: Steam's body.v7 is a radial blue, during a sale
+   body.v7.seasonal_sale (0,2,1) — the skin wallpaper. Kill it — our background
+   from background.css shows. The sale "takeover" banner at the top is content
+   (a link to the sale), it's left alone.
+   -------------------------------------------------------------------------- */
+
+/* "News Hub": html body.events_hub.v6 (0,2,2), #171a21 —
+   hence the triple .v6 */
+html body.v6.v6.v6,
+html.faded-store-ssr body {
+    background: var(--faded-transparent);
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+}
+
+/* --------------------------------------------------------------------------
+   The store menu (React, hash classes) — stable anchors:
+     [data-featuretarget="store-menu-v7"] [role="navigation"]
+       button[role="button"][aria-expanded]  — "Browse", "Recommendations"…
+       form[role="search"] > div > input[name="term"] + button[type="submit"]
+       a[href*="/wishlist/"]                 — "Wishlist" + counter
+   Steam: white Motiva text 13 px, search — a white 12 % plate + a blue
+   square button #1a9fff, 2 px rounding.
+   -------------------------------------------------------------------------- */
+
+/* The menu strip — the navigation's parent (Steam: a full-width radial
+   blue-gray gradient). A floating capsule as wide as the content, sticky with
+   the page; an open menu unfolds from it into a rounded card (author's request
+   2026-10-08: "the black strip doesn't fit the style"). The menu material —
+   translucent with blur; on the
+   cinematic game page the trailer runs under it. The open part — selectors.css.
+   Steam's loading stand-in (.StoreMenuLoadingPlaceholder > .PlaceholderInner,
+   the same 46 px blue strip, shown for ~1 s while the React menu loads) gets the
+   same capsule — before, the blue strip flashed and then turned into ours
+   (author 2026-10-12). */
+/* Docked Faded Store sub-header: full-width flat bar reserving its own 48px flow
+   height so banners/takeovers/app heroes never slide underneath it. */
+html body.v6 [data-featuretarget="store-menu-v7"] .uKlZfaGB3Rs- {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important;
+    height: var(--faded-storebar-height, 48px) !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] ._-6WU-qJBwUo- {
+    width: 100% !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] div:has(> [role="navigation"]),
+html body.v6 [data-featuretarget="store-menu-v7"] .XLbP8xOkCYw-,
+html body.v6 .StoreMenuLoadingPlaceholder > .PlaceholderInner {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: var(--faded-storebar-height, 48px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--faded-border) !important;
+    border-radius: 0 !important;
+    background: var(--faded-bg-elevated) !important;
+    background-image: none !important;
+    box-shadow: 0 6px 20px -14px var(--faded-shadow-deep) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: min(100% - 32px, var(--faded-storebar-content, 1200px)) !important;
+    max-width: var(--faded-storebar-content, 1200px) !important;
+    min-height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] > .oZSaGCJH4G4- {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    height: 100% !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] > .rQfSdlfLw80- {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+    height: 100% !important;
+}
+
+@keyframes faded-storebar-unfold {
+    from {
+        clip-path: inset(0 0 calc(100% - var(--faded-storebar-height)) 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] > .oZSaGCJH4G4- > .G-MCErbqVAM- {
+    display: flex !important;
+    align-items: center !important;
+    height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(button[role="button"], button[aria-expanded]) {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    min-height: calc(var(--faded-storebar-height, 48px) - 1px) !important;
+    padding-inline: 10px !important;
+    border-radius: 6px !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    transition:
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(button[role="button"], button[aria-expanded]):hover,
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] button[aria-expanded="true"] {
+    background-color: var(--faded-surface) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Right actions: Wishlist & Cart aligned with Faded topbar buttons (30px, 8px radius) */
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(a[href*="/wishlist/"], a[href*="/cart/"], a.YDdwAJxZnvY-, a.NEUWLuwsNfc-) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    color: var(--faded-fg-muted) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(a[href*="/wishlist/"], a[href*="/cart/"], a.YDdwAJxZnvY-, a.NEUWLuwsNfc-):hover {
+    background: var(--faded-bg-hover) !important;
+    border-color: var(--faded-border-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(a[href*="/cart/"], a.NEUWLuwsNfc-) {
+    background: var(--faded-accent-soft) !important;
+    border-color: var(--faded-border-accent) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(a[href*="/cart/"], a.NEUWLuwsNfc-):hover {
+    background: color-mix(in oklab, var(--faded-accent) 22%, var(--faded-bg-raised)) !important;
+    border-color: var(--faded-border-accent) !important;
+    color: var(--faded-fg) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] :is(a[href*="/wishlist/"], a[href*="/cart/"]) span {
+    color: var(--faded-fg-subtle) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] a[href*="/cart/"] span {
+    color: var(--faded-accent-bright) !important;
+}
+
+/* Search — single 1px border, 8px radius, soft :focus-within */
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] {
+    box-sizing: border-box !important;
+    height: 32px !important;
+    margin-left: 8px !important;
+    overflow: hidden;
+    border-radius: 8px !important;
+    border: 1px solid var(--faded-border) !important;
+    background: var(--faded-bg-raised) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"]:focus-within {
+    border-color: var(--faded-border-accent) !important;
+    background: var(--faded-bg-hover) !important;
+    box-shadow: 0 0 0 2px var(--faded-accent-soft) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] input[name="term"] {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--faded-fg) !important;
+    font-family: var(--faded-font-ui) !important;
+    font-size: 13px !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] input[name="term"]::placeholder {
+    color: var(--faded-fg-subtle) !important;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] button[type="submit"] {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--faded-fg-muted) !important;
+    transition:
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] button[type="submit"]:hover {
+    background: var(--faded-surface-hover) !important;
+    color: var(--faded-fg) !important;
+}
+
+/* Flat (Minimalist) parity for docked Store sub-header */
+html.faded-color-flat body.v6 [data-featuretarget="store-menu-v7"] div:has(> [role="navigation"]),
+html.faded-color-flat body.v6 [data-featuretarget="store-menu-v7"] .XLbP8xOkCYw-,
+html.faded-color-flat body.v6 .StoreMenuLoadingPlaceholder > .PlaceholderInner {
+    background: var(--faded-bg-elevated) !important;
+    border-bottom-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+html.faded-color-flat body.v6 [data-featuretarget="store-menu-v7"] [role="navigation"] :is(form[role="search"], a[href*="/wishlist/"], a[href*="/cart/"]) {
+    border-color: var(--faded-border-strong) !important;
+    box-shadow: none !important;
+}
+
+/* Remove Steam's redundant 46px overlay padding once v7 sub-header reserves 48px */
+html body.v6.v7menu:not(.events_hub):not(.rewards) #responsive_page_template_content {
+    padding-top: 0 !important;
+}
+
+/* Search suggestions — a dropdown under the field (hash classes, we rely on structure:
+   form + div > div[inert while closed] > div — the box, > a — "Advanced
+   search"). Steam has a gray-blue gradient and a link plate. We make it like the
+   Faded menu (components/menu.css): a translucent surface, a border, a shadow. */
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div {
+    padding: var(--faded-space-2);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-surface-translucent);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > a {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > a:hover {
+    background: var(--faded-surface-hover);
+}
+
+/* Empty query: the "Frequently searched" groups (rows — cover + title)
+   and "Your favorite genres" (tiles with an image and a label). A group is
+   box > div > [heading, list > a]. Steam's rows and tiles are
+   gray-blue gradients, the genre label is a white plate. The colored backings
+   of genre images stay (each genre has its own, like category tiles). */
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > div > div:first-child {
+    color: var(--faded-fg-subtle);
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: uppercase;
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > div > div > a {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > div > div > a:hover {
+    background: var(--faded-surface-hover);
+}
+
+/* The cover in a "Frequently searched" row and the image backing — without gray-blue */
+html body.v6 [data-featuretarget="store-menu-v7"] form[role="search"] + div > div > div > div > div > a > div:has(> img) {
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: var(--faded-transparent);
+    background-image: none;
+}
+
+/* The genre label on a tile (a white plate) — in selectors.css by its class:
+   a structural rule hit the text of "Frequently searched" rows */
+
+/* --------------------------------------------------------------------------
+   Prices and discounts (.discount_block — the shared block across the store).
+   Steam: plates without rounding, % in black on --green, the old price
+   gray-blue, the new one white/lime. Prices are mono.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .discount_block {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .discount_block .discount_pct {
+    background: var(--faded-ok);
+    color: var(--faded-bg-deep);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-semibold);
+}
+
+/* Prices: Steam uses weight 300 — a mono font at 11–13 px gets faint
+   (author's fix 2026-10-04: "the digits are barely legible"). A backing under
+   the prices, the final one is semibold, the old one is muted but readable. */
+html body.v6 .discount_block .discount_prices {
+    background: var(--faded-bg-raised);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-medium);
+}
+
+html body.v6 .discount_block .discount_prices .discount_original_price {
+    color: var(--faded-fg-muted);
+    font-weight: var(--faded-weight-regular);
+}
+
+html body.v6 .discount_block .discount_prices .discount_final_price {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+/* No discount (.no_discount): one price, on the same backing */
+html body.v6 .discount_block.no_discount .discount_prices .discount_final_price {
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Purchase buttons.btn_green_steamui ("Add to Cart") — Faded primary,
+   .btn_blue_steamui — secondary. Steam puts the color on the inner <span>
+   (0,1,1) — a gradient and 2 px rounding; hover — a chain of four
+   :not() (0,6,1), we repeat it.
+   -------------------------------------------------------------------------- */
+
+html body.v6 :is(.btn_green_steamui, .btn_blue_steamui) {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-transparent);
+}
+
+html body.v6 :is(.btn_green_steamui, .btn_blue_steamui) > span {
+    border-radius: var(--faded-radius-md);
+    font-family: var(--faded-font-ui);
+    font-weight: var(--faded-weight-medium);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .btn_green_steamui > span {
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html body.v6 .btn_green_steamui:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover > span {
+    background: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html body.v6 .btn_blue_steamui > span {
+    background: var(--faded-surface);
+    color: var(--faded-fg);
+    box-shadow: var(--faded-shadow-secondary);
+}
+
+html body.v6 .btn_blue_steamui:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover > span {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Main carousel capsules (.hero_capsule): the info block to the right of the cover
+   takes --blue-gradient-bg-muted-opaque (remapped above), genre labels —
+   --mid-ctn-bg. Here — rounding and the "on wishlist" flag.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .hero_capsule {
+    overflow: hidden;
+    border-radius: var(--faded-radius-xl);
+}
+
+html body.v6 .hero_capsule .hero_tag {
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+/* The "On Wishlist" / "In Library" flag — calm Faded smoked-glass badge.
+   Steam has body.v7 .ds_flag.ds_wishlist_flag (0,3,1) — :is() gives us (0,3,2) */
+html body.v6 :is(.ds_flag.ds_wishlist_flag, .ds_flag.ds_owned_flag, .ds_flag) {
+    border-radius: var(--faded-radius-xs);
+    background-color: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-semibold);
+    box-shadow: var(--faded-shadow-card); /* Steam: a black 90 % shadow */
+}
+
+/* Review scores: all "…Positive" (Steam — one .positive class,
+   light blue) — Faded ok green (author's request 2026-10-04: green, not
+   purple), "Mixed" — warm, "Negative" — live */
+html body.v6 .game_review_summary.positive {
+    color: var(--faded-ok);
+}
+
+html body.v6 .game_review_summary.mixed {
+    color: var(--faded-warn);
+}
+
+html body.v6 .game_review_summary.negative {
+    color: var(--faded-live);
+}
+
+/* "!" — the reviews had an activity spike */
+html body.v6 .review_anomaly_icon {
+    color: var(--faded-fg-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   Home sections: subheadings, "More" (.btnv6_white_transparent — Steam has
+   a gray #ccc plate, text white with !important), the gift card banner
+   -------------------------------------------------------------------------- */
+
+html body.v6 .home_section_subtitle {
+    color: var(--faded-fg-muted);
+}
+
+/* Steam has .home_pagecontent_ctn.featured_special_deals .ctn_background
+   .btnv6_white_transparent (0,4,0); :is() with a long branch gives (0,4,2) */
+html body.v6 :is(.home_pagecontent_ctn .ctn_background, .home_pagecontent_ctn) .btnv6_white_transparent {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    box-shadow: var(--faded-shadow-secondary);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 :is(.home_pagecontent_ctn .ctn_background, .home_pagecontent_ctn) .btnv6_white_transparent:hover {
+    background: var(--faded-surface-hover);
+}
+
+html body.v6 :is(.home_pagecontent_ctn .ctn_background, .home_pagecontent_ctn) .btnv6_white_transparent > span {
+    color: var(--faded-fg);
+}
+
+/* Sale and collection capsules: rounding, the label strip at the bottom — inside it */
+html body.v6 a.sale_capsule {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+}
+
+/* The "New & Trending / Top Sellers…" tabs: Steam has white text,
+   the active one — a blue 3 px line below. Faded: muted, the active one —
+   the primary text and an accent line. */
+html body.v6 .home_tabs_row_ctn .home_tab_button {
+    color: var(--faded-fg-muted);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .home_tabs_row_ctn .home_tab_button:hover,
+html body.v6 .home_tabs_row_ctn .home_tab_button.active {
+    color: var(--faded-fg);
+}
+
+html body.v6 .home_tabs_row_ctn .home_tab_button.active {
+    border-bottom-color: var(--faded-accent);
+}
+
+/* List rows in the tabs and the preview on the right (the background comes from variables) */
+html body.v6 a.tab_row_item {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+}
+
+html body.v6 a.tab_row_item .discount_block {
+    border-radius: 4px;
+}
+
+html body.v6 .tab_preview {
+    overflow: hidden;
+    padding: var(--faded-space-3);
+    border-radius: var(--faded-radius-xl);
+}
+
+/* --------------------------------------------------------------------------
+   The game popup card on hovering a capsule (.game_hover_box) —
+   an Faded tooltip (components/menu.css): a translucent surface, a border,
+   a layered shadow. Steam has a gray-blue gradient, labels #A7BACC,
+   rules up to (0,2,1) — ours are html body.v6 + the same classes.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .game_hover_box.hover_box {
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-surface-translucent);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html body.v6 .game_hover_box .hover_body {
+    padding: var(--faded-space-3);
+}
+
+html body.v6 .game_hover_box h4.hover_title {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+}
+
+html body.v6 .game_hover_box .hover_release {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6 .game_hover_box .hover_body .hover_review_summary {
+    border-radius: var(--faded-radius-md);
+    background-color: var(--faded-surface);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .game_hover_box .hover_tag_row .app_tag {
+    border-radius: var(--faded-radius-md);
+    background-color: var(--faded-surface-active);
+    color: var(--faded-fg-muted);
+}
+
+/* "N friends recommend this game", "Wishlisted by…" (screenshot 22): Steam —
+   .hover_details_block(_full), rgba(38,54,69,.6) at 2 px, a blue thumbs-up PNG
+   (.hover_category_icon) — a surface plate like the review summary, the icon
+   tinted to the accent, the friend count in the accent */
+html body.v6 .game_hover_box :is(.hover_details_block, .hover_details_block_full) {
+    border-radius: var(--faded-radius-md);
+    background-color: var(--faded-surface);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+}
+
+html body.v6 .game_hover_box :is(.hover_details_block, .hover_details_block_full) > span {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .game_hover_box .hover_category_icon img {
+    filter: var(--faded-tint-accent);
+}
+
+/* Footer: background and colors from the scales above; full width — a line on top */
+html body.v6 footer#footer {
+    box-shadow: inset 0 var(--faded-hairline) 0 0 var(--faded-border);
+}
+
+html body.v6 a.home_gift_card_link {
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-card-accent-bg);
+    box-shadow: none;
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 a.home_gift_card_link:hover {
+    box-shadow: 0 0 20px var(--faded-accent-haze);
+}
+
+/* The fan of gift cards (gc_fan.webp — Steam's brand blue) in the accent
+   (author's request 2026-10-12); the fan opens a little on hover */
+html body.v6 a.home_gift_card_link .home_gift_card_img {
+    filter: var(--faded-tint-accent);
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 a.home_gift_card_link:hover .home_gift_card_img {
+    transform: translateY(var(--faded-lift-sm)) rotate(var(--faded-gift-tilt)) scale(var(--faded-home-zoom));
+}
+
+/* ==========================================================================
+   3. The store game page (store.steampowered.com/app/…)
+      Captured via CDP 2026-10-04 (ELDEN RING, body.v6.app.game_bg).
+      Old markup: readable classes, colors hard-coded in rules (not in
+      variables), strength (0,1,0)…(0,3,0); html body.v6 gives a margin.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The top of the page.game_page_background_ctn has a blue radial light
+   (#254b79). The blurred colored copy of the cover inside (img.gameColor) is
+   unique to each game, it stays; the light is accent.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .game_page_background_ctn {
+    background: var(--faded-store-app-glow);
+}
+
+/* The highlight under the queue bar — a blue radial (hsl 212) */
+html body.v6 .game_background_lighten {
+    background: var(--faded-store-queue-glow);
+}
+
+/* The "All Games > Action > …" breadcrumbs */
+html body.v6 .breadcrumbs,
+html body.v6 .breadcrumbs .blockbg {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .breadcrumbs a {
+    color: var(--faded-fg-muted);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .breadcrumbs a:hover {
+    color: var(--faded-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Blue "ghost" buttons .btnv6_blue_hoverfade ("Community Hub",
+   "Add to your wishlist", "Follow", "Ignore", "More"): Steam has
+   light blue 20 %, hover — a blue-cyan gradient. We make them Faded secondary.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .btnv6_blue_hoverfade,
+html body.v6 .glance_ctn .more_btn {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg) !important; /* Steam: #67c1f5 !important */
+    box-shadow: var(--faded-shadow-secondary);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+/* Steam's hover is four :not() in a row, (0,6,0); we repeat the chain */
+html body.v6 .btnv6_blue_hoverfade:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover,
+html body.v6 .glance_ctn .more_btn:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg) !important; /* Steam: #fff !important */
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+html body.v6 .btnv6_blue_hoverfade > span {
+    border-radius: var(--faded-radius-md);
+}
+
+/* Pressed: "On Wishlist", "Following", the open queue menu */
+html body.v6 :is(.btnv6_blue_hoverfade.btn_active, .btnv6_blue_hoverfade.active, .btnv6_blue_hoverfade.queue_btn_active) {
+    background: var(--faded-accent-soft);
+    color: var(--faded-accent-bright) !important; /* Steam: #fff !important */
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   The quick summary to the right of the screenshots (.glance_ctn): the captions
+   "Reviews / Release date / Developer" — #798a95, links — light blue,
+   tags (.app_tag) — light blue 20 %, hover — a gradient.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .glance_ctn :is(.subtitle, .user_reviews_summary_row .responsive_hidden, .glance_tags_label) {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .glance_ctn .release_date .date {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6 .glance_ctn .dev_row a,
+html body.v6 .details_block a,
+html body.v6 .rightcol.game_meta_data a.all_languages,
+html body.v6 p.reason.for a,
+html body.v6 p.reason.info a {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .glance_ctn .dev_row a:hover,
+html body.v6 .details_block a:hover,
+html body.v6 .rightcol.game_meta_data a.all_languages:hover,
+html body.v6 p.reason.for a:hover {
+    color: var(--faded-fg);
+}
+
+html body.v6 .glance_tags .app_tag {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .glance_tags .app_tag:hover {
+    background: var(--faded-accent-soft);
+    color: var(--faded-fg);
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   The right column (.rightcol.game_meta_data .block): Steam has a black
+   translucent gradient without rounding. We make them Faded cards.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .rightcol.game_meta_data .block {
+    padding: var(--faded-space-3);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* "Is this game relevant to you?" — the header above the recommendation reasons (Steam: black 20 %) */
+html body.v6 .rightcol.game_meta_data .block.heading {
+    background: var(--faded-card-accent-bg);
+    color: var(--faded-fg);
+}
+
+html body.v6 .rightcol.game_meta_data .block_title,
+html body.v6 .shared_game_rating .block_title {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 p.reason,
+html body.v6 .details_block,
+html body.v6 .shared_game_rating :is(.game_rating_agency, .descriptorText) {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .details_block b {
+    color: var(--faded-fg-subtle);
+    font-weight: var(--faded-weight-regular);
+}
+
+/* "Similar to what you played" (capsules under the reasons): play time —
+   mono, capsules rounded */
+html body.v6 .similar_recent_apps_container a.similarapp {
+    margin-right: var(--faded-space-2);
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-meta);
+}
+
+html body.v6 .similar_recent_apps_container a.similarapp img {
+    border-radius: var(--faded-radius-md);
+    box-shadow: var(--faded-shadow-cover);
+}
+
+/* Dividers between the reasons (author's report 2026-10-08: "blue lines"):
+   Steam.block.recommendation_reasons hr — #273747 */
+html body.v6 .block.recommendation_reasons hr {
+    background-color: var(--faded-border-hover);
+}
+
+/* Features ("Single-player", "Steam Achievements"…): clean token rows
+   with transparent icon cells (no nested sharp mini-box) */
+html body.v6 :is(.game_area_details_specs_ctn, .game_area_details_specs) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-raised);
+    background-image: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 a.game_area_details_specs_ctn:hover {
+    background: var(--faded-bg-hover);
+    border-color: var(--faded-border-hover);
+}
+
+html body.v6 :is(.game_area_details_specs_ctn, .game_area_details_specs) .icon {
+    box-sizing: border-box;
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    min-height: 30px;
+    padding: 0;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+html body.v6 :is(.game_area_details_specs_ctn, .game_area_details_specs) .label {
+    border-radius: 0;
+    background: transparent !important;
+    color: var(--faded-fg-muted);
+    transition: color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 a.game_area_details_specs_ctn .label {
+    color: var(--faded-fg);
+}
+
+html body.v6 a.game_area_details_specs_ctn:hover .label {
+    background: transparent !important;
+    color: var(--faded-fg);
+}
+
+/* Strip links in "Details" ("Visit the website", "View update history"…) */
+html body.v6 .block a.linkbar {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .block a.linkbar:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* Third-party DRM / EULA — Faded's warm warn instead of bronze */
+html body.v6 .DRM_notice {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-warn-soft);
+    color: var(--faded-warn);
+    box-shadow: none;
+}
+
+/* The language table: light-blue ✓, gray dividers #626366 */
+html body.v6 .game_language_options tr {
+    border-bottom-color: var(--faded-border);
+}
+
+html body.v6 .game_language_options th {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .game_language_options td {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .game_language_options td span {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .game_language_options tr.unsupported td {
+    color: var(--faded-fg-subtle);
+}
+
+/* Points Shop items and "+N" */
+html body.v6 .communitylink_points_shop_images a.communitylink_points_shop_item {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .communitylink_points_shop_images a.communitylink_achivement_plusmore {
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   The purchase block (.game_area_purchase_game): Steam has a light-blue
+   diagonal gradient, the price on a black plate without rounding.
+   An Faded card, the price is mono on a raised backing.
+   -------------------------------------------------------------------------- */
+
+html body.v6 :is(.game_area_purchase_game, .game_area_offsite_purchase) {
+    padding: var(--faded-space-3) var(--faded-space-3) var(--faded-space-6);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* An active trial subscription — Steam has a green gradient: Faded ok */
+html body.v6 .game_area_purchase_game.pt_active {
+    background: var(--faded-ok-soft);
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_area_purchase_game h1 {
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_purchase_action_bg {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-bg-raised);
+}
+
+html body.v6 .game_purchase_action .game_purchase_price {
+    border-radius: var(--faded-radius-md);
+    background-color: var(--faded-bg-raised);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* "Includes N items: …" */
+html body.v6 .package_contents {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .package_contents b {
+    color: var(--faded-ok);
+}
+
+html body.v6 .package_contents a {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .package_contents_capsules_ctn {
+    overflow: hidden;
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .package_contents_capsule a {
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+/* "Compare editions" */
+html body.v6 button.game_purchase_options_editions_header_compare_button {
+    border-color: transparent;
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+/* Section headings ("Downloadable content for this game"): Steam has
+   h2.gradientbg — a blue gradient; the note on the right — a gray border */
+html body.v6 .game_area_purchase h2.gradientbg,
+html body.v6 .early_access_announcements h2 {
+    border-bottom: none;
+    background: var(--faded-transparent);
+    color: var(--faded-fg);
+}
+
+html body.v6 h2.gradientbg .note,
+html body.v6 .early_access_announcements h2 a {
+    border-color: transparent;
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+}
+
+/* DLC rows: a gray-blue gradient, "recommended" — #417a9b */
+html body.v6 .game_area_dlc_row {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .game_area_dlc_row:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_area_dlc_row .game_area_dlc_name {
+    color: inherit;
+}
+
+html body.v6 .game_area_dlc_row .dlc_highlight_reason {
+    border-radius: var(--faded-radius-xs);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .game_area_dlc_row .game_area_dlc_price,
+html body.v6 .gameDlcBlocks .game_purchase_price {
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Description and system requirements
+   -------------------------------------------------------------------------- */
+
+/* Font: "Motiva Sans" on web pages is swapped for Inter (web-fonts.css).
+   Steam sets Arial separately — the requirement labels (strong), "Follow"
+   in carousels (Arial in a hash rule), bold inserts (b). */
+html body.v6 .page_content_ctn :is(b, strong),
+html body.v6 .related_items_ctn :is(.FollowButton, .btnv6_grey_black) {
+    font-family: var(--faded-font-ui);
+}
+
+/* "About this game": the text is Inter with our line height, the page section
+   headings ("About this game", "System requirements", "Downloadable
+   content…") — Steam has 14 px Motiva with a ruler image below */
+html body.v6 .game_area_description {
+    color: var(--faded-fg-muted);
+    font-size: var(--faded-text-body);
+    line-height: var(--faded-leading-body);
+}
+
+html body.v6 .game_description_column h2,
+html body.v6 .game_area_description h2 {
+    padding-bottom: var(--faded-space-2);
+    border-bottom: none;
+    background-image: none;
+    color: var(--faded-fg);
+    font-size: var(--faded-text-h3);
+    font-weight: var(--faded-weight-semibold);
+    letter-spacing: var(--faded-tracking-h2);
+    line-height: var(--faded-leading-heading);
+    text-transform: none;
+}
+
+/* Headings inside the publisher's text (h2.bb_tag) — no ruler */
+html body.v6 .game_area_description h2.bb_tag {
+    border-bottom: none;
+    color: var(--faded-fg);
+}
+
+/* Images, gifs and videos in the description (.bb_img_ctn > img/video.bb_img) */
+html body.v6 .game_area_description :is(.bb_img_ctn, img.bb_img, video.bb_img) {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+}
+
+/* "Read more" — Steam has light-blue text on a blue strip
+   (.widestore .game_page_autocollapse_readmore, (0,2,0)) */
+html body.v6.widestore .game_page_autocollapse_readmore {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-store-readmore-bg);
+    color: var(--faded-accent-bright);
+}
+
+html body.v6.widestore .game_page_autocollapse_readmore:hover {
+    background: var(--faded-store-readmore-hover-bg);
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_area_sys_req :is(strong, .album_metadata_chunk_name) {
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_area_sys_req ul li {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .game_area_sys_req ul li strong {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .game_area_sys_req_note {
+    color: var(--faded-fg-subtle);
+}
+
+/* OS tabs in the requirements (Windows / macOS / SteamOS) */
+html body.v6 .sysreq_tabs {
+    background: var(--faded-transparent);
+    box-shadow: inset 0 calc(-1 * var(--faded-hairline)) 0 0 var(--faded-border);
+}
+
+html body.v6 .sysreq_tab {
+    border-radius: var(--faded-radius-md) var(--faded-radius-md) 0 0;
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .sysreq_tab:hover {
+    color: var(--faded-fg);
+}
+
+html body.v6 .sysreq_tab.active {
+    background-color: var(--faded-surface);
+    color: var(--faded-fg);
+    box-shadow: inset 0 calc(-1 * var(--faded-indicator)) 0 0 var(--faded-accent);
+}
+
+/* "More from …" / "More like this" at the bottom: a strip with a white radial light
+   from below — kill it, our background shows */
+html body.v6 .related_items_ctn {
+    background: var(--faded-transparent);
+    box-shadow: inset 0 var(--faded-hairline) 0 0 var(--faded-border);
+}
+
+/* The curators block: "You are not following any curators…" */
+html body.v6 .steam_curators_block .no_curators_followed {
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted);
+}
+
+/* "Follow" for curators on the right of the block header — light blue 20 % */
+html body.v6 .game_description_column .block .block_header .right a {
+    border-radius: var(--faded-radius-md);
+    background-color: var(--faded-surface);
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_description_column .block .block_header .right a:hover {
+    background-color: var(--faded-surface-hover);
+}
+
+/* The queue menu arrow ("▾" next to "Ignore"; screenshot 19): Steam has
+   .queue_btn_menu > .queue_menu_arrow, color #67c1f5 !important, a PNG arrow,
+   and keeps .queue_btn_active on it even while the menu is closed — so it is
+   a plain secondary button (not "pressed"), the arrow — our chevron mask */
+html body.v6 .queue_btn_menu > .queue_menu_arrow {
+    background: var(--faded-surface);
+    color: var(--faded-fg-muted) !important; /* Steam: !important */
+    box-shadow: var(--faded-shadow-secondary);
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .queue_btn_menu:hover > .queue_menu_arrow {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg) !important;
+}
+
+html body.v6 .queue_btn_menu > .queue_menu_arrow > span {
+    display: block;
+    width: var(--faded-icon-inline);
+    height: 100%;
+    background: currentColor;
+    mask: var(--faded-icon-chevron-down) center / var(--faded-icon-inline) no-repeat;
+}
+
+html body.v6 .queue_btn_menu > .queue_menu_arrow > span img {
+    display: none;
+}
+
+/* Icons inside store buttons (Steam's icons_16 sprite: a light-blue arrow
+   on "Your recommendation queue →", a blue flag on "Report"; screenshots 19, 24) —
+   our masks in the button text color */
+html body.v6 .btnv6_blue_hoverfade i.ico16:is(.arrow_next, .reportv6) {
+    background: currentColor;
+    mask: var(--faded-icon-arrow-right) center / contain no-repeat;
+}
+
+html body.v6 .btnv6_blue_hoverfade i.ico16.reportv6 {
+    mask-image: var(--faded-icon-flag);
+}
+
+/* "Report" — a square icon button (Steam: the icon + a &nbsp; for width) */
+html body.v6 #ReportAppBtn {
+    color: var(--faded-fg-muted) !important; /* Steam: !important */
+}
+
+html body.v6 #ReportAppBtn:hover {
+    color: var(--faded-live) !important;
+}
+
+/* The "Embed / Report" row (author's report 2026-10-08: "the flag sits
+   unevenly"): Steam lines the buttons up on the text baseline — the icon-only
+   button (font-size 0) jumped 4 px up and was 1 px taller. A flex row, centered;
+   "Report" — a square as tall as "Embed", the icon centered without Steam's
+   .ico16 7 px margin */
+html body.v6 #shareEmbedRow {
+    display: flex;
+    align-items: center;
+    gap: var(--faded-space-2);
+}
+
+html body.v6 #shareEmbedRow > a {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* flex, not grid: the &nbsp; text node would be a second grid row */
+html body.v6 #ReportAppBtn > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--faded-store-btn-height);
+    height: var(--faded-store-btn-height);
+    padding: 0;
+    font-size: 0;
+}
+
+html body.v6 #ReportAppBtn i.ico16.reportv6 {
+    width: var(--faded-icon-report);
+    height: var(--faded-icon-report);
+    margin: 0;
+}
+
+/* The recommendation queue (screenshot 26): "Next" — Steam's gold gradient
+   arrow (.next_in_queue_content + a border triangle in ::after) — the Faded
+   primary with an arrow; the hint under the buttons (#ffcc6a on a gold
+   gradient) — a quiet warn note */
+html body.v6 .btn_next_in_queue {
+    background: var(--faded-transparent);
+}
+
+html body.v6 .btn_next_in_queue::after {
+    display: none;
+}
+
+html body.v6 .btn_next_in_queue .next_in_queue_content {
+    display: flex;
+    flex-direction: row; /* Steam: column — the arrow fell under the text */
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--faded-space-4);
+    gap: var(--faded-space-3);
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease),
+        transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .btn_next_in_queue .next_in_queue_content::after {
+    content: "";
+    flex: none;
+    width: var(--faded-icon-inline);
+    height: var(--faded-icon-inline);
+    background: currentColor;
+    mask: var(--faded-icon-arrow-right) center / contain no-repeat;
+    transition: transform var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .btn_next_in_queue:hover .next_in_queue_content {
+    background: var(--faded-cta-bg-hover);
+    box-shadow: var(--faded-shadow-cta-hover);
+    transform: translateY(var(--faded-lift-sm));
+}
+
+html body.v6 .btn_next_in_queue:hover .next_in_queue_content::after {
+    transform: translateX(var(--faded-nudge));
+}
+
+html body.v6 .btn_next_in_queue .next_in_queue_content > span {
+    color: var(--faded-cta-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .btn_next_in_queue .queue_sub_text {
+    color: var(--faded-on-accent);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--faded-weight-regular);
+    text-transform: none;
+    opacity: 0.72;
+}
+
+html body.v6 .queue_controls_description {
+    width: fit-content;
+    padding: var(--faded-space-1) var(--faded-space-3);
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-warn-soft);
+    color: var(--faded-warn);
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Controllers (React, under "Features"): #category_block > div without
+   a class — the same "icon + caption" rows as .game_area_details_specs_ctn
+   (Steam: the icon on #101822, the caption light blue 10 %). The classes inside are
+   hashes, we rely on structure: rows are a and summary (an expandable list),
+   the row parts are their direct children. The green "Your controller…" takes
+   --color-storegreen-7 (remapped to ok above).
+   -------------------------------------------------------------------------- */
+
+/* A row is a/summary/leaf-div with two parts (icon + caption); matched 1:1 to .game_area_details_specs_ctn */
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)),
+html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-raised);
+    background-image: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover {
+    background: var(--faded-bg-hover);
+    border-color: var(--faded-border-hover);
+}
+
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):first-child,
+html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :first-child {
+    box-sizing: border-box;
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    min-height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span),
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover > :is(div, span),
+html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :is(div, span) {
+    border-radius: 0;
+    background: transparent !important;
+    color: var(--faded-fg);
+}
+
+html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > span span {
+    color: inherit;
+}
+
+/* Rows inside the expandable list: li > a > span (a single caption) */
+html body.v6 #category_block details li > a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-raised);
+    background-image: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 #category_block details li > a:hover {
+    background: var(--faded-bg-hover);
+    border-color: var(--faded-border-hover);
+}
+
+html body.v6 #category_block details li > a > span,
+html body.v6 #category_block details li > a:hover > span {
+    border-radius: 0;
+    background: transparent !important;
+    color: var(--faded-fg);
+}
+
+html body.v6 #category_block details li > a > span span {
+    color: inherit;
+}
+
+/* The "?" link in the list heading (gray 10 %) */
+html body.v6 #category_block details > summary > span > a {
+    border-radius: var(--faded-radius-xs);
+    background: var(--faded-surface-active);
+}
+
+/* Group captions ("Full controller support", "Xbox", "PlayStation") */
+html body.v6 #category_block :is(div, li) > :is(div, span):not(:has(*)):not(:is(a, summary) > *) {
+    color: var(--faded-fg-subtle);
+}
+
+/* The age rating description — Steam has
+   .shared_game_rating p.descriptorText with !important */
+html body.v6 .shared_game_rating p.descriptorText {
+    color: var(--faded-fg-muted) !important; /* Steam: #c6d4df !important */
+}
+
+/* --------------------------------------------------------------------------
+   "Steam Achievements" on the right (React in .noOpinionatedGlobalStyles, hashes):
+   Steam has the same black gradient as .block, icons without rounding.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .rightcol.game_meta_data .noOpinionatedGlobalStyles > div {
+    padding: var(--faded-space-3);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .rightcol.game_meta_data .noOpinionatedGlobalStyles > div > span {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .rightcol.game_meta_data .noOpinionatedGlobalStyles > div a > div > div,
+html body.v6 .rightcol.game_meta_data .noOpinionatedGlobalStyles > div a > div > div img {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+}
+
+/* Achievement icons: Steam has a gray 33 % shadow */
+html body.v6 .rightcol.game_meta_data .noOpinionatedGlobalStyles > div a > div > div img {
+    box-shadow: var(--faded-shadow-cover);
+}
+
+/* Description: the copyright under the requirements (#game_area_legal, #566168) */
+html body.v6 #game_area_legal p {
+    color: var(--faded-fg-subtle);
+}
+
+/* "Recent Events" (React, .early_access_announcements): event
+   cards (a.OtherEvents_EventCtn — a gray radial gradient)
+   and the "All updates" button (a white 40 % border) */
+html body.v6 .early_access_announcements a.OtherEvents_EventCtn {
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-card-bg);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-card);
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .early_access_announcements a.OtherEvents_EventCtn:hover {
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+/* The event date (Steam: white 50 %) — the date line inside the card */
+html body.v6 a.OtherEvents_EventCtn > div > div:has(> div > span) {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6 .early_access_announcements > div > .Focusable {
+    border-color: transparent;
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Prices on React carousel capsules ("More from…", "More like this").StoreSalePriceWidgetContainer.Discounted > [discount] + [old / new].
+   Steam: a #344654 backing, the discount — lime #beee11 on #4c6b22,
+   the old price — #738895. Like .discount_block above: Faded green, mono.
+   Parts without readable classes — by order.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .StoreSalePriceWidgetContainer {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-bg-raised);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A note instead of a price ("Pre-Purchase"): Steam has lime on #344654 */
+html body.v6 .StoreSalePriceWidgetContainer > div > span {
+    border-radius: var(--faded-radius-xs);
+    background: var(--faded-accent-soft);
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .StoreSalePriceWidgetContainer.Discounted > div:first-child {
+    background: var(--faded-ok);
+    color: var(--faded-bg-deep);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .StoreSalePriceWidgetContainer.Discounted > div:last-child > div:first-child {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .StoreSalePriceWidgetContainer.Discounted > div:last-child > div:last-child {
+    color: var(--faded-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+/* Carousel header buttons: "Follow" (FollowButton) and "See all"
+   (.btnv6_grey_black). Steam has #212c3d, light-blue text with !important
+   (a hash rule (0,3,0)), hover — #54a5d4. */
+html body.v6 .related_items_ctn :is(.FollowButton, .btnv6_grey_black) {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg) !important; /* Steam: #66c0f4 !important */
+    box-shadow: var(--faded-shadow-secondary);
+}
+
+html body.v6 .related_items_ctn .FollowButton:hover,
+html body.v6 .related_items_ctn .btnv6_grey_black:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg) !important; /* Steam: #fff !important */
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+html body.v6 .related_items_ctn :is(.FollowButton, .btnv6_grey_black) * {
+    color: inherit;
+}
+
+/* Carousel capsules ("More products", "More like this"): React,
+   a wrapper with overflow: hidden and 3 px rounding — no readable class,
+   we take it as the parent of the link with .CapsuleImageCtn. The price strip at the bottom
+   (.CapsuleBottomBar) — black in Steam. */
+html body.v6 .related_items_ctn div:has(> a .CapsuleImageCtn) {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    box-shadow: var(--faded-shadow-card);
+    transition: box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .related_items_ctn div:has(> a .CapsuleImageCtn):hover {
+    box-shadow: var(--faded-shadow-card-hover);
+}
+
+html body.v6 .related_items_ctn .CapsuleBottomBar {
+    background: var(--faded-bg-elevated);
+}
+
+html body.v6 .related_items_ctn .CapsuleBottomBar .StoreSalePriceWidgetContainer {
+    border-radius: 0;
+}
+
+/* Labels on capsules ("In Library", "On Wishlist"):
+   Steam has a light-blue / light-gray plate, black caps, a black shadow.
+   The shared look is here, the color difference is in selectors.css (a hash modifier). */
+html body.v6 .CapsuleDecorators > span {
+    border-radius: var(--faded-radius-xs);
+    background-color: var(--faded-bg-high);
+    color: var(--faded-fg);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* Metacritic — the score color is semantic (the Metacritic scale), rounding only */
+html body.v6 #game_area_metascore .score {
+    border-radius: var(--faded-radius-md);
+}
+
+/* ==========================================================================
+   4. Search (store.steampowered.com/search/, body.v6.search_page)
+      Captured via CDP 2026-10-04 (query "souls"). Old markup,
+      readable classes, Steam's rules up to (1,0,0) on #term.
+   ========================================================================== */
+
+/* Query tags above the results ("souls ×") */
+html body.v6 .termcontainer .searchtag {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-accent-soft);
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .termcontainer .searchtag .label {
+    color: inherit;
+}
+
+/* The search strip: smoked glass bar and search input */
+html body.v6 .searchbar {
+    padding: var(--faded-space-2);
+    border-radius: var(--faded-radius-xl);
+    background: rgb(from var(--faded-ink) r g b / 0.036);
+    box-shadow: none;
+}
+
+html body.v6 .searchbar .label {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 #term,
+html body.v6 .search_filter_suggest {
+    border: none;
+    border-radius: var(--faded-radius-md);
+    background-color: rgb(from var(--faded-ink) r g b / 0.052);
+    color: var(--faded-fg);
+    text-shadow: none;
+    box-shadow: none;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 #term.blur,
+html body.v6 .search_filter_suggest.blur {
+    color: var(--faded-fg-subtle);
+    font-style: normal;
+}
+
+html body.v6 #term:focus,
+html body.v6 .search_filter_suggest:focus {
+    outline: none;
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+/* The sort dropdown: the button and the open list (.dropcontainer ul) */
+html body.v6 .dselect_container button.trigger {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg);
+}
+
+html body.v6 .dselect_container button.trigger:hover,
+html body.v6 .dselect_container button.activetrigger,
+html body.v6 .dselect_container button.activetrigger:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html body.v6 .dselect_container .dropcontainer ul {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-surface-translucent);
+    box-shadow: var(--faded-shadow-menu);
+}
+
+html body.v6 .dselect_container .dropcontainer ul a {
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .dselect_container .dropcontainer a.highlighted_selection,
+html body.v6 .dselect_container .dropcontainer ul a:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+/* "Hidden due to preferences" — calm readable Faded neutral info strip */
+html body.v6 .search_results_filtered_warning {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0 !important;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--faded-border);
+    background: var(--faded-bg-elevated);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .search_results_filtered_warning > div {
+    background-color: transparent;
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .search_results_filtered_warning > div:first-child {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    border-radius: 0;
+}
+
+html body.v6 .search_results_filtered_warning > div.settings_tab {
+    flex: 0 0 auto;
+    min-width: 40px;
+    background-color: var(--faded-bg-raised);
+    border-left: 1px solid var(--faded-border);
+    border-radius: 0;
+}
+
+html body.v6 .search_results_filtered_warning > div.settings_tab:hover {
+    background-color: var(--faded-bg-hover);
+}
+
+html body.v6 .search_results_filtered_warning > div:only-child {
+    border-radius: 8px;
+}
+
+/* A result row: Steam has black 20 %, hover — 40 % and a light-blue border */
+html body.v6 .search_result_row,
+html body.v6 .search_result_row:hover {
+    overflow: hidden;
+    border-radius: var(--faded-radius-md);
+    color: var(--faded-fg);
+    transition: background-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .search_result_row {
+    border-color: var(--faded-transparent);
+    background: var(--faded-surface);
+}
+
+html body.v6 .search_result_row:hover {
+    border-color: transparent;
+    background: var(--faded-surface-hover);
+}
+
+html body.v6 .search_result_row .search_capsule img {
+    border-radius: var(--faded-radius-xs);
+}
+
+html body.v6 .search_result_row.ds_flagged:not(.ds_wishlist) .search_name,
+html body.v6 .search_result_row :is(.vr_required, .vr_supported, .includes_games_results) {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .responsive_search_name_combined .search_released {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+html body.v6 .search_result_row .search_reviewscore .game_review_summary {
+    color: var(--faded-warn);
+}
+
+html body.v6 .search_result_row .search_reviewscore .game_review_summary.positive {
+    color: var(--faded-ok);
+}
+
+html body.v6 .search_result_row .search_reviewscore .game_review_summary.none {
+    color: var(--faded-fg-subtle);
+}
+
+/* The discount in a row: Steam's .search_discount_block has its own green and gray */
+html body.v6 .discount_block.search_discount_block .discount_pct {
+    background: var(--faded-ok);
+}
+
+html body.v6 .discount_block.search_discount_block .discount_prices .discount_original_price {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .discount_block.search_discount_block .discount_prices .discount_final_price {
+    color: var(--faded-fg);
+}
+
+/* Filters on the right (.search_collapse_block): the block heading is a white 10 %
+   strip, the checkbox items are light blue, the selected one — a light-blue gradient */
+html body.v6.search_page .rightcol .block {
+    overflow: hidden;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6.search_page .rightcol .block .block_header {
+    background: var(--faded-transparent);
+    color: var(--faded-fg);
+    box-shadow: inset 0 calc(-1 * var(--faded-hairline)) 0 0 var(--faded-border);
+}
+
+html body.v6.search_page .rightcol .block .block_header > div {
+    color: inherit;
+}
+
+html body.v6.search_page .rightcol .block .block_content {
+    padding: var(--faded-space-2);
+    border-color: var(--faded-transparent);
+}
+
+html body.v6 :is(.tab_filter_control, .range_display) {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 :is(.tab_filter_control:hover, .tab_filter_control_row:not(.disabled):hover) {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+}
+
+html body.v6 :is(.tab_filter_control.checked, .tab_filter_control_row:not(.disabled).checked) {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-accent-soft);
+    color: var(--faded-fg);
+}
+
+html body.v6 .tab_filter_control_row:not(.disabled).checked .tab_filter_control,
+html body.v6 .tab_filter_control_label {
+    color: inherit;
+}
+
+html body.v6 .tab_filter_control_count {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-style: normal;
+}
+
+html body.v6 .see_all_expander {
+    color: var(--faded-accent-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Disable Steam's backdrop-filter blur on #game_highlights to avoid extra
+   stacking context and compositor cost on Store game pages.
+   -------------------------------------------------------------------------- */
+
+html body.v6.widestore #game_highlights {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   5. The page of a game already in the library (author's fix 2026-10-04,
+      verified on PEAK): the "PEAK is already in your Steam Library" strip
+      (.game_area_already_owned — a lime gradient, text #a3cf06),
+      the block under it (.game_area_play_stats — a gray-blue card: "Play",
+      hours, "Write a review"), the "In Library" label on purchase options
+      (.package_in_library_flag.in_own_library — lime), the fade above
+      "Read more". Readable classes, Steam's strength up to (0,3,1)/(0,6,0) on hover.
+   ========================================================================== */
+
+html body.v6 .game_area_already_owned:not(.master_sub) {
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-card-accent-bg);
+    color: var(--faded-fg);
+    box-shadow: none;
+}
+
+html body.v6 .game_area_already_owned .already_in_library {
+    color: var(--faded-fg);
+}
+
+/* The "In Library" label on the strip: Steam has its own black shadow and a PNG icon */
+html body.v6 .game_area_already_owned .ds_flag {
+    border-radius: var(--faded-radius-xs);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .game_area_play_stats {
+    padding: var(--faded-space-3);
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    color: var(--faded-fg-muted);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .game_area_play_stats .details_block.hours_played {
+    color: var(--faded-fg-muted);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* "Play" and "Post" (.btnv6_lightblue_blue — a light-blue
+   gradient, dark blue text with !important) — Faded primary */
+html body.v6 .btnv6_lightblue_blue {
+    border-color: var(--faded-transparent);
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg) !important;
+    box-shadow: var(--faded-shadow-cta);
+    transition:
+        background var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 .btnv6_lightblue_blue:not(.btn_disabled):not(:disabled):not(.btn_active):not(.active):hover {
+    background: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg) !important;
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html body.v6 .btnv6_lightblue_blue > span {
+    color: inherit;
+    text-shadow: none;
+}
+
+/* "Write a review for PEAK": the heading (#66c0f4), the hint, the avatar
+   with a status frame, the field (#222b35), visibility/language settings (black 20 %) */
+html body.v6 .game_area_play_stats #review_create h2 {
+    color: var(--faded-fg);
+}
+
+html body.v6 .game_area_play_stats #review_create p {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .game_area_play_stats #review_create .input_box {
+    border-color: transparent;
+    border-radius: var(--faded-radius-md);
+    background-color: rgb(from var(--faded-ink) r g b / 0.048);
+    color: var(--faded-fg);
+    transition:
+        border-color var(--faded-dur-fast) var(--faded-ease-hover),
+        box-shadow var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 .game_area_play_stats #review_create .input_box:focus {
+    outline: none;
+    box-shadow: var(--faded-shadow-input-focus);
+}
+
+html body.v6 .game_area_play_stats .review_controls {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+}
+
+html body.v6 .game_area_play_stats .review_controls .dselect_container,
+html body.v6 .game_area_play_stats .review_controls .dselect_container button.trigger {
+    border-radius: 4px;
+    background: var(--faded-transparent);
+    color: var(--faded-fg);
+}
+
+html body.v6 .avatar_block :is(.avatar_block_status_online, .avatar_block_status_in-game, .avatar_block_status_offline) {
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .avatar_block :is(.avatar_block_status_online, .avatar_block_status_in-game, .avatar_block_status_offline) img {
+    border-radius: calc(var(--faded-radius-md) - 2px);
+    background: var(--faded-bg-high);
+}
+
+html body.v6 .avatar_block .avatar_block_status_online {
+    background: var(--faded-accent-bright);
+}
+
+html body.v6 .avatar_block .avatar_block_status_in-game {
+    background: var(--faded-ok);
+}
+
+html body.v6 .avatar_block .avatar_block_status_offline {
+    background: var(--faded-fg-subtle);
+}
+
+/* "In Library" on purchase options: own — accent, family — too,
+   with a darker fill */
+html body.v6 .package_in_library_flag {
+    border-radius: var(--faded-radius-xs);
+    box-shadow: var(--faded-shadow-card);
+}
+
+html body.v6 .package_in_library_flag.in_own_library {
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .package_in_library_flag.in_family_library {
+    background: var(--faded-accent-mid);
+    color: var(--faded-fg);
+}
+
+/* The fade above "Read more" (.widestore …_fade — a light-blue PNG strip).
+   In the description — into the page background; in the right column the block sits on a card
+   (.rightcol .block — a gradient), the background color can't be guessed there — no backing,
+   a mask on the content itself does the fade. */
+html body.v6.widestore .game_page_autocollapse_fade {
+    border-radius: 0 0 var(--faded-radius-lg) var(--faded-radius-lg);
+    background: var(--faded-store-collapse-fade);
+}
+
+html body.v6.widestore .rightcol .game_page_autocollapse_fade {
+    background: var(--faded-transparent);
+}
+
+html body.v6.widestore .rightcol .game_page_autocollapse_ctn.collapsed .game_page_autocollapse {
+    -webkit-mask-image: var(--faded-store-collapse-mask);
+    mask-image: var(--faded-store-collapse-mask);
+}
+
+/* The avatar in the review form: Steam's "#review_create .avatar" (1,1,0) zeroes the rounding */
+html body.v6 #review_create .avatar_block .avatar {
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 #review_create .avatar_block .avatar img {
+    border-radius: calc(var(--faded-radius-md) - 2px);
+}
+
+/* "Offer ends …" above the price (#7cb8e4) — warn: the offer deadline */
+html body.v6 .game_purchase_discount_countdown {
+    color: var(--faded-warn);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Friends who own the game (.friend_blocks_grid .friend_block_holder,
+   the right column): the avatar in a status frame (Steam — light-blue / lime /
+   gray gradients and JPG backings), rounding 0. As in components/status.css:
+   in game — ok, online — accent, offline — muted.
+   -------------------------------------------------------------------------- */
+
+html body.v6 .friend_block_holder .friend_block_avatar {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-fg-subtle);
+}
+
+html body.v6 .friend_block_holder .friend_block_avatar img {
+    border-radius: 4px;
+    background: var(--faded-bg-high);
+}
+
+html body.v6 .friend_block_holder.friend_status_online .friend_block_avatar {
+    background: var(--faded-accent-bright);
+}
+
+html body.v6 .friend_block_holder.friend_status_in-game .friend_block_avatar {
+    background: var(--faded-ok);
+}
+
+html body.v6 .friend_block_holder {
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-lg);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .friend_block_holder:hover {
+    background: var(--faded-surface-hover);
+}
+
+/* --------------------------------------------------------------------------
+   A bundle in the purchase block: the "Bundle" caption (#a4d7f5), the hint,
+   the bundle's base discount (.bundle_base_discount #626366), the contents preview
+   (.bundle_contents_preview — capsules without rounding, a black shadow)
+   -------------------------------------------------------------------------- */
+
+html body.v6 .bundle_label {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .bundle_label .bundle_label_tooltip {
+    color: var(--faded-fg-subtle);
+}
+
+html body.v6 .discount_block .bundle_base_discount {
+    background: var(--faded-ok);
+    color: var(--faded-bg-deep);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Shared React capsules also appear outside legacy discount_block wrappers. */
+html body.v6 .StoreSalePriceWidgetContainer .StoreSaleDiscountBox {
+    background: var(--faded-ok);
+    color: var(--faded-bg-deep);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .bundle_contents_preview {
+    overflow: hidden;
+    padding: var(--faded-space-1);
+    border-radius: var(--faded-radius-md);
+}
+
+html body.v6 .bundle_contents_preview a.bundle_contents_preview_item,
+html body.v6 .bundle_contents_preview.collapsed a.bundle_contents_preview_item {
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* Description: paragraphs inside lists (Steam has #acb2b8 on .bb_paragraph),
+   the "expand" button (🔎) on images — both in the description and in other blocks */
+html body.v6 .game_area_description .bb_ul .bb_paragraph {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .bb_img_icons .bb_img_expand {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface-translucent);
+    color: var(--faded-fg);
+}
+
+/* The game cover above the quick summary on the right (#gameHeaderImageCtn
+   img.game_header_image_full) — no rounding in Steam (author's fix) */
+html body.v6 #gameHeaderImageCtn img.game_header_image_full {
+    border-radius: var(--faded-radius-lg);
+    box-shadow: var(--faded-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   A cart with items (2026-10-04): the "Cart N" button in the store menu
+   (a[href*="/cart"], Steam: #1a9fff when the cart isn't empty) —
+   accent; "Follow" (FollowButton, #54a5d4) everywhere — Faded secondary
+   -------------------------------------------------------------------------- */
+
+html body.v6 [data-featuretarget="store-menu-v7"] a[href*="/cart"] {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-cta-bg);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta);
+}
+
+html body.v6 [data-featuretarget="store-menu-v7"] a[href*="/cart"]:hover {
+    background: var(--faded-cta-bg-hover);
+    color: var(--faded-cta-fg);
+    box-shadow: var(--faded-shadow-cta-hover);
+}
+
+html body.v6 .FollowButton {
+    border-radius: var(--faded-radius-md);
+    background: var(--faded-surface);
+    color: var(--faded-fg);
+    box-shadow: var(--faded-shadow-secondary);
+}
+
+html body.v6 .FollowButton:hover {
+    background: var(--faded-surface-hover);
+    color: var(--faded-fg);
+    box-shadow: var(--faded-shadow-secondary-hover);
+}
+
+html body.v6 .FollowButton .FollowBtnText {
+    color: inherit;
+}
+
+/* ==========================================================================
+   Game page — warnings by the purchase block (screenshot 16, Spec Ops:
+   The Line): "Russian language not supported", "Notice: … is no longer
+   available", "… CIS". Steam.notice_box_content — a #a25024 border,
+   radius 3, a bold start #f47b20, text #acb2b8 (0,1,0)…(0,1,1).
+   We make it the theme's warning card (warn). Verified 2026-10-07.
+   ========================================================================== */
+
+html body.v6 .notice_box_content {
+    padding: var(--faded-space-3) var(--faded-space-4);
+    border: none;
+    border-radius: var(--faded-radius-lg);
+    background: var(--faded-warn-soft);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 .notice_box_content b {
+    color: var(--faded-warn);
+    font-weight: var(--faded-weight-semibold);
+}
+
+html body.v6 .notice_box_content a {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 .notice_box_content a:hover {
+    color: var(--faded-fg);
+}
+
+/* ==========================================================================
+   Game page — Early Access (screenshot 15, SUPER PEOPLE; verified on
+   Enshrouded). .early_access_header: a #4e81ae border, the .heading header —
+   a light-blue glow #57a4d0 and text #b8e0fd, "Note" #f9be3e,
+   the "Leaving Early Access" strip (#27475d → #4e81ae), "Message from
+   the developers" #61686d, "Read more" — #67c1f5 on a gradient into #1b2838.
+   .early_access_banner — "Report bugs…": a gray gradient,
+   a light-blue bug (PNG), a button with a black 2 px border. Steam up to (0,2,1).
+   ========================================================================== */
+
+html body.v6 div.early_access_header {
+    overflow: hidden;
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-bg-elevated);
+    box-shadow: var(--faded-highlight-top);
+}
+
+html body.v6 div.early_access_header .heading {
+    border-radius: 0;
+    background: radial-gradient(ellipse at 60% 100%, var(--faded-accent-soft), var(--faded-transparent) 70%), var(--faded-accent-tint);
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 div.early_access_header .heading h2 {
+    color: var(--faded-fg);
+}
+
+html body.v6 div.early_access_header .heading p {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 div.early_access_header .heading p.subtitle {
+    color: var(--faded-fg);
+}
+
+/* "Note:" — a warm warning */
+html body.v6 div.early_access_header .heading p > span {
+    color: var(--faded-warn);
+}
+
+html body.v6 div.early_access_header .heading a {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 div.early_access_header .leaving_early_access {
+    border-bottom: none;
+    background: linear-gradient(to right, var(--faded-accent-soft), var(--faded-accent-tint));
+    color: var(--faded-warn);
+}
+
+html body.v6 div.early_access_header .devnotes .devs_say {
+    color: var(--faded-fg-subtle);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--faded-text-label);
+    letter-spacing: var(--faded-tracking-label);
+    text-transform: none;
+}
+
+html body.v6 div.early_access_header .devnotes > div {
+    color: var(--faded-fg-muted);
+}
+
+html body.v6 div.early_access_header .devnotes h3 {
+    color: var(--faded-fg);
+}
+
+/* "Read more" over the clipped text: the gradient fades into the block background */
+html body.v6 div.early_access_header .devnotes .morebutton {
+    background: linear-gradient(to right, var(--faded-transparent), var(--faded-bg-elevated) 15%);
+    color: var(--faded-accent-bright);
+    font-family: var(--faded-font-ui);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+}
+
+html body.v6 div.early_access_header .devnotes .morebutton:hover {
+    color: var(--faded-fg);
+}
+
+/* "Report bugs…" — a card, the bug in accent tone, a secondary button */
+html body.v6 div.early_access_banner {
+    overflow: hidden;
+    padding: var(--faded-space-3);
+    border: none;
+    border-radius: var(--faded-radius-xl);
+    background: var(--faded-card-bg);
+    box-shadow: var(--faded-highlight-top);
+}
+
+html body.v6 div.early_access_banner > .img {
+    filter: var(--faded-tint-accent);
+}
+
+html body.v6 div.early_access_banner > p {
+    color: var(--faded-fg);
+}
+
+html body.v6 div.early_access_banner > a.btn_border_2px {
+    border: none;
+    box-shadow: var(--faded-shadow-secondary);
+}
+
+html body.v6 div.early_access_banner > a.btn_border_2px > span {
+    border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Game notices above the purchase block (React, [data-featuretarget^=
+   "game-notice-"]; screenshot 23 — "VR supported", Phasmophobia):
+   Steam: a #ffc82c icon tile + a blue-gray gradient strip (#2c3c49 → …),
+   2 px corners. An Faded card: the icon on an accent tint in the accent,
+   the text on the card surface. Structure only — the classes inside are hashes:
+     > div > div            — the notice
+       > div:first-child    — the icon tile (svg in currentColor)
+       > div:last-child     — the text
+   -------------------------------------------------------------------------- */
+
+html body.v6 [data-featuretarget^="game-notice-"] > div > div {
+    overflow: hidden;
+    border-radius: var(--faded-radius-lg);
+    box-shadow: none;
+}
+
+html body.v6 [data-featuretarget^="game-notice-"] > div > div > div:first-child {
+    border-radius: 0;
+    background: var(--faded-accent-soft);
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 [data-featuretarget^="game-notice-"] > div > div > div:first-child svg {
+    color: var(--faded-accent-bright);
+}
+
+html body.v6 [data-featuretarget^="game-notice-"] > div > div > div:last-child {
+    border-radius: 0;
+    background: var(--faded-card-accent-bg);
+    color: var(--faded-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Store-wide native checkbox styling (replaces stock Chromium #0078d4 blue)
+   -------------------------------------------------------------------------- */
+
+html body.v6 input[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-grid !important;
+    place-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 6px 0 0 !important;
+    padding: 0 !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--faded-border-strong) !important;
+    background: var(--faded-bg-raised) !important;
+    accent-color: var(--faded-flat-accent, var(--faded-fg)) !important;
+    vertical-align: middle !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        border-color var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html body.v6 input[type="checkbox"]:hover {
+    border-color: var(--faded-border-hover) !important;
+    background: var(--faded-bg-hover) !important;
+}
+
+html body.v6 input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--faded-accent-ring) !important;
+    outline-offset: 1px !important;
+}
+
+html body.v6 input[type="checkbox"]:checked {
+    background: var(--faded-accent-fill) !important;
+    border-color: var(--faded-accent-fill) !important;
+}
+
+html body.v6 input[type="checkbox"]:checked::after {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 8px;
+    border-right: 2px solid var(--faded-on-accent);
+    border-bottom: 2px solid var(--faded-on-accent);
+    transform: rotate(45deg) translate(-0.5px, -1px);
+}

@@ -1,0 +1,28 @@
+/* Font: Open Sans (theme settings → Main → Font) */
+
+@font-face {
+    font-family: "Open Sans";
+    src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: fallback;
+}
+
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: normal; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: bold; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: normal; font-style: italic; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Motiva Sans"; src: url("../assets/fonts/OpenSans-Variable.ttf") format("truetype"); font-weight: bold; font-style: italic; font-display: swap; }
+
+html:root {
+    --faded-font-ui: "Open Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+    --faded-font-display: var(--faded-font-ui);
+    --faded-font-friends: var(--faded-font-ui);
+    --faded-font-heavy: var(--faded-font-ui);
+    --gd-font: var(--faded-font-ui);
+    --gd-num: var(--faded-font-ui);
+}

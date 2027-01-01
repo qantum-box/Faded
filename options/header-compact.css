@@ -1,0 +1,116 @@
+/* ==========================================================================
+   "Compact header: Compact" (theme settings → "Main"), author 2026-10-16.
+   Works with every Performance preset; nothing here moves.
+
+   One line instead of two:
+     .TopBar > .TitleBar (32 px: menus, drag area, account buttons, window buttons)
+     .TopBar > .SuperNavBar (46 px: ← → and the tabs)
+   .TitleBar gets display: contents, so its parts and .SuperNavBar are flex
+   items of .TopBar side by side: menus → ← → tabs → account buttons → window
+   buttons. Steam's .DragArea goes; .SuperNavBar (app-region: drag in Steam)
+   fills the middle, so the gaps around the tabs still drag the window. No DOM
+   is moved. js/header-compact.js keeps the tab group centered on the window
+   (the menus and the buttons on the sides differ in width).
+
+   The address strip is gone in every mode (sections/store.css, part 1): the
+   address floats over store and community pages as a small capsule.
+
+   Option files load before the theme entry: selectors carry an extra :root.
+   ========================================================================== */
+
+html:root {
+    --faded-header-mode: compact;   /* read by js/header-compact.js */
+    --faded-topbar-h: calc(var(--faded-header-compact-height, 40px) + var(--faded-max-inset-top, 0px));         /* matches --faded-header-compact-height + DWM overscan inset */
+    --faded-supernav-height: var(--faded-header-compact-height);
+}
+
+/* --- One line ------------------------------------------------------------- */
+
+/* Steam's .TopBar is a column — a row here */
+html:root .OuterFrame > .TopBar {
+    --faded-window-button-height: var(--faded-header-compact-height);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    box-sizing: border-box;
+    padding-top: var(--faded-max-inset-top, 0px);
+    padding-inline: var(--faded-max-inset-x, 0px);
+    height: calc(var(--faded-header-compact-height) + var(--faded-max-inset-top, 0px));
+    min-height: calc(var(--faded-header-compact-height) + var(--faded-max-inset-top, 0px));
+}
+
+html:root .TopBar > .TitleBar {
+    display: contents;
+}
+
+html:root .TopBar > .TitleBar > .RootMenuBar {
+    order: 1;
+    flex: none;
+    align-self: stretch;
+    align-items: center;
+}
+
+html:root .TopBar > .TitleBar > .DragArea {
+    display: none;
+}
+
+html:root .TopBar > .SuperNavBar {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+}
+
+html:root .TopBar > .SuperNavBar > .SuperNav {
+    height: 100%;
+}
+
+html:root .TopBar > .TitleBar > .TitleBarControls {
+    order: 3;
+    flex: none;
+}
+
+/* Its buttons are absolutely placed inside — the height comes from the row */
+html:root .TopBar > .TitleBar > .WindowControls {
+    order: 4;
+    align-self: stretch;
+}
+
+/* Window controls fill the compact header height; their box is capped at
+   32 px in Steam (max-height) — they stuck out of it by 4 px above and below */
+html:root .TopBar > .TitleBar > .WindowControls .title-bar-actions {
+    height: 100%;
+    max-height: none;
+}
+
+/* Smaller tab icons, the indicator line still fits under them */
+html:root .TopBar .SuperNav {
+    --faded-tab-icon-size: var(--faded-header-compact-tab-icon);
+}
+
+html:root .TopBar .SuperNav .SuperNavMenu > .MenuButton {
+    padding-block: 0;
+}
+
+/* Centering on the window (tabs-center.css adds the counterweight on the
+   right; js/header-compact.js sets its width, or a lead after the arrows when
+   the group has to move right) */
+html:root .TopBar .SuperNav::after {
+    width: var(--faded-compact-balance, var(--faded-supernav-arrows-width));
+}
+
+html:root .TopBar .SuperNav > svg:last-of-type {
+    margin-inline-end: var(--faded-compact-lead, 0px);
+}
+
+/* A narrow window: the tabs closer together (js/header-compact.js sets
+   html.faded-menus-icons when they don't fit; the menus turn into icons too) */
+html:root.faded-menus-icons .TopBar .SuperNav .SuperNavMenu {
+    padding-inline: var(--faded-header-tight-tab-pad);
+}
+
+html:root.faded-menus-icons .TopBar .SuperNav .SuperNavMenu > .MenuButton {
+    padding-inline: var(--faded-header-tight-tab-inner);
+}

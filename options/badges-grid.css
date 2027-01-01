@@ -1,0 +1,46 @@
+/* Badges 2-column grid: On (theme settings -> "Elements"). */
+
+html body .badges_sheet {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--faded-space-3, 12px) !important;
+    align-items: stretch;
+}
+
+html body .badges_sheet > [style*="clear"] {
+    display: none !important;
+}
+
+html body .badges_sheet .badge_row {
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--faded-radius-lg, 12px);
+    background: var(--faded-bg-elevated);
+}
+
+html body .badges_sheet .badge_row .badge_row_inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: var(--faded-space-2, 8px);
+}
+
+html body .badges_sheet .badge_row .badge_content {
+    flex: 1;
+    border-radius: max(4px, calc(var(--faded-radius-lg, 12px) - var(--faded-space-2, 8px)));
+    background: var(--faded-bg-raised);
+}
+
+html.faded-color-flat body .badges_sheet .badge_row,
+html.faded-color-flat body .badges_sheet .badge_row .badge_content {
+    background-image: none !important;
+    box-shadow: none !important;
+    border: var(--faded-hairline, 1px) solid var(--faded-border);
+}
+
+@media (max-width: 820px) {
+    html body .badges_sheet {
+        grid-template-columns: 1fr !important;
+    }
+}

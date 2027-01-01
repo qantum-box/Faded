@@ -1,0 +1,86 @@
+/* tokens.css — core layout, typography, motion & menu SVG tokens (Faz 3 partitioned). */
+
+:root {
+    --faded-font-ui: "Inter", "Geist", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --faded-font-friends: var(--faded-font-ui);
+    --faded-text-h3: clamp(15px, 13.8px + 0.115vw, 17.5px);
+    --faded-text-body: clamp(13px, 12px + 0.104vw, 15.5px);
+    --faded-text-meta: clamp(12px, 10.6px + 0.073vw, 13.5px);
+    --faded-text-label: clamp(11px, 9.6px + 0.073vw, 12.5px);
+    --faded-weight-regular: 400;
+    --faded-weight-medium: 500;
+    --faded-weight-semibold: 600;
+    --faded-tracking-label: 0.08em;
+    --faded-radius-md: var(--faded-setting-radius, 8px);
+    --faded-radius-lg: calc(var(--faded-setting-radius, 8px) + 4px);
+    --faded-radius-full: 999px;
+    --faded-hairline: 1px;
+    --faded-focus-gap: 2px;
+    --faded-focus-ring: 4px;
+    --faded-input-ring: 3px;
+    --faded-shadow-cta: inset 0 var(--faded-hairline) 0 0 rgb(from var(--faded-ink) r g b / 0.2),
+        0 8px 20px -10px rgba(0, 0, 0, 0.72);
+    --faded-shadow-cta-hover: inset 0 var(--faded-hairline) 0 0 rgb(from var(--faded-ink) r g b / 0.26),
+        0 12px 26px -10px rgba(0, 0, 0, 0.8);
+    --faded-highlight-top: inset 0 var(--faded-hairline) 0 0 var(--faded-highlight);
+    --faded-shadow-input-focus: 0 0 0 var(--faded-input-ring) var(--faded-accent-soft);
+    --faded-storebar-top: var(--faded-space-2);
+    --faded-home-mark-width: 3px;
+    --faded-home-mark-height: 0.9em;
+    --faded-home-mark-glow: 0 0 12px var(--faded-accent-glow);
+    --faded-ease-fold: cubic-bezier(0.215, 0.61, 0.355, 1);
+    --faded-privacy-blur: 3px;
+    --faded-header-menu-gap: 10px;
+    --faded-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --faded-ease-hover: ease-out;
+    --faded-dur-fast: 120ms;
+    --faded-dur-base: 190ms;
+    --faded-motion: 1;
+    --faded-play-lift: -1px;
+    --faded-play-press: 0.98;
+    --faded-play-move: 250ms;
+    --faded-space-1: 4px;
+    --faded-space-2: 8px;
+    --faded-space-3: 12px;
+    --faded-space-4: 16px;
+    --faded-shadow-menu: var(--faded-highlight-top),
+        0 8px 32px var(--faded-shadow-deep);
+    --faded-dock-size: 44px;
+    --faded-dock-icon: 18px;
+    --faded-ease-spring: linear(0, 0.058, 0.193, 0.358, 0.523, 0.67, 0.791, 0.884, 0.951, 0.995, 1.021, 1.034, 1.038, 1.037, 1.032, 1.025, 1.019, 1.013, 1.008, 1.005, 1.002, 1, 0.999, 0.999, 1);
+    --faded-fab-dur: 420ms;
+    --faded-fab-gap: var(--faded-space-3);
+    --faded-fab-row-gap: var(--faded-space-2);
+    --faded-fab-label-gap: var(--faded-space-2);
+    --faded-fab-pad: var(--faded-space-2);
+    --faded-fab-label-height: 30px;
+    --faded-fab-pop: 28px;
+    --faded-fab-pop-scale: 0.6;
+    --faded-fab-label-shift: 10px;
+    --faded-fab-stagger: 36ms;
+    --faded-fab-fallback: 900ms;
+    --faded-extendium-button: 24px;
+    --faded-extendium-button-pad: 5px;
+    --faded-extendium-fallback-top: 81px;
+    --faded-icon-store: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='black' stop-opacity='1'/%3E%3Cstop offset='58%25' stop-color='black' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='black' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3.4 9.1L5.1 4.4A1.8 1.8 0 0 1 6.8 3.2h10.4a1.8 1.8 0 0 1 1.7 1.2l1.7 4.7a1.35 1.35 0 0 1-1.27 1.8H4.67A1.35 1.35 0 0 1 3.4 9.1z' fill='url(%23g)'/%3E%3Cpath fill-rule='evenodd' d='M5 12.2h14v6.2a2.4 2.4 0 0 1-2.4 2.4H7.4A2.4 2.4 0 0 1 5 18.4v-6.2zm4.6 8.6v-4.1a2.4 2.4 0 0 1 4.8 0v4.1H9.6z' fill='url(%23g)' opacity='0.86'/%3E%3C/svg%3E");
+    --faded-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4.5'/%3E%3Cpath d='M12 8.5v7M8.5 12h7'/%3E%3C/svg%3E");
+    --faded-icon-key: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M10.8 12.2L19 4M15.5 7.5l2.5 2.5M17.5 5.5l2 2'/%3E%3C/svg%3E");
+    --faded-icon-store-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l1 12H5L6 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E");
+    --faded-menu-icon-hover: 1.12;
+    --faded-menu-item-rise: 10px;
+    --faded-menu-item-stagger: 16ms;
+    --faded-cardnav-dur: 280ms;
+    --faded-cardnav-item-dur: 240ms;
+    --faded-cardnav-item-delay: 36ms;
+    --faded-cardnav-card-dur: 290ms;
+    --faded-cardnav-notice-rise: 16px;
+    --faded-cardnav-notice-stagger: 32ms;
+    --faded-storebar-height: 46px;
+    --faded-url-capsule-height: 26px;
+    --faded-url-capsule-left: var(--faded-space-3);
+    --faded-url-reload: 20px;
+    --faded-scrollbar-size: 14px;
+    --faded-scrollbar-inset: 4px;
+    --faded-scrollbar-inset-hover: 2px;
+    --faded-scrollbar-inset-active: 1px;
+}
