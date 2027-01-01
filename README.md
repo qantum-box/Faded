@@ -40,11 +40,13 @@ node tools/build-fast-css.mjs
 
 ## Screenshots
 
+## Screenshots
+
 ![Library Home](previews/library-home.png)
-![Wishlist](previews/wishlist.png)
-![Community Market](previews/market.png)
+![Wishlist](previews/Wishlist.png)
+![Community Market](previews/Market.png)
 ![Store Home](previews/store-home.png)
 ![Store App](previews/store-app.png)
-![Profile](previews/profile.png)
+![Profile](previews/Profile.png)
 ![Customization](previews/customization.png)
 ![Custom Background Editor](previews/bg-editor.png)
