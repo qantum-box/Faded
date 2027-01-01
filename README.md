@@ -37,3 +37,14 @@ node tools/build-fast-css.mjs
 
 - Fonts in `assets/fonts/` are licensed under the SIL Open Font License 1.1 (see `assets/fonts/OFL-*.txt`).
 - Library utilities notice: see `docs/faded-library-LICENSE.txt`.
+
+## Screenshots
+
+![Library Home](previews/library-home.png)
+![Wishlist](previews/wishlist.png)
+![Community Market](previews/market.png)
+![Store Home](previews/store-home.png)
+![Store App](previews/store-app.png)
+![Profile](previews/profile.png)
+![Customization](previews/customization.png)
+![Custom Background Editor](previews/bg-editor.png)
