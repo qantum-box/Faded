@@ -13,6 +13,9 @@ Adaptive game-art accents in **Gradient** mode, a clean 3-color **Flat (Minimali
 - **Performance Modes** — `Full`, `Balanced` (default), and `Low`, built to keep scrolling and navigation smooth on Steam CEF.
 - **Settings & UI Languages** — Auto (follows Steam language, English fallback) + 11 dynamically loaded languages: English, Türkçe, Русский, 简体中文, Español, Português - Brasil, Deutsch, 日本語, Français, 한국어, Polski.
 
+-> *Not: glass dusk ve aika temalarından esintiler taşır, temayı ileri ki zamanlarda daha özgün bir hale getireceğim, tek ihtiyacım olan biraz zaman.*  
+> *Note: It is inspired by glass dusk and aika themes, I will make the theme more original in the future, all I need is a little time. *
+
 ## Installation
 
 1. Install [Millennium](https://steambrew.app).
