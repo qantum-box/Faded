@@ -663,8 +663,8 @@ html .NotificationsMenu .NotificationHeader + div {
 html .NotificationsMenu .NotificationHeader {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--faded-space-2);
+    justify-content: flex-end;
+    gap: 6px;
     padding: 4px 4px 10px 6px !important;
     margin: 0 0 6px 0 !important;
     border: 0 !important;
@@ -674,14 +674,81 @@ html .NotificationsMenu .NotificationHeader {
 }
 
 html .NotificationsMenu .NotificationHeader .AllNotificationsTitle {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--faded-fg);
     font-size: 13.5px;
     font-weight: var(--faded-weight-semibold);
     letter-spacing: -0.01em;
 }
 
+/* Compact 26x26 double-check "Mark all read" button (injected by js/menu-motion.js) */
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all {
+    order: 1;
+    flex: 0 0 26px;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 26px;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    max-height: 26px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background-color: rgb(from var(--faded-ink) r g b / 0.07);
+    box-shadow: none;
+    color: rgb(from var(--faded-ink) r g b / 0.82);
+    cursor: pointer;
+    transition:
+        background-color var(--faded-dur-fast) var(--faded-ease-hover),
+        color var(--faded-dur-fast) var(--faded-ease-hover),
+        opacity var(--faded-dur-fast) var(--faded-ease-hover);
+}
+
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all svg {
+    display: block;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+}
+
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all:not(:disabled):hover {
+    background-color: rgb(from var(--faded-ink) r g b / 0.13);
+    color: var(--faded-fg);
+}
+
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all:not(:disabled):focus-visible {
+    outline: 2px solid var(--faded-accent-ring);
+    outline-offset: 1px;
+}
+
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all:disabled,
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all[aria-disabled="true"] {
+    opacity: 0.36;
+    cursor: default;
+}
+
+html .NotificationsMenu .NotificationHeader .faded-notif-mark-all.is-error {
+    color: var(--faded-live, #e06c75);
+}
+
 /* "View all": gray-blue #3d4450 (hover #67707b) → secondary */
 html .NotificationsMenu .NotificationHeader .AllNotificationsButton {
+    order: 2;
+    flex: 0 0 auto;
+    white-space: nowrap;
     padding: 5px 10px;
     border: 0;
     border-radius: 6px;
@@ -840,6 +907,11 @@ html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop,
 
 html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop) .NewIndicator svg {
     color: var(--faded-accent-bright);
+}
+
+/* Hide Steam's 600s viewed-based .NewIndicator dot immediately once a row is marked Read (_8dzP2cjjs8I-) */
+html .NotificationsMenu :is(.AllNotificationsTemplate, .StandardTemplateDesktop, .PinnedTemplateDesktop)._8dzP2cjjs8I- .NewIndicator {
+    display: none !important;
 }
 
 /* The dot sits absolutely at the top right (10 px in) — over the end of

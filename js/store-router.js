@@ -58,18 +58,33 @@
       } catch (error) { console.warn('[Faded] Points media guard:', error); }
     }
   };
+  let origPush = null, origReplace = null, wrappedPush = null, wrappedReplace = null;
   if (window.navigation) {
     navigation.addEventListener('currententrychange', route);
   } else {
-    for (const name of ['pushState', 'replaceState']) {
-      const original = history[name];
-      history[name] = function (...args) {
-        const result = original.apply(this, args);
-        route();
-        return result;
-      };
-    }
+    origPush = history.pushState;
+    origReplace = history.replaceState;
+    wrappedPush = function (...args) {
+      const result = origPush.apply(this, args);
+      route();
+      return result;
+    };
+    wrappedReplace = function (...args) {
+      const result = origReplace.apply(this, args);
+      route();
+      return result;
+    };
+    history.pushState = wrappedPush;
+    history.replaceState = wrappedReplace;
     addEventListener('popstate', route);
   }
+  addEventListener('pagehide', () => {
+    if (window.navigation && typeof navigation.removeEventListener === 'function') {
+      navigation.removeEventListener('currententrychange', route);
+    }
+    if (wrappedPush && history.pushState === wrappedPush) history.pushState = origPush;
+    if (wrappedReplace && history.replaceState === wrappedReplace) history.replaceState = origReplace;
+    if (typeof removeEventListener === 'function') removeEventListener('popstate', route);
+  }, { once: true });
   route();
 })();

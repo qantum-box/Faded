@@ -100,16 +100,22 @@ html.faded-store-ssr body .oS2hPC3gY6k-:hover > span {
     --faded-web-a3: var(--gd-accent-mid, var(--faded-profile-accent-mid, var(--faded-web-a1)));
 }
 
+html {
+    background-color: var(--faded-bg-base, #101115) !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
+}
+
 html::before {
-    background-color: var(--faded-bg-deep, #050608);
+    background-color: var(--faded-bg-deep, #101115);
     background-image:
         radial-gradient(ellipse 95% max(560px, 52vh) at 50% calc(-1 * var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--faded-web-a1) 26%, transparent) 0%, transparent 72%),
         radial-gradient(ellipse 72% max(520px, 48vh) at 88% calc(max(280px, 26vh) - var(--faded-topbar-h, 82px)), color-mix(in oklab, var(--faded-web-a2) 16%, transparent) 0%, transparent 74%),
         radial-gradient(ellipse 68% max(500px, 46vh) at 14% max(760px, 70vh), color-mix(in oklab, var(--faded-web-a3) 14%, transparent) 0%, transparent 76%),
         linear-gradient(180deg,
-            color-mix(in oklab, var(--faded-web-a1) 15%, var(--faded-bg-deep, #050608)) 0px,
-            color-mix(in oklab, var(--faded-web-a1) 9%, var(--faded-bg-deep, #050608)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
-            var(--faded-bg-deep, #050608) 100%);
+            color-mix(in oklab, var(--faded-web-a1) 15%, var(--faded-bg-deep, #101115)) 0px,
+            color-mix(in oklab, var(--faded-web-a1) 9%, var(--faded-bg-deep, #101115)) calc(max(540px, 50vh) - var(--faded-topbar-h, 82px)),
+            var(--faded-bg-deep, #101115) 100%);
     background-repeat: no-repeat;
     background-size: 100% 100%;
 }

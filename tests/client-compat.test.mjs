@@ -56,7 +56,7 @@ test('merged manifest retains scroll defaults, localization and Linux window opt
     const patch = skin.Patches.find(p => p.TargetJs === 'js/client-main.js');
     assert(new RegExp(patch.MatchRegexString).test('Steam Games List'));
     assert.match(fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'), /import "\.\/library-scroll.js"/);
-    assert.match(fs.readFileSync(new URL('../js/store-hero.js', import.meta.url), 'utf8'), /store-l10n.js/);
+    assert.match(fs.readFileSync(new URL('../js/store-app.js', import.meta.url), 'utf8'), /\.\/l10n\/resolve\.js/);
     assert.doesNotMatch(fs.readFileSync(new URL('../background.css', import.meta.url), 'utf8'), /^html:has\(> body\.OverlayPopupBody\)/m);
     const library = fs.readFileSync(new URL('../sections/library.css', import.meta.url), 'utf8');
     assert.match(library, /faded-scroll-trails/); assert.match(library, /GamePlaySummaryContainer/);

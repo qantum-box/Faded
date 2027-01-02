@@ -114,7 +114,7 @@ body.DesktopUI > #gd-art-prev[data-gif="1"] {
   width: 34vw;
   height: 34vh;
   background: center / cover no-repeat;
-  filter: var(--gd-art-filter, blur(10px) saturate(1.62) brightness(.74)) !important;
+  filter: var(--gd-art-filter, blur(10px) saturate(1.16) brightness(.56)) !important;
   transform-origin: 0 0;
   transform: scale(3.15) translateZ(0);
   contain: layout style;
@@ -140,7 +140,7 @@ body.DesktopUI > #faded-topbar-media {
   box-shadow: none !important;
   overflow: hidden !important;
   pointer-events: none !important;
-  background-color: var(--faded-bg-deep, #050608);
+  background-color: var(--faded-bg-base, #101115);
   opacity: 0;
   contain: strict;
 }
@@ -227,15 +227,15 @@ body.DesktopUI::before {
 html.faded-on-web body.DesktopUI::before {
   --gd-stop-1: var(--gd-accent, var(--faded-profile-accent, var(--faded-live-accent, var(--faded-bg-base))));
   --gd-stop-2: var(--gd-accent-2, var(--faded-profile-accent-2, var(--faded-live-play-fill-to, var(--gd-stop-1))));
-  background-color: var(--faded-bg-deep, #050608) !important;
+  background-color: var(--faded-bg-base, #101115) !important;
   background-image:
     radial-gradient(ellipse 95% max(560px, 52vh) at 50% 0px, color-mix(in oklab, var(--gd-stop-1) 26%, transparent) 0%, transparent 72%),
     radial-gradient(ellipse 72% max(520px, 48vh) at 88% max(280px, 26vh), color-mix(in oklab, var(--gd-stop-2) 16%, transparent) 0%, transparent 74%),
     linear-gradient(180deg,
-      color-mix(in oklab, var(--gd-stop-1) 15%, var(--faded-bg-deep, #050608)) 0px,
-      color-mix(in oklab, var(--gd-stop-1) 15%, var(--faded-bg-deep, #050608)) var(--faded-topbar-h, 82px),
-      color-mix(in oklab, var(--gd-stop-1) 9%, var(--faded-bg-deep, #050608)) max(540px, 50vh),
-      var(--faded-bg-deep, #050608) 100%) !important;
+      color-mix(in oklab, var(--gd-stop-1) 15%, var(--faded-bg-base, #101115)) 0px,
+      color-mix(in oklab, var(--gd-stop-1) 15%, var(--faded-bg-base, #101115)) var(--faded-topbar-h, 82px),
+      color-mix(in oklab, var(--gd-stop-1) 9%, var(--faded-bg-base, #101115)) max(540px, 50vh),
+      var(--faded-bg-base, #101115) 100%) !important;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
 }
@@ -251,8 +251,8 @@ html.faded-on-web body.DesktopUI::after {
    keeps top canvas luminous so #gd-art washes smoothly through TopBar & Library). */
 body.DesktopUI::after {
   background:
-    radial-gradient(115% 65% at 50% 0%, color-mix(in oklab, var(--gd-accent, var(--gd-house)) 18%, transparent), transparent 72%),
-    linear-gradient(180deg, rgba(0, 0, 0, .02) 0%, rgba(0, 0, 0, .03) 48%, rgba(0, 0, 0, .20) 100%);
+    radial-gradient(115% 65% at 50% 0%, color-mix(in oklab, var(--gd-accent, var(--gd-house)) 8%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(0, 0, 0, .08) 0%, rgba(0, 0, 0, .18) 50%, rgba(0, 0, 0, .36) 100%);
 }
 html.faded-fade-static body.DesktopUI::after {
   background:
@@ -332,16 +332,17 @@ body.DesktopUI,
 }
 .TitleBarControls .AnnouncementsButton.Active:hover { filter: brightness(1.1); }
 /* Notifications use a different state class from announcements in Steam. */
-html .TitleBar .Button.NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd,
-html .TitleBar .Button.NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd:not(._1QQWjaXmb1eTHZpeIhQA_5):hover,
-html .TitleBarControls .NotificationsButton.Active {
+html .TitleBar .Button.NotificationsButton[data-faded-has-unread="1"],
+html .TitleBar .Button.NotificationsButton[data-faded-has-unread="1"]:hover,
+html .TitleBar .Button.NotificationsButton:not([data-faded-has-unread="0"]).HasNew,
+html .TitleBar .Button.NotificationsButton:not([data-faded-has-unread="0"]).HasNew:hover {
   background: var(--gd-accent-fill) !important;
   color: var(--gd-accent-ink) !important;
   box-shadow: 0 0 8px var(--gd-accent-glow-30) !important;
   transition: background .22s ease, color .22s ease, box-shadow .22s ease;
 }
-html .TitleBar .Button.NotificationsButton._3L1c8C0o_xXzPy26aoLBFd ._34bQcTHo5QKzuujoEyU1tm,
-html .TitleBarControls .NotificationsButton.Active .SVGIcon_Button {
+html .TitleBar .Button.NotificationsButton[data-faded-has-unread="1"] .SVGIcon_Button,
+html .TitleBar .Button.NotificationsButton:not([data-faded-has-unread="0"]).HasNew .SVGIcon_Button {
   color: var(--gd-accent-ink) !important;
 }
 html .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton) {
@@ -754,20 +755,19 @@ html.faded-menu-classic .TitleBarControls .AccountMenu > .WalletBalance {
   white-space: nowrap !important;
   flex-shrink: 0 !important;
 }
-html.faded-menu-classic .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd) {
+html.faded-menu-classic .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.HasNew) {
   border-radius: 6px !important;
   background: rgb(from var(--faded-ink) r g b / 0.08) !important;
   color: rgb(from var(--faded-ink) r g b / 0.85) !important;
   box-shadow: none !important;
 }
-html.faded-menu-classic .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd):hover {
+html.faded-menu-classic .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.HasNew):hover {
   background: rgb(from var(--faded-ink) r g b / 0.16) !important;
   color: var(--faded-ink) !important;
   filter: none !important;
 }
 html.faded-menu-classic .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg,
-html.faded-menu-classic .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg path,
-html.faded-menu-classic .TitleBar .Button.NotificationsButton._3L1c8C0o_xXzPy26aoLBFd ._34bQcTHo5QKzuujoEyU1tm {
+html.faded-menu-classic .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg path {
   color: rgb(from var(--faded-ink) r g b / 0.85) !important;
   fill: currentColor !important;
 }
@@ -1152,15 +1152,17 @@ html:root .ReactVirtualized__List .Container.Selected:hover {
   height: 292px;
   border-radius: var(--gd-r-xl);
   overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
   contain: layout style;
   border: 1px solid rgb(from var(--faded-ink) r g b / 0.1);
-  box-shadow: 0 30px 68px -28px rgba(0, 0, 0, .88), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.14);
+  box-shadow: 0 12px 20px -14px rgba(0, 0, 0, .58), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.14);
   transition: border-color 320ms ease, box-shadow 320ms ease;
   cursor: pointer;
 }
 .gd-continue:hover {
   border-color: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 36%, rgb(from var(--faded-ink) r g b / 0.16));
-  box-shadow: 0 34px 74px -26px rgba(0, 0, 0, .92), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.18);
+  box-shadow: 0 14px 24px -14px rgba(0, 0, 0, .66), inset 0 1px 0 rgb(from var(--faded-ink) r g b / 0.18);
 }
 .gd-cont-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease; }
 .gd-continue:hover .gd-cont-art { transform: scale(1.035); filter: brightness(1.04) saturate(1.05); }
@@ -1504,8 +1506,8 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   padding-top: 0 !important;
   overflow: hidden;
   position: relative;
-  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
 }
 /* Steam runs a perspective-parallax zoom on the hero and gives the picture a
    fixed box shorter than library_hero (1920x620), so the art comes out cut in
@@ -1524,6 +1526,18 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   height: auto !important;
   max-height: none !important;   /* Steam caps this box at 320px — that is the crop */
 }
+.Header .TopCapsule .HeaderBackgroundImage:not([data-faded-bg-style="natural"]) {
+  aspect-ratio: 1920 / 620;
+  overflow: hidden;
+}
+.Header .TopCapsule .HeaderBackgroundImage:not([data-faded-bg-style="natural"]) .ImgContainer {
+  height: 100% !important;
+}
+.Header .TopCapsule .HeaderBackgroundImage:not([data-faded-bg-style="natural"]) img.ImgSrc {
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center;
+}
 .Header .TopCapsule .HeaderBackgroundImage img.ImgSrc {
   position: relative !important;
   display: block;
@@ -1531,13 +1545,15 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   width: 100% !important;
   height: auto !important;
   object-fit: fill !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 .Header .TopCapsule .HeaderBackgroundImage img.ImgSrc,
 .Header .TopCapsule .HeaderBackgroundImage img.faded-user-hero-gif {
   filter: brightness(var(--faded-setting-banner-brightness, 100%));
 }
-/* the low-res blur copy stays out of the flow so it cannot set the height */
-.Header .TopCapsule .HeaderBackgroundImage > img.ImgBlur { position: absolute !important; inset: 0 !important; height: 100% !important; }
+/* Steam's native pre-blurred hero copy is unnecessary over #gd-art and leaks at bottom corners */
+.Header .TopCapsule .HeaderBackgroundImage > img.ImgBlur,
 .Header .TopCapsule .ImgBlurBackdrop,
 .Header .TopGradient { display: none !important; }
 
@@ -3104,6 +3120,11 @@ html.gd-still .gd-still-words { animation: gd-still-words 420s steps(84, end) in
 
 /* Custom hero controls moved to Game Properties -> Customization tab */
 .Header .faded-gif-controls { display: none !important; }
+.Header .TopCapsule .HeaderBackgroundImage[data-faded-user-gif="true"],
+.Header .TopCapsule .HeaderBackgroundImage[data-faded-custom-pending="1"] {
+  z-index: 0 !important;
+  isolation: isolate !important;
+}
 .Header .TopCapsule .HeaderBackgroundImage[data-faded-user-gif="true"] {
   min-height: 220px !important;
   overflow: hidden !important;
@@ -3842,9 +3863,8 @@ html:not(.faded-menu-classic) .TitleBarControls :is(
 /* Active / unread controls follow the same slider opacity so nothing becomes opaque unexpectedly */
 html:not(.faded-menu-classic) .TitleBarControls :is(
   .AnnouncementsButton.Active:not(.AddGameHeaderButton):not(.DownloadsHeaderButton):not(.FriendsHeaderButton),
-  .NotificationsButton.Active,
-  .NotificationsButton.HasNew,
-  .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd
+  .NotificationsButton[data-faded-has-unread="1"],
+  .NotificationsButton:not([data-faded-has-unread="0"]).HasNew
 ) {
   background: var(--gd-topbar-btn-bg) !important;
   border-color: var(--gd-topbar-btn-border) !important;
@@ -3855,9 +3875,8 @@ html:not(.faded-menu-classic) .TitleBarControls :is(
 
 html:not(.faded-menu-classic) .TitleBarControls :is(
   .AnnouncementsButton.Active:not(.AddGameHeaderButton):not(.DownloadsHeaderButton):not(.FriendsHeaderButton),
-  .NotificationsButton.Active,
-  .NotificationsButton.HasNew,
-  .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd
+  .NotificationsButton[data-faded-has-unread="1"],
+  .NotificationsButton:not([data-faded-has-unread="0"]).HasNew
 ):hover {
   background: color-mix(in srgb, var(--faded-ink, #fff6ec) clamp(8%, calc(var(--faded-setting-topbar-btn-opacity, 20%) * 0.25 + 5%), 34%), transparent) !important;
   border-color: color-mix(in srgb, var(--faded-ink, #fff6ec) clamp(14%, calc(var(--faded-setting-topbar-btn-opacity, 20%) * 0.45 + 7%), 56%), transparent) !important;
@@ -3909,12 +3928,9 @@ html:not(.faded-menu-classic) .TitleBarControls .AddGameHeaderButton.faded-fab-o
   transform: rotate(45deg);
 }
 
-/* Clean flat unread indicator dot (no neon halo) */
-html:not(.faded-menu-classic) .TitleBarControls :is(
-  .NotificationsButton.HasNew,
-  .NotificationsButton.Active,
-  .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd
-)::after {
+/* Clean flat unread indicator dot (no neon halo) — stays lit while unread server notifications exist */
+html:not(.faded-menu-classic) .TitleBarControls .NotificationsButton[data-faded-has-unread="1"]::after,
+html:not(.faded-menu-classic) .TitleBarControls .NotificationsButton:not([data-faded-has-unread="0"]).HasNew::after {
   content: "";
   position: absolute;
   top: clamp(3px, calc(5px * var(--s, 1)), 6px);
@@ -4576,7 +4592,7 @@ html .AchievementListItemBase {
 #faded-nonsteam-overlay .faded-ns-res-grid {
   display: grid !important;
   gap: 8px !important;
-  max-height: 176px !important;
+  max-height: 214px !important;
   overflow-y: auto !important;
   padding: 2px !important;
 }
@@ -4588,22 +4604,45 @@ html .AchievementListItemBase {
 #faded-nonsteam-overlay .faded-ns-res-grid--icon { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 #faded-nonsteam-overlay .faded-ns-thumb {
   position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
   padding: 0 !important;
   border: 2px solid transparent !important;
   border-radius: 7px !important;
   overflow: hidden !important;
   background: rgb(from var(--faded-ink) r g b / 0.04) !important;
+  color: rgb(from var(--faded-ink) r g b / 0.72) !important;
+  text-align: left !important;
   cursor: pointer !important;
   transition: border-color 140ms ease !important;
 }
-#faded-nonsteam-overlay .faded-ns-res-grid--hero .faded-ns-thumb { aspect-ratio: 16 / 9 !important; }
-#faded-nonsteam-overlay .faded-ns-res-grid--cover .faded-ns-thumb { aspect-ratio: 2 / 3 !important; }
-#faded-nonsteam-overlay .faded-ns-res-grid--icon .faded-ns-thumb { aspect-ratio: 1 / 1 !important; }
-#faded-nonsteam-overlay .faded-ns-thumb img {
+#faded-nonsteam-overlay .faded-ns-thumb-media {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  background: rgb(from var(--faded-ink) r g b / 0.03) !important;
+}
+#faded-nonsteam-overlay .faded-ns-res-grid--hero .faded-ns-thumb-media { aspect-ratio: 16 / 9 !important; }
+#faded-nonsteam-overlay .faded-ns-res-grid--cover .faded-ns-thumb-media { aspect-ratio: 2 / 3 !important; }
+#faded-nonsteam-overlay .faded-ns-res-grid--icon .faded-ns-thumb-media { aspect-ratio: 1 / 1 !important; }
+#faded-nonsteam-overlay .faded-ns-thumb-media img {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
+}
+#faded-nonsteam-overlay .faded-ns-thumb-cap {
+  display: block !important;
+  padding: 4px 6px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  color: rgb(from var(--faded-ink) r g b / 0.74) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 #faded-nonsteam-overlay .faded-ns-thumb.is-selected {
   border-color: rgb(from var(--faded-ink) r g b / 0.78) !important;
@@ -4745,16 +4784,13 @@ html .AchievementListItemBase {
   color: rgb(from var(--faded-ink) r g b / 0.44) !important;
   font-variant-numeric: tabular-nums !important;
 }
-#faded-nonsteam-overlay .faded-ns-slot--hero > .faded-ns-slot-img {
+#faded-nonsteam-overlay .faded-ns-slot--hero > .faded-ns-slot-img:not([hidden]) {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
-}
-#faded-nonsteam-overlay .faded-ns-slot-img[hidden] {
-  display: none !important;
 }
 
 /* Bottom 2 slots: Cover + Icon */
@@ -4786,7 +4822,7 @@ html .AchievementListItemBase {
   border-radius: 6px !important;
   overflow: hidden !important;
 }
-#faded-nonsteam-overlay .faded-ns-slot--cover .faded-ns-slot-img {
+#faded-nonsteam-overlay .faded-ns-slot--cover .faded-ns-slot-img:not([hidden]) {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -4801,11 +4837,14 @@ html .AchievementListItemBase {
   height: 56px !important;
   border-radius: 12px !important;
   background: rgb(from var(--faded-ink) r g b / 0.045) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  display: grid !important;
+  place-items: center !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
+}
+#faded-nonsteam-overlay .faded-ns-icon-frame .faded-ns-slot-icon--inner {
+  grid-area: 1 / 1 !important;
+  margin: 0 !important;
 }
 #faded-nonsteam-overlay .faded-ns-slot--icon.is-filled .faded-ns-icon-frame {
   width: 72px !important;
@@ -4814,11 +4853,17 @@ html .AchievementListItemBase {
 #faded-nonsteam-overlay .faded-ns-slot--icon.is-filled .faded-ns-slot-icon--inner {
   display: none !important;
 }
-#faded-nonsteam-overlay .faded-ns-icon-frame .faded-ns-slot-img {
+#faded-nonsteam-overlay .faded-ns-icon-frame .faded-ns-slot-img:not([hidden]) {
+  grid-area: 1 / 1 !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
+}
+#faded-nonsteam-overlay .faded-ns-slot-img[hidden],
+#faded-nonsteam-overlay .faded-ns-slot .faded-ns-slot-img[hidden],
+#faded-nonsteam-overlay .faded-ns-icon-frame .faded-ns-slot-img[hidden] {
+  display: none !important;
 }
 #faded-nonsteam-overlay .faded-ns-slot-placeholder--icon {
   padding: 0 !important;
@@ -5031,3 +5076,202 @@ html:root.faded-list-left.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close { right
 html:root.faded-list-left.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close svg,
 html:root.faded-list-left.gd-on-web.gd-sl-rail #gd-rail .gd-rail-open svg { transform: scaleX(-1); }
 /* === /FADED-LIST-SIDE-LIVE === */
+
+/* === FADED-TITLEBAR-CONTRAST (A3: light profile ink & split-sky matte scrim) === */
+html:root.faded-titlebar-scrim body.DesktopUI > #faded-topbar-media::after {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 17, 21, 0.78) 0%,
+    rgba(16, 17, 21, 0.34) 68%,
+    rgba(16, 17, 21, 0) 100%
+  ) !important;
+}
+
+/* Light-background mode: matte dark ink strictly scoped inside .OuterFrame > .TopBar
+   so popup/dropdown menus keep their own #111216 dark surfaces untouched. */
+html:root.faded-titlebar-light .OuterFrame > .TopBar {
+  --gd-topbar-btn-bg: color-mix(in srgb, #111318 clamp(8%, calc(var(--faded-setting-topbar-btn-opacity, 20%) * 0.42 + 4%), 24%), transparent);
+  --gd-topbar-btn-border: color-mix(in srgb, #111318 clamp(14%, calc(var(--faded-setting-topbar-btn-opacity, 20%) * 0.65 + 6%), 36%), transparent);
+}
+
+/* Faded wordmark & RootMenuBar (VHS / Always / Classic / Compact icon mode) */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .RootMenuBar .RootMenuButton .SteamButton::after {
+  color: #111318 !important;
+  -webkit-text-fill-color: #111318 !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .RootMenuBar .RootMenuButton .SteamButton,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .RootMenuBar .RootMenuButton .SteamButton svg.Logo {
+  color: #111318 !important;
+  fill: currentColor !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .RootMenuBar .RootMenuButton:not(:first-child) > div,
+html:root.faded-titlebar-light.faded-menu-vhs.faded-rootmenu-open .OuterFrame > .TopBar .RootMenuBar .RootMenuButton:not(:first-child) > div {
+  color: rgba(17, 19, 24, 0.88) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .RootMenuBar .RootMenuButton:not(:first-child):hover > div {
+  background: rgba(17, 19, 24, 0.12) !important;
+  color: #111318 !important;
+}
+
+/* Back / Forward arrows (Steam renders stroke on path) */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .SuperNavBar .Arrow,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .SuperNav .Arrow {
+  color: rgba(17, 19, 24, 0.88) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .SuperNavBar .Arrow:hover,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .SuperNav .Arrow:hover {
+  color: #111318 !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar :is(.SuperNavBar, .SuperNav) .Arrow :is(path, polyline, line, polygon) {
+  stroke: currentColor !important;
+}
+
+/* 4 Center SuperNav tabs + active indicator (Icon mode & Steam Classic mode) */
+html:root.faded-titlebar-light:not(.faded-menu-classic) .OuterFrame > .TopBar .SuperNavMenu .MenuButton {
+  color: rgba(17, 19, 24, 0.78) !important;
+}
+
+html:root.faded-titlebar-light:not(.faded-menu-classic) .OuterFrame > .TopBar .SuperNavMenu:hover .MenuButton {
+  color: #111318 !important;
+  background: rgba(17, 19, 24, 0.10) !important;
+  border-color: rgba(17, 19, 24, 0.18) !important;
+}
+
+html:root.faded-titlebar-light:not(.faded-menu-classic) .OuterFrame > .TopBar .SuperNavMenu.Selected .MenuButton {
+  color: #111318 !important;
+  background: var(--gd-topbar-btn-bg) !important;
+  border-color: var(--gd-topbar-btn-border) !important;
+}
+
+html:root.faded-titlebar-light.faded-menu-classic .OuterFrame > .TopBar .SuperNav .SuperNavMenu > .MenuButton {
+  color: rgba(17, 19, 24, 0.82) !important;
+}
+
+html:root.faded-titlebar-light.faded-menu-classic .OuterFrame > .TopBar .SuperNav .SuperNavMenu:hover > .MenuButton {
+  color: #111318 !important;
+  background: rgba(17, 19, 24, 0.10) !important;
+  border-color: rgba(17, 19, 24, 0.18) !important;
+}
+
+html:root.faded-titlebar-light.faded-menu-classic .OuterFrame > .TopBar .SuperNav .SuperNavMenu.Selected > .MenuButton {
+  color: #111318 !important;
+  background: var(--gd-topbar-btn-bg) !important;
+  border-color: var(--gd-topbar-btn-border) !important;
+}
+
+html:root.faded-titlebar-light.faded-menu-classic .OuterFrame > .TopBar .SuperNav .SuperNavMenu.Selected > .MenuButton::after {
+  background: #111318 !important;
+  box-shadow: none !important;
+}
+
+/* 6 Right Quick Controls (+, Downloads, Friends, Announcements, Notifications, Big Picture) */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls :is(
+  .AddGameHeaderButton,
+  .DownloadsHeaderButton,
+  .FriendsHeaderButton,
+  .AnnouncementsButton,
+  .AnnouncementsButton.Active,
+  .NotificationsButton,
+  .NotificationsButton.Active,
+  .NotificationsButton.HasNew,
+  .NotificationsButton[data-faded-has-unread="1"],
+  .GamepadUIToggle
+) {
+  color: rgba(17, 19, 24, 0.88) !important;
+  background: var(--gd-topbar-btn-bg) !important;
+  border-color: var(--gd-topbar-btn-border) !important;
+  box-shadow: none !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls :is(
+  .AddGameHeaderButton,
+  .DownloadsHeaderButton,
+  .FriendsHeaderButton,
+  .AnnouncementsButton,
+  .AnnouncementsButton.Active,
+  .NotificationsButton,
+  .NotificationsButton.Active,
+  .NotificationsButton.HasNew,
+  .NotificationsButton[data-faded-has-unread="1"],
+  .GamepadUIToggle
+):hover {
+  color: #111318 !important;
+  background: rgba(17, 19, 24, 0.16) !important;
+  border-color: rgba(17, 19, 24, 0.26) !important;
+  filter: none !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls :is(
+  .AddGameHeaderButton,
+  .DownloadsHeaderButton,
+  .FriendsHeaderButton,
+  .AnnouncementsButton,
+  .NotificationsButton,
+  .GamepadUIToggle
+) :is(svg, svg path, svg circle, svg polygon) {
+  color: rgba(17, 19, 24, 0.88) !important;
+  fill: currentColor !important;
+}
+
+/* C2 Unread Notification Bell LED: high-contrast matte crimson dot over bright sky (0 glow) */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .NotificationsButton[data-faded-has-unread="1"]::after,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .NotificationsButton:not([data-faded-has-unread="0"]).HasNew::after {
+  width: clamp(4px, calc(4.5px * var(--s, 1)), 5px);
+  height: clamp(4px, calc(4.5px * var(--s, 1)), 5px);
+  background: #781116 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.58) !important;
+}
+
+/* Account pill: username, wallet balance & chevron SVG */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu {
+  color: #111318 !important;
+  background: var(--gd-topbar-btn-bg) !important;
+  border-color: var(--gd-topbar-btn-border) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu:hover {
+  background: rgba(17, 19, 24, 0.16) !important;
+  border-color: rgba(17, 19, 24, 0.26) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu > div:not(.avatarHolder):not(.WalletBalance) {
+  color: #111318 !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu > .WalletBalance {
+  color: rgba(17, 19, 24, 0.84) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu > svg,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBarControls .AccountMenu > svg :is(path, polygon) {
+  color: rgba(17, 19, 24, 0.86) !important;
+  fill: currentColor !important;
+}
+
+/* Window controls (-, [], x) — preserve red close hover with light glyph */
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton {
+  color: rgba(17, 19, 24, 0.88) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton:not(.closeButton):hover {
+  color: #111318 !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton:not(.closeButton):hover .title-area-icon-inner {
+  background: rgba(17, 19, 24, 0.12) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton:not(.closeButton):active .title-area-icon-inner {
+  background: rgba(17, 19, 24, 0.20) !important;
+}
+
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton.closeButton:hover,
+html:root.faded-titlebar-light .OuterFrame > .TopBar .TitleBar .title-bar-actions .title-area-icon.windowControlButton.closeButton:active {
+  color: #ffffff !important;
+}
+/* === /FADED-TITLEBAR-CONTRAST === */

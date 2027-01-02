@@ -1,4 +1,5 @@
 import "./dynamic-accent.js";
+import { computeCoverTopStripRect, decideTitlebarContrast } from "./titlebar-contrast-core.js";
 
 // Pick the accent from the large visual currently in the Steam web page, then
 // offer that small colour sample to the Steam main window. No page content is sent.
@@ -1390,7 +1391,111 @@ import "./dynamic-accent.js";
   } catch (e) {}
 
   let lastProfileBgCss = "";
+  let lastHeaderContrastKey = "", headerContrastSeq = 0;
+  let headerSampleCanvas = null, headerSampleCtx = null;
+  const isFlatPageMode = () => (
+    root.classList.contains("faded-color-flat")
+    || getComputedStyle(root).getPropertyValue("--faded-color-mode").trim().replace(/["']/g, "").toLowerCase() === "flat"
+  );
+  const clearProfileHeaderContrast = () => {
+    headerContrastSeq++;
+    lastHeaderContrastKey = "";
+    root.classList.remove("faded-profile-light-bg");
+  };
+  const applyProfileHeaderContrastDecision = res => {
+    if (!isProfileRootRoute() || isFlatPageMode()) {
+      root.classList.remove("faded-profile-light-bg");
+      return;
+    }
+    root.classList.toggle("faded-profile-light-bg", Boolean(res && (res.mode === "light" || res.mode === "scrim")));
+  };
+  const sampleProfileHeaderElement = el => {
+    if (!el) return null;
+    const isVid = el.tagName === "VIDEO";
+    const sw = isVid ? (el.videoWidth || 0) : (el.naturalWidth || 0);
+    const sh = isVid ? (el.videoHeight || 0) : (el.naturalHeight || 0);
+    if (!(sw > 0 && sh > 0)) return null;
+    const vw = window.innerWidth || 1920;
+    const vh = window.innerHeight || 950;
+    const rect = computeCoverTopStripRect(sw, sh, vw, vh, Math.round(vh * 0.16));
+    if (!headerSampleCanvas) {
+      headerSampleCanvas = document.createElement("canvas");
+      headerSampleCanvas.width = 64;
+      headerSampleCanvas.height = 12;
+      headerSampleCtx = headerSampleCanvas.getContext("2d", { willReadFrequently: true });
+    }
+    if (!headerSampleCtx) return null;
+    headerSampleCtx.clearRect(0, 0, 64, 12);
+    try {
+      headerSampleCtx.drawImage(el, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, 64, 12);
+      const data = headerSampleCtx.getImageData(0, 0, 64, 12).data;
+      let hasOpaque = false;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 8) { hasOpaque = true; break; }
+      }
+      if (!hasOpaque) return null;
+      return decideTitlebarContrast({
+        hasProfileMedia: true,
+        isFlatMode: false,
+        pixels: data,
+        width: 64,
+        height: 12,
+        scrimStops: [],
+      });
+    } catch (e) {
+      headerSampleCanvas = null;
+      headerSampleCtx = null;
+      return "tainted";
+    }
+  };
+  const syncProfileHeaderContrast = media => {
+    if (!isProfileRootRoute() || !media || media.bgMode !== "profile-media" || isFlatPageMode()) {
+      clearProfileHeaderContrast();
+      return;
+    }
+    const sampleUrl = media.mediaKind === "animated" ? (media.bgPoster || media.bgImg || "") : (media.bgImg || "");
+    const key = `${media.mediaKind}|${sampleUrl}|${media.bgVideoWebm || media.bgVideoMp4 || ""}`;
+    if (key === lastHeaderContrastKey) return;
+    lastHeaderContrastKey = key;
+    const seq = ++headerContrastSeq;
+    const fallbackWithAccent = () => {
+      if (seq !== headerContrastSeq) return;
+      const hex = (currentPick && currentPick.accent) || "";
+      const res = decideTitlebarContrast({
+        hasProfileMedia: true,
+        isFlatMode: false,
+        tainted: true,
+        fallbackAccent: hex,
+        scrimStops: [],
+      });
+      applyProfileHeaderContrastDecision(res);
+    };
+    if (media.mediaKind === "animated") {
+      const vid = document.querySelector(".profile_animated_background video");
+      if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {
+        const res = sampleProfileHeaderElement(vid);
+        if (res && res !== "tainted") { applyProfileHeaderContrastDecision(res); return; }
+      }
+    }
+    if (!sampleUrl) { fallbackWithAccent(); return; }
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.referrerPolicy = "no-referrer";
+    im.onload = () => {
+      im.onload = im.onerror = null;
+      if (seq !== headerContrastSeq) return;
+      const res = sampleProfileHeaderElement(im);
+      if (res && res !== "tainted") applyProfileHeaderContrastDecision(res);
+      else fallbackWithAccent();
+    };
+    im.onerror = () => {
+      im.onload = im.onerror = null;
+      fallbackWithAccent();
+    };
+    im.src = sampleUrl;
+  };
   const clearProfileSeamlessClasses = () => {
+    clearProfileHeaderContrast();
     root.classList.remove("faded-profile-seamless", "faded-profile-animated", "faded-profile-static", "faded-profile-cutout", "faded-profile-fullwidth");
     if (lastProfileBgCss) {
       lastProfileBgCss = "";
@@ -1423,6 +1528,7 @@ import "./dynamic-accent.js";
           root.style.setProperty("--faded-profile-bg-img", nextVal);
         }
         applyCutoutVars(media);
+        syncProfileHeaderContrast(media);
         return media;
       }
       if (media.mediaKind === "animated") {
@@ -1453,6 +1559,7 @@ import "./dynamic-accent.js";
           root.style.removeProperty("--faded-profile-bg-img");
         }
         applyCutoutVars(media);
+        syncProfileHeaderContrast(media);
         return media;
       }
     }
@@ -1614,7 +1721,7 @@ import "./dynamic-accent.js";
       || (isStoreNewsRoute() && !storeNewsAppId())
       || (isStoreHost() && USE_PROFILE_THEME() && (!currentPick || lastAppliedIsOwn));
     if (isProfileView) {
-      if (isMarketHomeRoute()) lockedHomePick = entry;
+      if (isMarketAnyRoute() && !isMarketListingRoute()) lockedHomePick = entry;
       apply(entry, route, { isProfileWallpaper: true });
     }
   };
@@ -2445,6 +2552,9 @@ import "./dynamic-accent.js";
     _optCache = null;
     _optAt = 0;
     lastSentMediaKey = "";
+    lastHeaderContrastKey = "";
+    if (isProfileRootRoute()) syncProfileHeaderContrast(extractProfileMediaFromDom());
+    else clearProfileHeaderContrast();
     schedule(false);
   };
   document.addEventListener("visibilitychange", onGlobalVis, { passive: true });
@@ -2766,6 +2876,7 @@ import "./dynamic-accent.js";
       removeEventListener("resize", onCommResize);
       document.removeEventListener("visibilitychange", onCommVis);
       document.removeEventListener("click", onCommClick, true);
+      if (headerSampleCanvas) { headerSampleCanvas.width = 0; headerSampleCanvas.height = 0; headerSampleCanvas = null; headerSampleCtx = null; }
       releaseSampleCanvases();
     }, { once: true });
   };

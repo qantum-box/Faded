@@ -81,10 +81,26 @@ if (location.hostname === 'steamcommunity.com' && /^\/market(?:\/|$)/.test(locat
   const onVisualSetting = () => readMetrics(true);
   addEventListener("faded-visual-setting", onVisualSetting);
 
-  const ru = /^ru/i.test(root.lang || navigator.language);
-  const T = ru
-    ? { reload: "Обновить страницу", copy: "Скопировать адрес", copied: "Скопировано", extensions: "Расширения" }
-    : { reload: "Sayfayı yenile", copy: "Adresi kopyala", copied: "Kopyalandı", extensions: "Uzantılar" };
+  const EN_URL = { reload: "Reload page", copy: "Copy address", copied: "Copied", extensions: "Extensions" };
+  const T = { ...EN_URL };
+  const applyUrlL10n = () => {
+    reload.title = T.reload;
+    reload.setAttribute("aria-label", T.reload);
+    text.title = T.copy;
+    const extBtn = box.querySelector(".faded-url-ext");
+    if (extBtn) { extBtn.title = T.extensions; extBtn.setAttribute("aria-label", T.extensions); }
+  };
+  import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return;
+    const code = mod.resolveLangCode(root) || "en";
+    if (code === "en") return;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.urlCapsule) {
+        Object.assign(T, EN_URL, pack.urlCapsule);
+        applyUrlL10n();
+      }
+    });
+  }).catch(() => {});
 
   const box = document.createElement("div");
   box.className = "faded-url-capsule";
@@ -170,10 +186,12 @@ if (location.hostname === 'steamcommunity.com' && /^\/market(?:\/|$)/.test(locat
   });
 
   // In-page navigation
-  for (const name of ["pushState", "replaceState"]) {
-    const original = history[name];
-    history[name] = function (...args) { const r = original.apply(this, args); show(); onResize(); return r; };
-  }
+  const origPush = history.pushState;
+  const origReplace = history.replaceState;
+  const wrappedPush = function (...args) { const r = origPush.apply(this, args); show(); onResize(); return r; };
+  const wrappedReplace = function (...args) { const r = origReplace.apply(this, args); show(); onResize(); return r; };
+  history.pushState = wrappedPush;
+  history.replaceState = wrappedReplace;
   const onRouteChange = () => { show(); onResize(); };
   addEventListener("popstate", onRouteChange);
   addEventListener("hashchange", onRouteChange);
@@ -349,6 +367,8 @@ if (location.hostname === 'steamcommunity.com' && /^\/market(?:\/|$)/.test(locat
     removeEventListener("popstate", onRouteChange);
     removeEventListener("hashchange", onRouteChange);
     removeEventListener("faded-visual-setting", onVisualSetting);
+    if (history.pushState === wrappedPush) history.pushState = origPush;
+    if (history.replaceState === wrappedReplace) history.replaceState = origReplace;
   }, { once: true });
   if (document.body) boot();
   else document.addEventListener("DOMContentLoaded", boot, { once: true });

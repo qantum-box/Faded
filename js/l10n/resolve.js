@@ -146,6 +146,7 @@ export function formatTpl(tpl, vars) {
 
 const settingsCache = new Map();
 const uiCache = new Map();
+const marketCache = new Map();
 
 export function loadSettingsPack(code) {
   const c = normalizeCode(code) || "en";
@@ -166,5 +167,16 @@ export function loadUiPack(code) {
     .then((m) => m?.default || null)
     .catch(() => null);
   uiCache.set(c, p);
+  return p;
+}
+
+export function loadMarketPack(code) {
+  const c = normalizeCode(code) || "en";
+  if (c === "en") return Promise.resolve(null);
+  if (marketCache.has(c)) return marketCache.get(c);
+  const p = import(`./market/${c}.js`)
+    .then((m) => m?.default || null)
+    .catch(() => null);
+  marketCache.set(c, p);
   return p;
 }

@@ -3,12 +3,17 @@
  * tools/build-fast-css.mjs — Reusable, url(%23...)-safe Faded CSS compiler.
  *
  * Eliminates Millennium 3.7.0 theme_class_remapper :is() bloat and Blink
- * universal-bucket style stalls across all Steam window entry points:
- *   - main-client.css      -> main-client-fast.css   (^Steam$ / Steam Games List)
- *   - main-friends-src.css -> main-friends.css       (.friendsui-container)
- *   - main-modal-src.css   -> main-modal.css         (.ModalDialogPopup)
- *   - popup.css            -> popup-fast.css         (.ContextMenuPopup)
- *   - webkit.css           -> webkit-fast.css        (Steam-WebKit)
+ * universal-bucket style stalls across all Steam window & WebKit entry points:
+ *   - main-client.css      -> main-client-fast.css          (^Steam$ / Steam Games List)
+ *   - main-friends-src.css -> main-friends.css              (.friendsui-container)
+ *   - main-modal-src.css   -> main-modal.css                (.ModalDialogPopup)
+ *   - popup.css            -> popup-fast.css                (.ContextMenuPopup)
+ *   - login.css            -> login-fast.css                (Sign in to Steam, 1 request)
+ *   - options/preloader-*.css -> options/preloader-*-fast.css (inlined @imports, 1 request)
+ *   - webkit.css           -> webkit-core-fast.css          (Steam-WebKit shared core)
+ *                          -> webkit-store-fast.css         (store/checkout.steampowered.com)
+ *                          -> webkit-market-fast.css        (steamcommunity.com/market*)
+ *                          -> webkit-community-fast.css     (steamcommunity.com non-market)
  *
  * How it works:
  *   1. Syncs Millennium's live class map via CDP (--sync) AND parses Steam's
@@ -111,7 +116,6 @@ const CONTEXT_OVERRIDES = [
   { test: /\.HomeBox\b/, name: "Bar", hashes: ["B9s47JCLQwQ-"] },
   { test: /\.HomeBox\b/, name: "Selected", hashes: ["_6EmfyQtVTZs-"] },
   { test: /\.TitleBarControls\b|\.TitleBar\b/, name: "Button", hashes: ["_3pKfin8hHyw-"], literal: true },
-  { test: /\.TitleBarControls\b|\.TitleBar\b/, name: "Active", hashes: ["_3pKfin8hHyw-"], literal: true },
   { test: /\.AppDetailsMain\b/, name: "Title", hashes: ["nZIJPOo7vBM-", "zoEfwsUDm0I-", "MKX16W30XZ8-", "ZXO97Clwnps-"] },
   { test: /\.contextMenu\b|\.contextMenuContents\b/, name: "Separator", hashes: ["W3k-lO8dAVk-"], literal: true },
   { test: /\.contextMenuItem\b/, name: "Active", hashes: ["Pq2le673QzY-"], literal: true },
@@ -266,6 +270,7 @@ async function syncClassMapFromCdp() {
       await crawl("main-modal-src.css");
       await crawl("webkit.css");
       await crawl("popup.css");
+      await crawl("login.css");
       return texts;
     })()`,
   });
@@ -308,14 +313,15 @@ function loadClassData() {
 }
 
 // --- 2. url(%23...)-Safe @import Inliner --------------------------------------
-function rewriteSafeUrls(css, fromFileDir) {
-  if (fromFileDir === ROOT) return css;
+function rewriteSafeUrls(css, fromFileDir, outDir = ROOT) {
+  if (fromFileDir === outDir) return css;
   return css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (full, quote, rawUrl) => {
     const u = rawUrl.trim();
     // NEVER touch data URIs, fragment refs (# or %23), http/https, root-relative, or CSS vars!
     if (/^(?:data:|https?:|#|%23|\/|var\()/i.test(u)) return full;
     const abs = path.resolve(fromFileDir, u);
-    const rel = "./" + path.relative(ROOT, abs).replace(/\\/g, "/");
+    let rel = path.relative(outDir, abs).replace(/\\/g, "/");
+    if (!rel.startsWith(".")) rel = "./" + rel;
     return `url(${quote}${rel}${quote})`;
   });
 }
@@ -343,7 +349,9 @@ function stripComments(css) {
   return out;
 }
 
-function inlineEntry(entryRel, seen = new Set()) {
+function inlineEntry(entryRel, seen = new Set(), outDir = ROOT, skipFiles = null) {
+  const normEntry = entryRel.replace(/\\/g, "/");
+  if (skipFiles && skipFiles.has(normEntry)) return [];
   const full = path.resolve(ROOT, entryRel);
   if (seen.has(full)) return [];
   seen.add(full);
@@ -359,13 +367,13 @@ function inlineEntry(entryRel, seen = new Set()) {
   let m;
   while ((m = importRe.exec(clean))) {
     const before = clean.slice(lastIdx, m.index).trim();
-    if (before) chunks.push({ file: entryRel, css: rewriteSafeUrls(before, dir) });
+    if (before) chunks.push({ file: normEntry, css: rewriteSafeUrls(before, dir, outDir) });
     const childRel = path.relative(ROOT, path.resolve(dir, m[1])).replace(/\\/g, "/");
-    chunks.push(...inlineEntry(childRel, seen));
+    chunks.push(...inlineEntry(childRel, seen, outDir, skipFiles));
     lastIdx = importRe.lastIndex;
   }
   const rest = clean.slice(lastIdx).trim();
-  if (rest) chunks.push({ file: entryRel, css: rewriteSafeUrls(rest, dir) });
+  if (rest) chunks.push({ file: normEntry, css: rewriteSafeUrls(rest, dir, outDir) });
   return chunks;
 }
 
@@ -469,11 +477,14 @@ function parseCss(css) {
   return nodes;
 }
 
-const RE_WEBKIT_ONLY = /(?:\.faded-market\b|\.faded-points\b|\.faded-newshub\b|\.faded-comm-(?:wallpaper|workshop|filedetails|badges)\b|\.faded-search-(?:view-toggle|grid)\b|#BG_top\b|#games_list_public\b|\.games_list_separator\b|#tabcontent_inventory\b|#inventories\b|\.inventory_iteminfo\b|#iteminfo[01]\b|\.item_desc_content\b|\.workshop_home_content\b|\.workshopItem|\.game_area_purchase_game\b|\.creatorsBlock\b|\.rightDetailsBlock\b|\.newmodal\b|#modalContent\b|\.report_profile_ctn\b|\bbody\.events_hub\b|\bbody\.v6\b|#hltb-store-data\b)/;
-const RE_POPUP_ONLY = /(?:(?<!:not\()\.ContextMenuPopup\b|\[class\*="_Supernav"\]|\.(?:NotificationsMenu|Notifications_Menu|AccountMenuPopup|Account_Menu|AddGameMenu)\b|\.faded-menu-(?:open|js|anim-)|\[data-faded-menu-anim=|\[data-restart-steam-root-item|\.contextMenu(?:\.ready)?:has\(\.DialogHeader\))/;
+const RE_WEBKIT_ONLY = /(?:\.faded-market\b|\.faded-points\b|\.faded-newshub\b|\.faded-comm-[a-z-]+\b|(?<!:not\()\.faded-profile-(?:seamless|static|animated)\b|\.MillenniumWindow_SteamBrowser\b|\.faded-search-(?:view-toggle|grid)\b|#BG_top(?:_workshop)?\b|#games_list_public\b|\.games_list_separator\b|#tabcontent_inventory\b|#inventories\b|\.inventory_iteminfo\b|#iteminfo[01]\b|\.item_desc_content\b|\.workshop_home_content\b|\.workshopItem|\.game_area_purchase_game\b|\.creatorsBlock\b|\.rightDetailsBlock\b|\.newmodal\b|#modalContent\b|\.report_profile_ctn\b|\bbody\.events_hub\b|\bbody\.v6\b|#hltb-store-data\b)/;
+const RE_POPUP_ONLY = /(?:(?<!:not\()\.ContextMenuPopup\b|\[class\*="_Supernav"\]|\.(?:NotificationsMenu|Notifications_Menu|AccountMenuPopup|Account_Menu|AddGameMenu|faded-addgame-popup)\b|\.faded-menu-(?:open|js|anim-)|\[data-faded-menu-anim=|\[data-restart-steam-root-item|\.contextMenu(?:\.ready)?:has\(\.DialogHeader\))/;
 const RE_FRIENDS_ONLY = /(?:html\.friendsui-container\b|\.MillenniumWindow_FriendsList\b|\.faded-friends-list\b|\.rcp-)/;
 const RE_LIB_ONLY = /(?:\.LeftListSizableContainer\b|#gd-rail\b|#gd-art(?:-prev)?\b|#faded-topbar-media\b|\.MainPanel\b|\.AppDetails(?:Main|TransitionGroup|OverviewPanel|Section)\b|\.ActivityFeedContainer\b|\.CommunityContentContainer\b|\.ReactVirtualized__List\b|\.HomeBox\b|\.PlayButtonContainer\b|\.gd-(?:play|cont-ach|continue|fortnight-bar)\b|\.DetailsProgressBar\b|\.AchievementProgress\b|\.AchievementsPageContainer\b|\.LibraryItemActionButton\b|\.AdvancedSearchPane\b|\.AppPortraitHover\b|\.ScrollToTopButton\b|\.RootMenuBar\b|\.MillenniumWindow_MainSteamWindow\b|\.MillenniumWindow_SteamBrowser\b|#hltb-for-millennium\b|\.autoclaim-toolbar|\.faded-autoclaim\b|\.TopBar\b|\.BrowserWrapper\b|\.extensions-bar-container\b)/;
 const RE_SETTINGS_ONLY = /(?:\.MillenniumSettings\b|\.MillenniumDesktopSidebar\b|\.PagedSettingsDialog\b|\.MillenniumWindow_Settings\b)/;
+
+// Classes that appear literally in Steam's Login DOM and have unrelated 13-48 hash Library unions
+const LOGIN_LITERAL_ONLY = new Set(["Icon", "Name", "Highlight"]);
 
 function shouldDropSelector(sel, mode) {
   if (mode === "popup") {
@@ -494,6 +505,10 @@ function shouldDropSelector(sel, mode) {
   if (mode === "webkit") {
     if (RE_FRIENDS_ONLY.test(sel) || RE_POPUP_ONLY.test(sel) || RE_LIB_ONLY.test(sel) || RE_SETTINGS_ONLY.test(sel)) return true;
     if (/(?:\.ModalDialogPopup\b|(?<!:not\()\.HoverPopup\b|\bbody\.DesktopUI\b|\.ContentFrame\s+\.BrowserWrapper\s*>\s*\.URLBar\b|\.LocalContentContainer\s*>\s*\.URLBarReplacement\b|\.extension-card\b|\.extension-main\b|\.contextMenu\b)/.test(sel)) return true;
+  }
+  if (mode === "login") {
+    if (RE_WEBKIT_ONLY.test(sel) || RE_FRIENDS_ONLY.test(sel) || RE_POPUP_ONLY.test(sel) || RE_LIB_ONLY.test(sel) || RE_SETTINGS_ONLY.test(sel)) return true;
+    if (/(?:\.ModalDialogPopup\b|(?<!:not\()\.HoverPopup\b|(?<!:not\()\.DesktopToastContainer\b|\.faded-topbar-mp\b|\.SuperNav\b|\.TitleBarControls\b|\.GenericConfirmDialog\b|\.faded-pin-|\.DialogDropDown\b|\.CompatDropDown\b|\.DialogDropDownMenu\b|\.SliderControl\b|\.Shared_Radio_Group\b|\.LaunchOptionDialog\b|\.OverlayClock\b|\.ModalOverlayContent\b|\bbody\.DesktopUI\b)/.test(sel)) return true;
   }
   return false;
 }
@@ -527,6 +542,12 @@ function resolveHashesForToken(name, fullSel, selTokens, classMap, cooc, mode) {
   if (mode === "webkit") {
     if (WEBKIT_LITERAL_ONLY.has(name)) return { literalOnly: true };
     return { hashes: all, literal: false };
+  }
+
+  if (mode === "login" || mode === "preloader") {
+    if (LOGIN_LITERAL_ONLY.has(name)) return { literalOnly: true };
+    if (all.length > 10) return { literalOnly: true };
+    return { hashes: all, literal: true };
   }
 
   // 1. Verified cross-module context overrides first
@@ -669,14 +690,57 @@ function flattenRightmostIs(sel) {
   return expanded;
 }
 
-function compileNodes(nodes, classMap, cooc, mode, stats, seenKeyframes = new Set()) {
+// Strip WebKit/Friends/Login-only custom properties from color-mode-vars.css in client mode
+function filterBodyDecls(body, chunkFile, mode) {
+  if (mode === "client" && chunkFile === "color-mode-vars.css") {
+    return body
+      .split("\n")
+      .filter(line => !/^\s*--(?:fm-|fc-|nh-|pt-|faded-fl-|faded-store-|faded-explore-|faded-login-|faded-price-)/.test(line))
+      .join("\n");
+  }
+  return body;
+}
+
+// Drop unreferenced @keyframes in client/login modes (e.g. popup-only menu animations in main-client-fast.css)
+function pruneDeadKeyframes(cssText, mode) {
+  if (mode !== "client" && mode !== "login") return { css: cssText, pruned: 0 };
+  const ast = parseCss(cssText);
+  const nonKfText = [];
+  for (const node of ast) {
+    if (node.type === "atraw" && /^@keyframes\b/i.test(node.prelude)) continue;
+    if (node.type === "rule") nonKfText.push(node.body);
+    else if (node.type === "atblock") {
+      const collect = (arr) => {
+        for (const c of arr) {
+          if (c.type === "rule") nonKfText.push(c.body);
+          else if (c.type === "atblock") collect(c.children);
+        }
+      };
+      collect(node.children);
+    }
+  }
+  const haystack = nonKfText.join("\n");
+  let pruned = 0;
+  const out = cssText.replace(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{[\s\S]*?\n\}(?:\r?\n)?/g, (full, name) => {
+    const re = new RegExp(`\\b${name}\\b`);
+    if (!re.test(haystack)) {
+      pruned++;
+      return "";
+    }
+    return full;
+  });
+  return { css: out, pruned };
+}
+
+function compileNodes(nodes, classMap, cooc, mode, stats, seenKeyframes = new Set(), chunkFile = "", selFilter = null) {
   const out = [];
   let prevRuleKey = "";
   for (const node of nodes) {
     if (node.type === "atstmt") {
-      out.push(node.text);
+      if (!selFilter || selFilter(null, node)) out.push(node.text);
       prevRuleKey = "";
     } else if (node.type === "atraw") {
+      if (selFilter && !selFilter(null, node)) continue;
       const text = `${node.prelude} {\n${node.body}\n}`;
       if (/^@keyframes\b/i.test(node.prelude)) {
         const kfKey = `${node.prelude.replace(/\s+/g, " ")}|${node.body.replace(/\s+/g, " ")}`;
@@ -686,7 +750,7 @@ function compileNodes(nodes, classMap, cooc, mode, stats, seenKeyframes = new Se
       out.push(text);
       prevRuleKey = "";
     } else if (node.type === "atblock") {
-      const inner = compileNodes(node.children, classMap, cooc, mode, stats, seenKeyframes);
+      const inner = compileNodes(node.children, classMap, cooc, mode, stats, seenKeyframes, chunkFile, selFilter);
       if (inner.length) {
         out.push(`${node.prelude} {\n${inner.join("\n")}\n}`);
         prevRuleKey = "";
@@ -699,8 +763,9 @@ function compileNodes(nodes, classMap, cooc, mode, stats, seenKeyframes = new Se
         const norm = s.replace(/\s+/g, " ").trim();
         if (!norm) continue;
         if (shouldDropSelector(norm, mode)) { stats.droppedSels++; continue; }
+        if (selFilter && !selFilter(norm, node)) continue;
         const rewritten = rewriteSelectorClasses(norm, classMap, cooc, mode);
-        const flat = flattenRightmostIs(rewritten);
+        const flat = mode === "preloader" ? [rewritten] : flattenRightmostIs(rewritten);
         for (const f of flat) {
           if (!seenSel.has(f)) {
             seenSel.add(f);
@@ -711,12 +776,13 @@ function compileNodes(nodes, classMap, cooc, mode, stats, seenKeyframes = new Se
         }
       }
       if (!keptSels.length) continue;
+      const bodyFiltered = filterBodyDecls(node.body, chunkFile, mode);
       const selJoined = keptSels.join(",\n");
-      const ruleKey = `${selJoined}|${node.body.replace(/\s+/g, " ").trim()}`;
+      const ruleKey = `${selJoined}|${bodyFiltered.replace(/\s+/g, " ").trim()}`;
       if (ruleKey === prevRuleKey) { stats.droppedDups++; continue; }
       prevRuleKey = ruleKey;
       stats.rules++;
-      out.push(`${selJoined} {\n  ${node.body}\n}`);
+      out.push(`${selJoined} {\n  ${bodyFiltered}\n}`);
     }
   }
   return out;
@@ -749,14 +815,135 @@ function verifyOutput(outRel, css, mode) {
   return { kb: +(css.length / 1024).toFixed(1), isCount, hasCount, attrCount, bfBlur };
 }
 
-// --- 5. Main Build Targets ----------------------------------------------------
+// --- 5. WebKit Route-Split Classifier ("When in doubt, keep in Core") --------
+const WEBKIT_CORE_FILES = new Set([
+  "colors.css", "dynamic-accent.css", "color-mode-vars.css",
+  "tokens.css", "tokens-full.css", "tokens-webkit.css", "webkit-minimal.css",
+  "base.css", "background.css",
+  "components/button.css", "components/input.css",
+  "components/web-modal.css", "components/url-capsule.css",
+]);
+const WEBKIT_STORE_FILES = new Set([
+  "sections/store-home.css", "sections/store-explore.css",
+  "sections/store-search.css", "sections/store-wishlist.css",
+  "sections/store-checkout.css", "sections/store-app.css",
+  "sections/store-newshub.css", "sections/store-points.css",
+  "sections/plugins.css",
+]);
+const WEBKIT_MARKET_FILES = new Set([
+  "sections/community-market.css", "sections/community-multibuy.css",
+]);
+const WEBKIT_COMMUNITY_FILES = new Set([
+  "sections/community-profile.css", "sections/community-inventory.css",
+  "sections/community-gamecards.css", "sections/community-workshop.css",
+  "sections/community-notifications.css", "sections/content.css",
+]);
+
+function classifyWebkitAtNode(chunkFile) {
+  if (WEBKIT_CORE_FILES.has(chunkFile) || chunkFile === "webkit.css" || chunkFile === "color-mode.css") return "core";
+  if (WEBKIT_STORE_FILES.has(chunkFile) || chunkFile === "sections/store.css" || chunkFile === "selectors-webkit.css") return "store";
+  if (WEBKIT_MARKET_FILES.has(chunkFile)) return "market";
+  if (WEBKIT_COMMUNITY_FILES.has(chunkFile) || chunkFile === "sections/community.css") return "community";
+  return "core";
+}
+
+function classifyWebkitSelector(chunkFile, normSel) {
+  if (WEBKIT_CORE_FILES.has(chunkFile)) return "core";
+  if (WEBKIT_STORE_FILES.has(chunkFile)) return "store";
+  if (WEBKIT_MARKET_FILES.has(chunkFile)) return "market";
+  if (WEBKIT_COMMUNITY_FILES.has(chunkFile)) return "community";
+
+  if (chunkFile === "webkit.css") {
+    if (/\bhtml\.faded-store-ssr\b/.test(normSel)) return "store";
+    return "core";
+  }
+  if (chunkFile === "color-mode.css") {
+    if (/\.faded-points\s+body\.v6\.rewards\b|\.faded-newshub\s+body\.events_hub\b|\.faded-search-(?:view-toggle|grid)\b/.test(normSel)) return "store";
+    if (/(?:#games_list_public\b|\.games_list_separator\b|#tabcontent_inventory\b|#inventories\b|\.inventory_iteminfo\b|#iteminfo[01]\b|\.item_desc_content\b|#BG_top_workshop\b|\.workshop_home_content\b|\.faded-comm-(?:workshop|filedetails)\b|\.workshopItem|\.creatorsBlock\b|\.rightDetailsBlock\b)/.test(normSel)) return "community";
+    // Shared core flat rules (canvas, .newmodal, #modalContent.modal_frame, .game_area_purchase_game, buttons)
+    return "core";
+  }
+  if (chunkFile === "sections/store.css") {
+    // Shared body.v6 variables & transparent canvas reset (used by help.steampowered.com & secondary v6 pages)
+    if (/^:root\s+body\.v6$|^html\s+body\.v6\.v6\.v6$/.test(normSel)) return "core";
+    return "store";
+  }
+  if (chunkFile === "sections/community.css") {
+    // Shared WebKit shell: #global_header, .miniprofile_hover, .community_tooltip/.jsTooltip, #footer
+    if (/(?:#global_header\b|\.miniprofile_hover\b|\.miniprofile_(?:container|playersection|gamesection|featuredcontainer|playtimesection)\b|\.(?:community_tooltip|jsTooltip)\b|\.faded-speed-defs\b|\.shared_autocollapse_|^html\s+body\.(?:flat_page|v6)\s+#footer$|^html\s+#footer(?:_spacer|\b))/.test(normSel)) return "core";
+    return "community";
+  }
+  if (chunkFile === "selectors-webkit.css") {
+    if (/footer\.TT1_g1XWXbbLgxOPIpczV\b|\.ModalOverlayContent\b/.test(normSel)) return "core";
+    if (/(?:body\.profile_edit_page\b|\.(?:X9bYNT3rKpg6L1Cgq45pG|_1xwi06sEKXpwIpZcgHle_h|_2N55HNCo3jLIzL6RNNlRUo|_1HjkZ3ooQw-4TV518YPtvp|_2s393FLIe2l5quVJHoS53K)\b)/.test(normSel)) return "community";
+    return "store";
+  }
+  return "core";
+}
+
+// --- 6. Main Build Targets & skin.json Verification ---------------------------
+const PRELOADERS = ["aurora", "frame", "glitter", "hacknet", "horizon", "orbits", "terminal"];
+
 const TARGETS = [
   { entry: "main-client.css",      out: "main-client-fast.css", mode: "client" },
   { entry: "main-friends-src.css", out: "main-friends.css",     mode: "friends" },
   { entry: "main-modal-src.css",   out: "main-modal.css",       mode: "modal" },
   { entry: "popup.css",            out: "popup-fast.css",       mode: "popup" },
-  { entry: "webkit.css",           out: "webkit-fast.css",      mode: "webkit" },
+  { entry: "login.css",            out: "login-fast.css",       mode: "login", skipFiles: new Set(["selectors.css"]) },
+  ...PRELOADERS.map(name => ({
+    entry: `options/preloader-${name}.css`,
+    out: `options/preloader-${name}-fast.css`,
+    mode: "preloader",
+  })),
 ];
+
+const WEBKIT_BUCKETS = [
+  { id: "core",      out: "webkit-core-fast.css",      desc: "Steam-WebKit shared core" },
+  { id: "store",     out: "webkit-store-fast.css",     desc: "store/checkout.steampowered.com (incl. Wishlist)" },
+  { id: "market",    out: "webkit-market-fast.css",    desc: "steamcommunity.com/market* (SPA-unified)" },
+  { id: "community", out: "webkit-community-fast.css", desc: "steamcommunity.com non-market" },
+];
+
+function verifySkinJsonCssPaths() {
+  const skinPath = path.join(ROOT, "skin.json");
+  const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+  const refs = new Set();
+  if (skin.RootColors) refs.add(skin.RootColors);
+  if (skin["Steam-WebKit"]) refs.add(skin["Steam-WebKit"]);
+  if (skin.Conditions) {
+    for (const cond of Object.values(skin.Conditions)) {
+      if (!cond.values) continue;
+      for (const val of Object.values(cond.values)) {
+        if (val?.TargetCss?.src) refs.add(val.TargetCss.src);
+      }
+    }
+  }
+  if (Array.isArray(skin.Patches)) {
+    for (const p of skin.Patches) {
+      if (p?.TargetCss) refs.add(p.TargetCss);
+    }
+  }
+  const missing = [];
+  const withBom = [];
+  for (const rel of refs) {
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) {
+      missing.push(rel);
+      continue;
+    }
+    const buf = fs.readFileSync(abs);
+    if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) {
+      withBom.push(rel);
+    }
+  }
+  if (missing.length) {
+    throw new Error(`[VERIFY FAIL] Missing CSS paths in skin.json: ${missing.join(", ")}`);
+  }
+  if (withBom.length) {
+    throw new Error(`[VERIFY FAIL] UTF-8 BOM detected in skin.json CSS files: ${withBom.join(", ")}`);
+  }
+  console.log(`[build-fast-css] Verified ${refs.size}/${refs.size} skin.json CSS paths exist on disk (0 missing, 0 BOM).`);
+}
 
 async function main() {
   const forceSync = process.argv.includes("--sync");
@@ -764,9 +951,14 @@ async function main() {
   if (!data) data = await syncClassMapFromCdp();
   const { map: classMap, cooc } = data;
 
-  console.log(`\n[build-fast-css] Compiling ${TARGETS.length} window entry points (${Object.keys(classMap).length} mappings, ${Object.keys(cooc).length} co-occurrence anchors)...`);
+  const totalTargets = TARGETS.length + WEBKIT_BUCKETS.length;
+  console.log(`\n[build-fast-css] Compiling ${totalTargets} bundles (${Object.keys(classMap).length} mappings, ${Object.keys(cooc).length} co-occurrence anchors)...`);
+
+  // A. Standard window & login targets
   for (const t of TARGETS) {
-    const chunks = inlineEntry(t.entry);
+    const outPath = path.join(ROOT, t.out);
+    const outDir = path.dirname(outPath);
+    const chunks = inlineEntry(t.entry, new Set(), outDir, t.skipFiles || null);
     const stats = { rules: 0, droppedSels: 0, droppedDups: 0 };
     const seenKeyframes = new Set();
     const header = [
@@ -777,19 +969,54 @@ async function main() {
     const body = [];
     for (const ch of chunks) {
       const ast = parseCss(ch.css);
-      const compiled = compileNodes(ast, classMap, cooc, t.mode, stats, seenKeyframes);
+      const compiled = compileNodes(ast, classMap, cooc, t.mode, stats, seenKeyframes, ch.file);
+      if (compiled.length) {
+        body.push(`/* --- ${ch.file} --- */`);
+        body.push(compiled.join("\n"));
+      }
+    }
+    let finalCss = header.join("\n") + body.join("\n\n") + "\n";
+    const prunedInfo = pruneDeadKeyframes(finalCss, t.mode);
+    finalCss = prunedInfo.css;
+    const v = verifyOutput(t.out, finalCss, t.mode);
+    fs.writeFileSync(outPath, finalCss, "utf8");
+    console.log(
+      `  ${t.out.padEnd(36)} ${String(v.kb).padStart(6)} KB | rules=${String(stats.rules).padStart(4)} | :is()=${String(v.isCount).padStart(4)} | :has()=${String(v.hasCount).padStart(2)} | [class~=]=${String(v.attrCount).padStart(4)} | dropped=${stats.droppedSels} | dups=${stats.droppedDups}${prunedInfo.pruned ? ` | deadKf=${prunedInfo.pruned}` : ""}`
+    );
+  }
+
+  // B. Route-split WebKit targets from webkit.css (100% deterministic, zero-loss partition)
+  const webkitChunks = inlineEntry("webkit.css", new Set(), ROOT, null);
+  const parsedWebkitChunks = webkitChunks.map(ch => ({ file: ch.file, ast: parseCss(ch.css) }));
+  for (const bucket of WEBKIT_BUCKETS) {
+    const stats = { rules: 0, droppedSels: 0, droppedDups: 0 };
+    const seenKeyframes = new Set();
+    const header = [
+      `/* AUTO-GENERATED by tools/build-fast-css.mjs — DO NOT EDIT DIRECTLY.`,
+      `   Source: webkit.css (${bucket.desc}) | Mode: webkit-${bucket.id} | url(%23...)-safe. */`,
+      "",
+    ];
+    const body = [];
+    for (const ch of parsedWebkitChunks) {
+      const selFilter = (normSel) => {
+        if (normSel === null) return classifyWebkitAtNode(ch.file) === bucket.id;
+        return classifyWebkitSelector(ch.file, normSel) === bucket.id;
+      };
+      const compiled = compileNodes(ch.ast, classMap, cooc, "webkit", stats, seenKeyframes, ch.file, selFilter);
       if (compiled.length) {
         body.push(`/* --- ${ch.file} --- */`);
         body.push(compiled.join("\n"));
       }
     }
     const finalCss = header.join("\n") + body.join("\n\n") + "\n";
-    const v = verifyOutput(t.out, finalCss, t.mode);
-    fs.writeFileSync(path.join(ROOT, t.out), finalCss, "utf8");
+    const v = verifyOutput(bucket.out, finalCss, "webkit");
+    fs.writeFileSync(path.join(ROOT, bucket.out), finalCss, "utf8");
     console.log(
-      `  ${t.out.padEnd(22)} ${String(v.kb).padStart(6)} KB | rules=${String(stats.rules).padStart(4)} | :is()=${String(v.isCount).padStart(4)} | :has()=${String(v.hasCount).padStart(2)} | [class~=]=${String(v.attrCount).padStart(4)} | dropped=${stats.droppedSels} | dups=${stats.droppedDups}`
+      `  ${bucket.out.padEnd(36)} ${String(v.kb).padStart(6)} KB | rules=${String(stats.rules).padStart(4)} | :is()=${String(v.isCount).padStart(4)} | :has()=${String(v.hasCount).padStart(2)} | [class~=]=${String(v.attrCount).padStart(4)} | dropped=${stats.droppedSels} | dups=${stats.droppedDups}`
     );
   }
+
+  verifySkinJsonCssPaths();
   console.log("[build-fast-css] All targets built and verified OK.");
 }
 

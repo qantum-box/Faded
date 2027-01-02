@@ -27,4 +27,5 @@ import "./miniprofile-cache.js";
 import "./topbar-miniprofile.js";
 import "./sidebar-marquee.js";
 import "./notif-preview.js";
+import "./notif-unread.js";
 // nonsteam-art.js replaced by js/faded-nonsteam.js

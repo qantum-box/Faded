@@ -1547,10 +1547,15 @@ html:root .PlayButtonContainer .PlayButton:not(:only-child) {
     86%, 100% { transform: translate3d(calc(-1 * var(--faded-marquee-shift, 0px)), 0, 0); }
 }
 
+/* Neutralize Steam's live backdrop-filter: blur(6px) on Library game-page InCollection badges */
+html .InCollection {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
 html .ReactVirtualized__List .-RwMs73Mz64-.faded-marquee-active:hover .faded-marquee-label {
     display: inline-block;
     overflow: visible !important;
-    will-change: transform;
     animation: faded-row-marquee var(--faded-marquee-dur, 2.5s) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
 }
 

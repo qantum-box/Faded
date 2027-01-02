@@ -242,10 +242,6 @@ html.faded-color-flat body.DesktopUI::after {
     background-image: none !important;
     filter: none !important;
 }
-html.faded-color-flat.faded-profile-seamless {
-  background-color: var(--faded-bg-base) !important;
-    background-image: none !important;
-}
 html.faded-color-flat .MillenniumSettings .OrbQbwXDhqM-,
 html.faded-color-flat .MillenniumSettings .bJnp2JbJE5I-,
 html.faded-color-flat .MillenniumDesktopSidebar {
@@ -303,16 +299,6 @@ html.faded-color-flat :is(.dJXaNmBy-Ag-,.tDi3vkWVNT8-) .rB0bL-tvRQQ-:focus,
 html.faded-color-flat :is(.dJXaNmBy-Ag-,.tDi3vkWVNT8-) ._2z011FprYp4-:focus {
   background: var(--faded-bg-hover) !important;
     box-shadow: inset 2px 0 0 var(--faded-accent) !important;
-}
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom .browseApps,
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom #game_select_suggestions_ctn,
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom .browseHighlightedApps,
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom #announcementsBlock .announcement.detailBox,
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom #rightContents .panel,
-html.faded-color-flat #BG_top_workshop ~ #ig_bottom #rightContents .joinGroup {
-  background: var(--faded-bg-raised) !important;
-    background-image: none !important;
-    box-shadow: none !important;
 }
 
 /* --- tokens.css --- */
@@ -736,7 +722,14 @@ html.faded-scrollbars-hide *::-webkit-scrollbar {
 /* --- background.css --- */
 
 html {
-  background-color: var(--faded-bg-deep);
+  background-color: var(--faded-bg-base, #101115);
+}
+html.gd-desktop,
+html.MillenniumWindow_FriendChatWindow,
+html.ModalDialogPopup {
+  background-color: var(--faded-bg-base, #101115) !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
 }
 body {
   background: var(--faded-transparent);
@@ -765,7 +758,8 @@ body::after {
     pointer-events: none;
 }
 html.ModalDialogPopup:has(> body.SxNtKCK28Es-) {
-  background: var(--faded-transparent);
+  background: transparent !important;
+    background-color: transparent !important;
 }
 html.ModalDialogPopup:has(> body.SxNtKCK28Es-)::before,
 html.ModalDialogPopup:has(> body.SxNtKCK28Es-)::after,
@@ -773,9 +767,12 @@ html.ModalDialogPopup:has(> body.SxNtKCK28Es-) body::before,
 html.ModalDialogPopup:has(> body.SxNtKCK28Es-) body::after {
   content: none;
 }
+html:root.HoverPopup,
 html.HoverPopup,
+html:root.HoverPopup body,
 html.HoverPopup body {
   background: transparent !important;
+    background-color: transparent !important;
     background-image: none !important;
 }
 html.HoverPopup::before,
@@ -2049,35 +2046,6 @@ html :is(.tWKaLgB0owM-,.JFSzUCtMXFw-) :is(.OFr-eEHnljA-,.n2n5yuvfD-s-) hr[class~
 html :is(.tWKaLgB0owM-,.JFSzUCtMXFw-) :is(.OFr-eEHnljA-,.n2n5yuvfD-s-) .O19fZ13-A5w-,
 html :is(.tWKaLgB0owM-,.JFSzUCtMXFw-) :is(.OFr-eEHnljA-,.n2n5yuvfD-s-) ._76JQCA2LSJ0- {
   border-top-color: var(--faded-transparent);
-}
-html.faded-addgame-popup,
-html.faded-addgame-popup body,
-html.faded-addgame-popup #popup_target {
-  margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-}
-html.faded-addgame-popup #popup_target {
-  display: flex !important;
-    flex-direction: column !important;
-}
-html.faded-addgame-popup body .tWKaLgB0owM-.vBujnFG7jC4-,
-html.faded-addgame-popup body .JFSzUCtMXFw-.vBujnFG7jC4- {
-  width: 264px !important;
-    min-width: 264px !important;
-    max-width: 264px !important;
-    box-sizing: border-box !important;
-    padding: 6px !important;
-    border: 1px solid rgb(from var(--faded-ink) r g b / 0.08) !important;
-    border-radius: 12px !important;
-    background: #111216 !important;
-    background: color-mix(in srgb, var(--faded-bg-elevated, #111216) 97%, transparent) !important;
-    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.36) !important;
-    overflow: hidden !important;
-}
-html.faded-color-flat.faded-addgame-popup body .tWKaLgB0owM-.vBujnFG7jC4-,
-html.faded-color-flat.faded-addgame-popup body .JFSzUCtMXFw-.vBujnFG7jC4- {
-  background: var(--faded-bg-elevated, #111216) !important;
 }
 @media (prefers-reduced-motion: reduce) {
 .faded-menu,
@@ -3706,10 +3674,10 @@ html ._3ZGAogR97jc- .KVtgQIySK-g- .OZPm0WvYsbY-:active {
     --faded-settings-icon: 16px;
 }
 html.ModalDialogPopup body.DesktopUI,
-html.ModalDialogPopup #popup_target {
+html.ModalDialogPopup body:not(.SxNtKCK28Es-) #popup_target {
   background:
         radial-gradient(72% 45% at 8% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 12%, transparent), transparent 72%),
-        rgb(11 13 20 / 0.98);
+        rgb(11 13 20);
     color: var(--faded-fg);
 }
 html .ModalPosition_Content {
@@ -3725,8 +3693,8 @@ html.ModalDialogPopup :is(.mORFK1ZCuIg-,.nLLXnhj6lvY-,.XmRaTX9nRio-) .bJnp2JbJE5
     padding: 12px 10px 16px;
     background: linear-gradient(
         168deg,
-        color-mix(in oklab, rgb(12 14 21 / 0.94) 92%, var(--gd-accent, var(--faded-accent))) 0%,
-        rgb(12 14 21 / 0.92) 100%
+        color-mix(in oklab, rgb(12 14 21) 92%, var(--gd-accent, var(--faded-accent))) 0%,
+        rgb(12 14 21) 100%
     );
     border-right: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
     box-shadow: none;
@@ -3841,7 +3809,7 @@ html.ModalDialogPopup :is(.mORFK1ZCuIg-,.nLLXnhj6lvY-,.XmRaTX9nRio-) .XgL1zVKoM5
     padding: 20px 24px 24px;
     background:
         radial-gradient(75% 42% at 88% 0%, color-mix(in oklab, var(--gd-accent-2, var(--gd-accent, var(--faded-accent))) 10%, transparent), transparent 74%),
-        rgb(15 17 24 / 0.94);
+        rgb(15 17 24);
     box-shadow: none;
 }
 html :is(.mORFK1ZCuIg-,.nLLXnhj6lvY-,.XmRaTX9nRio-) .DzZHob0k3yg- > .PNnrjigc60E-,
@@ -4432,7 +4400,7 @@ html :is(:is(.mORFK1ZCuIg-,.nLLXnhj6lvY-,.XmRaTX9nRio-), ._2udqjZxUYZ8-:is(.mORF
   color: var(--faded-fg);
 }
 html.ModalDialogPopup .w1pZZfyDmDk-.ModalDialogBody {
-  background: rgb(12 14 21 / 0.96);
+  background: rgb(12 14 21);
     color: var(--faded-fg);
     font-family: var(--faded-font-ui);
 }

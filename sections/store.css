@@ -1515,9 +1515,10 @@ html body.v6 .queue_controls_description {
    --color-storegreen-7 (remapped to ok above).
    -------------------------------------------------------------------------- */
 
-/* A row is a/summary/leaf-div with two parts (icon + caption); matched 1:1 to .game_area_details_specs_ctn */
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)),
-html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) {
+/* A row is a/summary/leaf-div with two parts (icon + caption); matched 1:1 to .game_area_details_specs_ctn.
+   Scoped away from store-app pages where sections/store-app.css owns #category_block. */
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)),
+html:not(.faded-store-app) body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -1532,13 +1533,13 @@ html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_are
         border-color var(--faded-dur-fast) var(--faded-ease-hover);
 }
 
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover {
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover {
     background: var(--faded-bg-hover);
     border-color: var(--faded-border-hover);
 }
 
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):first-child,
-html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :first-child {
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span):first-child,
+html:not(.faded-store-app) body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :first-child {
     box-sizing: border-box;
     flex: 0 0 34px;
     width: 34px;
@@ -1554,20 +1555,20 @@ html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_are
     border-radius: 0 !important;
 }
 
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span),
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover > :is(div, span),
-html body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :is(div, span) {
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > :is(div, span),
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)):hover > :is(div, span),
+html:not(.faded-store-app) body.v6 #category_block div:not(.game_area_details_specs_ctn):not(.game_area_details_specs):has(> :first-child > :is(svg, img)):has(> :nth-child(2)):not(:has(details, .game_area_details_specs_ctn)) > :is(div, span) {
     border-radius: 0;
     background: transparent !important;
     color: var(--faded-fg);
 }
 
-html body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > span span {
+html:not(.faded-store-app) body.v6 #category_block :is(a, summary):not(.game_area_details_specs_ctn):has(> :is(div, span) + :is(div, span)) > span span {
     color: inherit;
 }
 
 /* Rows inside the expandable list: li > a > span (a single caption) */
-html body.v6 #category_block details li > a {
+html:not(.faded-store-app) body.v6 #category_block details li > a {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -1582,30 +1583,30 @@ html body.v6 #category_block details li > a {
         border-color var(--faded-dur-fast) var(--faded-ease-hover);
 }
 
-html body.v6 #category_block details li > a:hover {
+html:not(.faded-store-app) body.v6 #category_block details li > a:hover {
     background: var(--faded-bg-hover);
     border-color: var(--faded-border-hover);
 }
 
-html body.v6 #category_block details li > a > span,
-html body.v6 #category_block details li > a:hover > span {
+html:not(.faded-store-app) body.v6 #category_block details li > a > span,
+html:not(.faded-store-app) body.v6 #category_block details li > a:hover > span {
     border-radius: 0;
     background: transparent !important;
     color: var(--faded-fg);
 }
 
-html body.v6 #category_block details li > a > span span {
+html:not(.faded-store-app) body.v6 #category_block details li > a > span span {
     color: inherit;
 }
 
 /* The "?" link in the list heading (gray 10 %) */
-html body.v6 #category_block details > summary > span > a {
+html:not(.faded-store-app) body.v6 #category_block details > summary > span > a {
     border-radius: var(--faded-radius-xs);
     background: var(--faded-surface-active);
 }
 
 /* Group captions ("Full controller support", "Xbox", "PlayStation") */
-html body.v6 #category_block :is(div, li) > :is(div, span):not(:has(*)):not(:is(a, summary) > *) {
+html:not(.faded-store-app) body.v6 #category_block :is(div, li) > :is(div, span):not(:has(*)):not(:is(a, summary) > *) {
     color: var(--faded-fg-subtle);
 }
 

@@ -224,6 +224,233 @@
         if (e.key === "Enter" || e.key === " ") triggerNonSteamModal(e);
     };
 
+    // 4. Compact 26x26 double-check "Mark all read" button in Notifications_Menu.
+    // Uses Steam's own authenticated CM connection (zero cookies/tokens, 500-ID chunks)
+    // and only updates local NotificationStore tray entries after CM Send returns true.
+    const IS_NOTIF_MENU = html.classList.contains("Notifications_Menu");
+    const NOTIF_MENU_SEL = ".NotificationsMenu, .utQL2z8t8js-";
+    const NOTIF_HEADER_SEL = ".NotificationHeader, .JX7h-dItcEs-";
+    const NOTIF_MARK_BTN_CLS = "faded-notif-mark-all";
+    const NOTIF_JOB = "SteamNotification.MarkNotificationsRead#1";
+    const NOTIF_CHUNK_SIZE = 500;
+    const NOTIF_EN = Object.freeze({
+        markAllRead: "Mark all read",
+        noUnread: "No unread notifications",
+        marking: "Marking as read\u2026",
+        error: "Could not mark notifications as read",
+    });
+    const NOTIF_CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8.5l3 3 6-6.5"/><path d="M6.5 8.5l3 3 5-6.5"/></svg>';
+    let notifLabels = NOTIF_EN;
+    let notifL10nLang = "";
+    let notifBusy = false;
+    let notifErrorTimer = 0;
+    let notifObserver = null;
+    let notifTrayReg = null;
+    const notifUnreadChannel = (IS_NOTIF_MENU && typeof BroadcastChannel === "function")
+        ? new BroadcastChannel("faded-notif-unread")
+        : null;
+
+    const loadNotifLabels = async () => {
+        try {
+            const mod = await import("./l10n/resolve.js");
+            const code = mod.resolveLangCode(html);
+            if (code === notifL10nLang) return;
+            notifL10nLang = code;
+            const pack = await mod.loadUiPack(code);
+            notifLabels = (pack && pack.notifications) ? { ...NOTIF_EN, ...pack.notifications } : NOTIF_EN;
+            syncNotifMarkAllBtn();
+        } catch { /* keep English fallback */ }
+    };
+
+    const getNotifStore = () => {
+        try { return host.NotificationStore || null; } catch { return null; }
+    };
+
+    const getUnreadServerIds = () => {
+        const ns = getNotifStore();
+        const tray = ns && Array.isArray(ns.m_rgNotificationTray) ? ns.m_rgNotificationTray : [];
+        const ids = new Set();
+        for (const grp of tray) {
+            const n0 = grp && grp.notifications && grp.notifications[0];
+            if (!n0 || n0.eSource !== 2) continue;
+            const unread = n0.data && n0.data.rgunread;
+            if (!Array.isArray(unread)) continue;
+            for (const id of unread) {
+                const s = String(id || "").trim();
+                if (/^\d+$/.test(s)) ids.add(s);
+            }
+        }
+        return [...ids];
+    };
+
+    const encodeVarint = (val, out) => {
+        let n = BigInt(val);
+        while (n >= 0x80n) {
+            out.push(Number((n & 0x7fn) | 0x80n));
+            n >>= 7n;
+        }
+        out.push(Number(n));
+    };
+
+    const buildMarkReadPacket = (jobName, ids) => {
+        const hdr = [];
+        const jobBytes = new TextEncoder().encode(jobName);
+        hdr.push(0x62); // CMsgProtoBufHeader field 12 (target_job_name), wire type 2
+        encodeVarint(jobBytes.length, hdr);
+        for (let i = 0; i < jobBytes.length; i++) hdr.push(jobBytes[i]);
+
+        const body = [];
+        for (const id of ids) {
+            body.push(0x18); // CSteamNotification_MarkNotificationsRead_Notification field 3 (notification_ids), wire type 0
+            encodeVarint(id, body);
+        }
+
+        const total = new Uint8Array(8 + hdr.length + body.length);
+        const dv = new DataView(total.buffer);
+        dv.setUint32(0, (151 | 0x80000000) >>> 0, true);
+        dv.setUint32(4, hdr.length, true);
+        total.set(hdr, 8);
+        total.set(body, 8 + hdr.length);
+        return total;
+    };
+
+    const sendMarkReadChunk = (ids) => {
+        try {
+            const cm = host.cm;
+            if (!cm || !cm.m_bLoggedOn) return false;
+            const transport = typeof cm.GetServiceTransport === "function" ? cm.GetServiceTransport() : null;
+            if (!transport || typeof transport.SendNotification !== "function") return false;
+            let eMsg = 151;
+            let jobName = NOTIF_JOB;
+            const msg = {
+                GetEMsg: () => eMsg,
+                SetEMsg: (v) => { eMsg = v; },
+                Hdr: () => ({ set_target_job_name: (n) => { jobName = n; } }),
+                Serialize: () => buildMarkReadPacket(jobName, ids),
+            };
+            return transport.SendNotification(NOTIF_JOB, msg) === true;
+        } catch {
+            return false;
+        }
+    };
+
+    const applySentIdsToTray = (sentSet) => {
+        if (!sentSet.size) return;
+        const ns = getNotifStore();
+        if (!ns || !Array.isArray(ns.m_rgNotificationTray)) return;
+        let changed = false;
+        for (const grp of ns.m_rgNotificationTray) {
+            const n0 = grp && grp.notifications && grp.notifications[0];
+            if (!n0 || n0.eSource !== 2 || !n0.data) continue;
+            const d = n0.data;
+            if (!Array.isArray(d.rgunread) || d.rgunread.length === 0) continue;
+            const remaining = [];
+            const moved = [];
+            for (const rawId of d.rgunread) {
+                const s = String(rawId);
+                if (sentSet.has(s)) moved.push(rawId);
+                else remaining.push(rawId);
+            }
+            if (moved.length > 0) {
+                d.rgunread = remaining;
+                if (Array.isArray(d.rgread)) d.rgread.push(...moved);
+                if (remaining.length === 0) {
+                    if (d.item) d.item.read = true;
+                    n0.bNewIndicator = false;
+                }
+                changed = true;
+            }
+        }
+        if (changed) {
+            try { ns.m_cbkNotificationTray?.Dispatch?.(ns.m_rgNotificationTray); } catch { /* ignore */ }
+            try { notifUnreadChannel?.postMessage({ type: "tray-updated", ts: Date.now() }); } catch { /* ignore */ }
+        }
+    };
+
+    const setBtnTooltip = (btn, text) => {
+        if (btn.title !== text) btn.title = text;
+        if (btn.getAttribute("aria-label") !== text) btn.setAttribute("aria-label", text);
+    };
+
+    const syncNotifMarkAllBtn = () => {
+        if (!IS_NOTIF_MENU) return;
+        const menu = document.querySelector(`:is(${NOTIF_MENU_SEL})`);
+        const header = menu ? menu.querySelector(`:is(${NOTIF_HEADER_SEL})`) : null;
+        if (!header) return;
+        let btn = header.querySelector(`.${NOTIF_MARK_BTN_CLS}`);
+        if (!btn) {
+            const stray = menu.querySelector(`.${NOTIF_MARK_BTN_CLS}`);
+            if (stray) {
+                btn = stray;
+                header.appendChild(btn);
+            }
+        }
+        if (!btn) {
+            btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = NOTIF_MARK_BTN_CLS;
+            btn.innerHTML = NOTIF_CHECK_SVG;
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (notifBusy || btn.disabled) return;
+                const ids = getUnreadServerIds();
+                if (!ids.length) { syncNotifMarkAllBtn(); return; }
+                notifBusy = true;
+                btn.disabled = true;
+                btn.setAttribute("aria-disabled", "true");
+                btn.classList.remove("is-error");
+                setBtnTooltip(btn, notifLabels.marking);
+                const sentIds = new Set();
+                let failed = false;
+                for (let i = 0; i < ids.length; i += NOTIF_CHUNK_SIZE) {
+                    const chunk = ids.slice(i, i + NOTIF_CHUNK_SIZE);
+                    if (!sendMarkReadChunk(chunk)) { failed = true; break; }
+                    for (const id of chunk) sentIds.add(id);
+                }
+                if (sentIds.size > 0) applySentIdsToTray(sentIds);
+                notifBusy = false;
+                if (failed) {
+                    btn.classList.add("is-error");
+                    btn.disabled = false;
+                    btn.removeAttribute("aria-disabled");
+                    setBtnTooltip(btn, notifLabels.error);
+                    if (notifErrorTimer) clearTimeout(notifErrorTimer);
+                    notifErrorTimer = setTimeout(() => {
+                        notifErrorTimer = 0;
+                        btn.classList.remove("is-error");
+                        syncNotifMarkAllBtn();
+                    }, 3000);
+                } else {
+                    syncNotifMarkAllBtn();
+                }
+            });
+            header.appendChild(btn);
+        }
+        if (notifBusy || btn.classList.contains("is-error")) return;
+        const unreadCount = getUnreadServerIds().length;
+        const disabled = unreadCount === 0;
+        btn.disabled = disabled;
+        if (disabled) btn.setAttribute("aria-disabled", "true");
+        else btn.removeAttribute("aria-disabled");
+        setBtnTooltip(btn, disabled ? notifLabels.noUnread : notifLabels.markAllRead);
+    };
+
+    const watchNotifMenu = () => {
+        if (!IS_NOTIF_MENU || notifObserver) return;
+        const menu = document.querySelector(`:is(${NOTIF_MENU_SEL})`);
+        if (!menu) return;
+        notifObserver = new MutationObserver(() => syncNotifMarkAllBtn());
+        notifObserver.observe(menu, { childList: true });
+        if (menu.firstElementChild) notifObserver.observe(menu.firstElementChild, { childList: true });
+        try {
+            const ns = getNotifStore();
+            if (ns?.m_cbkNotificationTray?.Register && !notifTrayReg) {
+                notifTrayReg = ns.m_cbkNotificationTray.Register(() => syncNotifMarkAllBtn());
+            }
+        } catch { /* ignore */ }
+    };
+
     // Narrow non-subtree childList observer ONLY on #popup_target (never document.body class/style).
     let targetObserver = null;
     const watchPopupTarget = () => {
@@ -233,6 +460,10 @@
         targetObserver = new MutationObserver(() => {
             const hasFab = Boolean(document.querySelector(FAB_MENU));
             html.classList.toggle("faded-addgame-popup", hasFab);
+            if (IS_NOTIF_MENU) {
+                watchNotifMenu();
+                syncNotifMarkAllBtn();
+            }
             if (document.visibilityState === "visible" && document.querySelector(MENU_VISIBLE)) {
                 updateSlideDirection();
                 retrigger();
@@ -242,6 +473,11 @@
     };
 
     const sync = (forceRetrigger) => {
+        if (IS_NOTIF_MENU) {
+            loadNotifLabels();
+            watchNotifMenu();
+            syncNotifMarkAllBtn();
+        }
         if (document.visibilityState !== "visible") {
             cancelRafs();
             cancelFit();
@@ -277,6 +513,10 @@
         }
     };
     const onSetting = (e) => {
+        if (e?.detail?.key === "Language" && IS_NOTIF_MENU) {
+            notifL10nLang = "";
+            loadNotifLabels();
+        }
         if (e?.detail?.key === "Menu animation" && document.visibilityState === "visible") {
             if (e.detail.value === "Off") {
                 cancelRafs();
@@ -295,6 +535,11 @@
     window.addEventListener("pagehide", () => {
         cancelRafs();
         cancelFit();
+        if (notifErrorTimer) { clearTimeout(notifErrorTimer); notifErrorTimer = 0; }
+        notifObserver?.disconnect();
+        notifObserver = null;
+        try { notifTrayReg?.Unregister?.(); } catch { /* ignore */ }
+        notifTrayReg = null;
         targetObserver?.disconnect();
         targetObserver = null;
         document.removeEventListener("visibilitychange", onVisibility);
@@ -305,6 +550,7 @@
         if (fabShown && channel) channel.postMessage({ type: "closed" });
         channel?.close();
         dirChannel?.close();
+        notifUnreadChannel?.close();
     }, { once: true });
 
     if (document.readyState === "loading") {

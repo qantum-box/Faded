@@ -97,16 +97,11 @@ html:root:not(.faded-color-gradient) body.DesktopUI::before {
 
 html:root:not(.faded-color-gradient) body.DesktopUI > #gd-art,
 html:root:not(.faded-color-gradient) body.DesktopUI > #gd-art-prev,
-html:root:not(.faded-color-gradient):not(.faded-on-web) body.DesktopUI > #faded-topbar-media,
-html:root:not(.faded-color-gradient):not(.faded-topbar-has-media) body.DesktopUI > #faded-topbar-media {
+html:root:not(.faded-color-gradient) body.DesktopUI > #faded-topbar-media {
     display: none !important;
     opacity: 0 !important;
     background-image: none !important;
     filter: none !important;
-}
-
-html:root:not(.faded-color-gradient).faded-on-web.faded-topbar-has-media body.DesktopUI > #faded-topbar-media {
-    background-color: var(--faded-bg-base) !important;
 }
 
 html:root:not(.faded-color-gradient).faded-profile-seamless {

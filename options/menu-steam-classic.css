@@ -290,22 +290,21 @@ html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls .Accoun
     flex-shrink: 0 !important;
 }
 
-html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd) {
+html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.HasNew) {
     border-radius: 6px !important;
     background: rgb(from var(--faded-ink) r g b / 0.08) !important;
     color: rgb(from var(--faded-ink) r g b / 0.85) !important;
     box-shadow: none !important;
 }
 
-html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.RtSv39ZoBOySnb8XQ5hJf._3L1c8C0o_xXzPy26aoLBFd):hover {
+html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.Button, .AccountMenu, .AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .AnnouncementsButton.Active, .NotificationsButton, .NotificationsButton.Active, .NotificationsButton.HasNew):hover {
     background: rgb(from var(--faded-ink) r g b / 0.16) !important;
     color: var(--faded-fg) !important;
     filter: none !important;
 }
 
 html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg,
-html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg path,
-html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBar .Button.NotificationsButton._3L1c8C0o_xXzPy26aoLBFd ._34bQcTHo5QKzuujoEyU1tm {
+html:root:not(.faded-menu-vhs):not(.faded-menu-always) .TitleBarControls :is(.AddGameHeaderButton, .DownloadsHeaderButton, .FriendsHeaderButton, .AnnouncementsButton, .NotificationsButton) svg path {
     color: rgb(from var(--faded-ink) r g b / 0.85) !important;
     fill: currentColor !important;
 }

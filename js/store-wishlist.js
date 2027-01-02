@@ -1907,11 +1907,13 @@ export function startWishlist() {
     return btns.find((b) => /sırala|sort/i.test(b.textContent || "")) || btns[1] || null;
   };
 
+  const SORT_PREFIX_RE = /^(?:sort(?:\s+by)?|sıralama(?:\s+ölçütü)?|sırala|sortieren(?:\s+nach)?|sort\.|trier(?:\s+par)?|tri|ordenar(?:\s+por)?|orden|ordem|сортировать(?:\s+по)?|сортировка|sortuj(?:\s+według)?|並べ替え|並替|排序(?:依据)?|정렬(?:\s+기준)?)\s*[:：]\s*/i;
+
   const readNativeSortLabel = () => {
     const btn = findNativeCtrlButton("sort");
     if (!btn) return;
     const raw = (btn.textContent || "").replace(/\s+/g, " ").trim();
-    const clean = raw.replace(/^(sıralama|sırala|sort)\s*:\s*/i, "").trim();
+    const clean = raw.replace(SORT_PREFIX_RE, "").trim();
     if (clean) sortLabel = clean;
   };
 

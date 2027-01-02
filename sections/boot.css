@@ -13,7 +13,7 @@
         animation: faded-boot-failsafe 1.6s linear forwards;
     }
     html:not(.faded-boot-done) body.DesktopUI {
-        background: #06080d !important;
+        background: var(--faded-bg-base, #101115) !important;
     }
 }
 /* ==========================================================================
@@ -66,7 +66,6 @@
     background: var(--faded-boot-haze), var(--faded-bg-gradient), var(--faded-bg-deep);
     background-size: 100vw 100vh;
     background-repeat: no-repeat;
-    will-change: transform;
     transition-property: transform;   /* duration and easing are set per step by js/boot-reveal.js */
     transition-duration: 0ms;
     backface-visibility: hidden;
@@ -88,13 +87,12 @@
 }
 
 .faded-boot--hacknet {
-    background: #06080d;
+    background: var(--faded-bg-base, #101115);
     color: rgba(218, 225, 236, 0.86);
     font-family: var(--faded-font-mono, "Geist Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace);
     display: flex;
     align-items: stretch;
     justify-content: flex-start;
-    will-change: opacity, transform;
     transition:
         opacity 340ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -143,7 +141,6 @@
     flex-direction: column;
     gap: 10px;
     animation: faded-boot-shell-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: opacity, transform;
     transition:
         opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 300ms cubic-bezier(0.22, 1, 0.36, 1);

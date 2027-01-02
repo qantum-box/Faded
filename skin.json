@@ -2,9 +2,7 @@
     "name": "Faded",
     "author": "qantum_box",
     "description": "A sleek dark minimalist theme for Steam with adaptive game-art accents, flat & gradient modes, and fluid 144fps performance.",
-    "version": "0.5.7",
-    "header_image": "https://raw.githubusercontent.com/qantum-box/Faded/main/previews/library-home.png",
-    "splash_image": "https://raw.githubusercontent.com/qantum-box/Faded/main/previews/Wishlist.png",
+    "version": "0.6.0",
     "tags": [
         "Dark",
         "Warm",
@@ -12,11 +10,11 @@
         "WIP"
     ],
     "github": {
-        "owner": "qantum-box",
+        "owner": "qantum_box",
         "repo_name": "Faded"
     },
     "RootColors": "root-colors.css",
-    "Steam-WebKit": "webkit-fast.css",
+    "Steam-WebKit": "webkit-core-fast.css",
     "Conditions": {
         "Color mode": {
             "description": "Choose between the default live dynamic gradient (uses active game/profile colors only; static Accent never leaks into backgrounds) or a flat minimalist 3-color UI built from Background, Text & secondary, and Accent.",
@@ -188,7 +186,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-terminal.css"
+                        "src": "options/preloader-terminal-fast.css"
                     }
                 },
                 "Horizon": {
@@ -196,7 +194,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-horizon.css"
+                        "src": "options/preloader-horizon-fast.css"
                     }
                 },
                 "Orbits": {
@@ -204,7 +202,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-orbits.css"
+                        "src": "options/preloader-orbits-fast.css"
                     }
                 },
                 "Aurora": {
@@ -212,7 +210,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-aurora.css"
+                        "src": "options/preloader-aurora-fast.css"
                     }
                 },
                 "Frame": {
@@ -220,7 +218,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-frame.css"
+                        "src": "options/preloader-frame-fast.css"
                     }
                 },
                 "Glitter warp": {
@@ -228,7 +226,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-glitter.css"
+                        "src": "options/preloader-glitter-fast.css"
                     }
                 },
                 "Hacknet": {
@@ -236,7 +234,7 @@
                         "affects": [
                             "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$"
                         ],
-                        "src": "options/preloader-hacknet.css"
+                        "src": "options/preloader-hacknet-fast.css"
                     }
                 }
             }
@@ -1603,8 +1601,20 @@
         },
         {
             "MatchRegexString": "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam['’]e [Gg]iriş [Yy]ap.*|Steam.*Bağlan.*|Вхід до Steam|Đăng nhập vào Steam)$",
-            "TargetCss": "login.css",
+            "TargetCss": "login-fast.css",
             "TargetJs": "js/client-classes.js"
+        },
+        {
+            "MatchRegexString": "^https://(store|checkout)\\.steampowered\\.com(?:/|\\?|#|$).*",
+            "TargetCss": "webkit-store-fast.css"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/market(?:/|\\?|#|$).*",
+            "TargetCss": "webkit-market-fast.css"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com(?:/(?!market(?:/|\\?|#|$)).*|(?:\\?|#|$).*)",
+            "TargetCss": "webkit-community-fast.css"
         },
         {
             "MatchRegexString": "^https://store\\.steampowered\\.com/app/.*",
@@ -1647,6 +1657,11 @@
             "MatchRegexString": "^https://steamcommunity\\.com/market.*",
             "TargetCss": "sections/community-market-preload.css",
             "TargetJs": "js/faded-market.js"
+        },
+        {
+            "MatchRegexString": "^https://steamcommunity\\.com/market(?!/multibuy)(?:/|\\?|#|$).*",
+            "TargetCss": "sections/market-contents-v2.css",
+            "TargetJs": "js/market-contents-v2.js"
         },
         {
             "MatchRegexString": "^https://steamcommunity\\.com/(id|profiles)/[^/]+/gamecards/\\d+(?:/|\\?|#|$).*",

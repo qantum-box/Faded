@@ -6,12 +6,36 @@ import "./store-logo.js";
 
 (() => {
   "use strict";
+  if (window.__fadedStoreApp) return;
+  window.__fadedStoreApp = true;
 
-  const LABELS = {
-    tr: { reviews: "İNCELEMELER", release: "ÇIKIŞ TARİHİ", dev: "GELİŞTİRİCİ", buy: "Satın Al", free: "Ücretsiz", comingSoon: "Yakında" },
-    ru: { reviews: "ОТЗЫВЫ", release: "ДАТА ВЫХОДА", dev: "РАЗРАБОТЧИК", buy: "Купить", free: "Бесплатно", comingSoon: "Скоро" },
-    en: { reviews: "REVIEWS", release: "RELEASE DATE", dev: "DEVELOPER", buy: "Buy Now", free: "Free", comingSoon: "Coming Soon" },
+  const EN_APP = { reviews: "REVIEWS", release: "RELEASE DATE", dev: "DEVELOPER", buy: "Buy Now", free: "Free", comingSoon: "Coming Soon" };
+  let L = { ...EN_APP };
+  const applyAppL10n = () => {
+    const map = [
+      ["reviews", ".faded-app-metric-reviews .faded-app-metric-label"],
+      ["release", ".faded-app-metric-release .faded-app-metric-label"],
+      ["dev", ".faded-app-metric-dev .faded-app-metric-label"],
+    ];
+    for (const [k, sel] of map) {
+      document.querySelectorAll(sel).forEach((el) => { el.textContent = L[k]; });
+    }
+    document.querySelectorAll("[data-faded-app-cta]").forEach((el) => {
+      const k = el.getAttribute("data-faded-app-cta");
+      if (k && L[k]) el.textContent = L[k];
+    });
   };
+  import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return;
+    const code = mod.resolveLangCode(document.documentElement) || "en";
+    if (code === "en") return;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.storeApp) {
+        L = { ...EN_APP, ...pack.storeApp };
+        applyAppL10n();
+      }
+    });
+  }).catch(() => {});
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -40,9 +64,6 @@ import "./store-logo.js";
     if (!topArea || !highlights) return;
 
     window.__fadedStoreAppInit = true;
-
-    const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
-    const L = LABELS[lang] || LABELS.en;
 
     const appName = cleanText(document.querySelector("#appHubAppName") || document.querySelector(".apphub_AppName"));
     const fallbackHero =

@@ -46,9 +46,24 @@
   const CACHE_DAYS = 7;
   // Downscaled copy: Steam itself crops UGC images this way (imw/imh, no padding)
   const THUMB = "?imw=640&imh=360&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false";
-  const RU = (document.documentElement.lang || navigator.language || "").startsWith("ru");
-  const L = RU
-    ? { prev: "Назад", next: "Вперёд", more: "Все скриншоты игры" } : (getComputedStyle(document.documentElement).getPropertyValue("--faded-lang").trim() === "en" ? { prev: "Önceki", next: "Sonraki", more: "Oyunun tüm ekran görüntüleri" } : { prev: "Önceki", next: "Sonraki", more: "Tüm ekran görüntüleri" });
+  const EN_SHELVES = { prev: "Previous", next: "Next", more: "All screenshots for this game" };
+  let L = { ...EN_SHELVES };
+  const applyShelvesL10n = () => {
+    document.querySelectorAll(".faded-shelf-prev").forEach((b) => { b.setAttribute("aria-label", L.prev); b.title = L.prev; });
+    document.querySelectorAll(".faded-shelf-next").forEach((b) => { b.setAttribute("aria-label", L.next); b.title = L.next; });
+    document.querySelectorAll(".faded-shelf-more").forEach((a) => { a.textContent = L.more; });
+  };
+  import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return;
+    const code = mod.resolveLangCode(ROOT) || "en";
+    if (code === "en") return;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.contentShelves) {
+        L = { ...EN_SHELVES, ...pack.contentShelves };
+        applyShelvesL10n();
+      }
+    });
+  }).catch(() => {});
 
   const el = (tag, cls, attrs) => {
     const e = document.createElement(tag);

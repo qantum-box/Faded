@@ -18,6 +18,17 @@
   const root = document.documentElement;
   const reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
+  const EN_MP = { fallbackName: "Profile", inGame: "In-Game", online: "Online", offline: "Offline" };
+  let MP_T = { ...EN_MP };
+  import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return;
+    const code = mod.resolveLangCode(root) || "en";
+    if (code === "en") return;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.topbarProfile) MP_T = { ...EN_MP, ...pack.topbarProfile };
+    });
+  }).catch(() => {});
+
   const resolveUrl = (raw) => {
     if (!raw || typeof raw !== "string") return "";
     const trimmed = raw.trim();
@@ -152,7 +163,7 @@
     let name = persona?.display_name || persona?.m_strPlayerName || "";
     if (!name) {
       const nameNode = trigger.querySelector("div:not(.avatarHolder):not(.WalletBalance)");
-      name = nameNode?.textContent?.trim() || "Profil";
+      name = nameNode?.textContent?.trim() || MP_T.fallbackName;
     }
 
     let gameName = "";
@@ -160,7 +171,7 @@
       if (isInGame) gameName = persona?.GetCurrentGameName?.() || persona?.m_strGameName || "";
     } catch {}
 
-    let statusText = isInGame ? (gameName || "Oyunda") : (isOnline ? "Çevrimiçi" : "Çevrimdışı");
+    let statusText = isInGame ? (gameName || MP_T.inGame) : (isOnline ? MP_T.online : MP_T.offline);
     const triggerImg = trigger.querySelector("img.avatar, img");
     const avatarSrc = resolveUrl(persona?.avatar_url_medium || "") || triggerImg?.currentSrc || triggerImg?.src || "";
 

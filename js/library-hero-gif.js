@@ -3,6 +3,7 @@ import {
   CHANNEL_NAME,
   dbKeyFor,
   dbRequest,
+  loadImageMeta,
   normalizeRecord,
 } from "./hero-bg-media.js";
 
@@ -195,6 +196,14 @@ import {
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const getHero = () => document.querySelector(".Header .TopCapsule .HeaderBackgroundImage");
+  const getBannerAspect = () => {
+    const hero = getHero();
+    if (hero) {
+      const rect = hero.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) return rect.width / rect.height;
+    }
+    return 1920 / 620;
+  };
 
   function notifyMediaChange(detail) {
     try { window.dispatchEvent(new CustomEvent("faded-hero-gif-change", detail ? { detail } : undefined)); } catch (e) {}

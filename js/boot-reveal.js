@@ -35,7 +35,7 @@
     box.innerHTML =
       '<div class="faded-boot__shell">'
       + '<div class="faded-boot__hdr">'
-      +   '<span class="faded-boot__hdr-title">FADED // OS BOOTLOADER v0.5.7</span>'
+      +   '<span class="faded-boot__hdr-title">FADED // OS BOOTLOADER v0.6.0</span>'
       +   '<span class="faded-boot__hdr-count">000/180 MODULES</span>'
       +   '<span class="faded-boot__hdr-meta">T+0.000s</span>'
       + '</div>'
@@ -67,9 +67,29 @@
 
   // --- Bulletproof Steam readiness detection (never depends on removed/renamed FocusNavigationRoot!) ---
   const manager = () => shared.MainWindowBrowserManager;
-  const browserRoute = () => !!document.querySelector(".BrowserWrapper");
-  const hideView = () => { try { manager()?.m_browser?.SetVisible(false); } catch {} };
-  const showView = () => { try { if (browserRoute()) manager()?.m_browser?.SetVisible(true); } catch {} };
+  const browserRoute = () => {
+    try {
+      const p = manager()?.m_history?.location?.pathname || "";
+      if (/^\/browser(?:\/|$)/i.test(p)) return true;
+    } catch {}
+    return Boolean(document.querySelector(".BrowserWrapper"));
+  };
+  let viewHiddenByBoot = false;
+  const hideView = () => {
+    if (viewHiddenByBoot) return;
+    try {
+      if (manager()?.m_browser?.SetVisible) {
+        manager().m_browser.SetVisible(false);
+        viewHiddenByBoot = true;
+      }
+    } catch {}
+  };
+  const showView = () => {
+    if (!viewHiddenByBoot && !browserRoute()) return;
+    viewHiddenByBoot = false;
+    try { manager()?.m_browser?.SetVisible(true); } catch {}
+  };
+  addEventListener("pagehide", showView, { once: true });
 
   const divCount = () => {
     const pt = document.getElementById("popup_target") || document.body;
@@ -81,7 +101,9 @@
     if (browserRoute()) {
       const m = manager();
       if (m?.m_bLoading) sawLoading = true;
-      if (m?.m_URL && !m.m_bLoading && (sawLoading || now - frameAt > 280)) return true;
+      const hasRealUrl = Boolean(m?.m_URL && !/^data:/i.test(m.m_URL));
+      if (hasRealUrl && (!m.m_bLoading || sawLoading || now - frameAt > 160)) return true;
+      if (frameAt && now - frameAt > 650) return true;
     }
     if (document.querySelector(".LibraryHome, .AppDetailsMain, .LeftListSizableContainer, .MainPanel") || divCount() > 75) {
       if (!readyAt) readyAt = now;
@@ -112,11 +134,11 @@
   // IMPORTANT: No leading "." before Steam class names in display text, so Millennium reclass
   // never rewrites human-readable boot logs into obfuscated webpack hashes!
   const buildFadedLogs = () => [
-    ["[BOOT]", "boot", "FADED//OS v0.5.7 (Millennium CEF Runtime) :: boot_sequence"],
+    ["[BOOT]", "boot", "FADED//OS v0.6.0 (Millennium CEF Runtime) :: boot_sequence"],
     ["[SYS ]", "info", `display=${res} | cpu_threads=${cores} | locale=${lang}`],
     ["[SYS ]", "info", "origin=https://steamloopback.host | compositor=gpu-accelerated"],
     ["[VFS ]", "vfs",  "mount /steamui/skins/Faded -> overlayfs (rw, fast-mmap)"],
-    ["[VFS ]", "vfs",  "parse skin.json (name=\"Faded\", ver=\"0.5.7\", patches=21, options=26)"],
+    ["[VFS ]", "vfs",  "parse skin.json (name=\"Faded\", ver=\"0.6.0\", patches=29, options=71)"],
     ["[ OK ]", "ok",   "manifest verified: RootColors=root-colors.css | WebKit=webkit.css"],
     ["[CSS ]", "css",  "cascade [1/4] -> foundation layer (main.css)"],
     ["[CSS ]", "css",  "  + root-colors.css       (user palette & custom accent slots)"],
@@ -263,7 +285,7 @@
     ["[JS  ]", "js",   "Market TR diacritic normalizer (kabus->Kâbus, kagit->Kâğıt) OK"],
     ["[JS  ]", "js",   "Market SSR parser (#valve-ssr-data -> item_nameid + depth) OK"],
     ["[GPU ]", "gpu",  "preflight: frame_time < 4.2ms | forced_reflows = 0 -> PASS"],
-    ["[ OK ]", "ok",   "Faded v0.5.7 subsystems nominal — handing off to Steam Desktop"],
+    ["[ OK ]", "ok",   "Faded v0.6.0 subsystems nominal — handing off to Steam Desktop"],
   ];
 
   const LOGS = isHacknet ? buildFadedLogs() : [];
@@ -325,9 +347,9 @@
 
   const t0 = performance.now();
   const minShow = cssNum("--faded-boot-min", 220);
-  // Soft, pleasant ~850ms cascade in Hacknet mode (fast, never sluggish, never a 4s stall!)
-  const effectiveMinShow = isHacknet ? 850 : Math.min(minShow, 240);
-  const limit = 2800; // hard safety cap so Steam can never hang behind boot screen
+  // Soft, fast boot cascade that releases Store/WebView on first DOM/URL commit (never waits for window.load)
+  const effectiveMinShow = isHacknet ? 650 : Math.min(minShow, 240);
+  const limit = 1200; // hard fail-safe cap so Store/Steam never hangs behind boot screen
   const OPEN_MS = Math.min(Math.round(cssNum("--faded-boot-open", 0.24) * 1000), 260);
   const EASE_SLIT = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EASE_OPEN = "cubic-bezier(0.65, 0, 0.35, 1)";

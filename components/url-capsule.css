@@ -159,6 +159,27 @@ html.faded-url-dock-top .faded-url-capsule {
     color: var(--faded-fg);
 }
 
+/* Keep address capsule crisp and high-contrast over light profile backgrounds */
+html.faded-profile-light-bg .faded-url-capsule {
+    background: #111216 !important;
+    border-color: rgba(17, 19, 24, 0.36) !important;
+    color: #f5f3f0 !important;
+    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.38);
+}
+
+html.faded-profile-light-bg .faded-url-capsule .faded-url-text {
+    color: rgba(245, 243, 240, 0.88) !important;
+}
+
+html.faded-profile-light-bg .faded-url-capsule .faded-url-text:is(:hover, .is-copied),
+html.faded-profile-light-bg .faded-url-capsule :is(.faded-url-reload, .faded-url-ext):hover {
+    color: #ffffff !important;
+}
+
+html.faded-profile-light-bg .faded-url-capsule .faded-url-lock {
+    color: rgba(245, 243, 240, 0.72) !important;
+}
+
 /* --- Heart Pulse ---------------------------------------------------------- */
 
 .faded-url-capsule.is-loading .faded-url-reload {

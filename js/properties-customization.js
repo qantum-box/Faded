@@ -23,6 +23,64 @@ import {
   const BG_CARD_ID = "faded-prop-custom-bg-card";
   const COLS_SECTION_ID = "faded-prop-collections-section";
 
+  const EN_PC = Object.freeze({
+    activeGif: "Custom background active · GIF",
+    activeStatic: "Custom background active · Static",
+    original: "Original Steam background",
+    colUnreadable: "Collections are currently unavailable.",
+    colEmpty: "This game is not in any collection yet.",
+    colDynamic: "Dynamic",
+    colRemoveAria: "Remove from {name} collection",
+    colAdd: "+ Add to collection",
+    title: "Custom Background (GIF / Image)",
+    defaultLabel: "Default",
+    desc: "Use a custom image or animated GIF for the library hero banner.",
+    btnPick: "Choose background",
+    btnEdit: "Edit",
+    btnChange: "Change",
+    btnRemove: "Remove",
+    errRead: "Could not read custom background record.",
+    errEditor: "Could not open editor.",
+    removed: "Custom background removed; original restored.",
+    errRemove: "Could not remove background.",
+    errSize: "File size must be 50 MB or less.",
+    errType: "Please select a valid image or GIF.",
+    colHeader: "COLLECTIONS",
+  });
+  let PT = { ...EN_PC };
+  const applyPropsL10n = () => {
+    const card = document.getElementById(BG_CARD_ID);
+    if (card) {
+      const setT = (s, v) => { const e = card.querySelector(s); if (e) e.textContent = v; };
+      setT(".faded-prop-title", PT.title);
+      setT(".faded-prop-bg-empty", PT.defaultLabel);
+      setT(".faded-prop-desc", PT.desc);
+      setT('[data-action="pick"]', PT.btnPick);
+      setT('[data-action="edit"]', PT.btnEdit);
+      setT('[data-action="change"]', PT.btnChange);
+      setT('[data-action="remove"]', PT.btnRemove);
+      const badge = card.querySelector(".faded-prop-bg-badge");
+      if (badge && !badge.classList.contains("is-active")) badge.textContent = PT.original;
+    }
+    const sec = document.getElementById(COLS_SECTION_ID);
+    if (sec) {
+      const hdr = sec.querySelector(".faded-prop-section-header");
+      if (hdr) hdr.textContent = PT.colHeader;
+      if (activeAppId) renderCollections(activeAppId);
+    }
+  };
+  import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return;
+    const code = mod.resolveLangCode(document.documentElement) || "en";
+    if (code === "en") return;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.propsCustom) {
+        PT = { ...EN_PC, ...pack.propsCustom };
+        applyPropsL10n();
+      }
+    });
+  }).catch(() => {});
+
   let previewUrl = "";
   let statusTimer = 0;
   let syncTimer = 0;
@@ -206,7 +264,7 @@ import {
       }
       if (placeholder) placeholder.hidden = true;
       if (badge) {
-        badge.textContent = rec.isGif ? "Özel arka plan etkin · GIF" : "Özel arka plan etkin · Statik";
+        badge.textContent = rec.isGif ? PT.activeGif : PT.activeStatic;
         badge.classList.add("is-active");
       }
       if (pickBtn) pickBtn.hidden = true;
@@ -220,7 +278,7 @@ import {
       }
       if (placeholder) placeholder.hidden = false;
       if (badge) {
-        badge.textContent = "Özgün Steam arka planı";
+        badge.textContent = PT.original;
         badge.classList.remove("is-active");
       }
       if (pickBtn) pickBtn.hidden = false;
@@ -245,7 +303,7 @@ import {
     if (!available || !cs) {
       const empty = document.createElement("span");
       empty.className = "faded-prop-empty";
-      empty.textContent = "Koleksiyon bilgisi şu anda okunamıyor.";
+      empty.textContent = PT.colUnreadable;
       pillsEl.appendChild(empty);
       return;
     }
@@ -253,7 +311,7 @@ import {
     if (!current.length) {
       const empty = document.createElement("span");
       empty.className = "faded-prop-empty";
-      empty.textContent = "Bu oyun henüz bir koleksiyonda değil.";
+      empty.textContent = PT.colEmpty;
       pillsEl.appendChild(empty);
     } else {
       for (const col of current) {
@@ -268,14 +326,14 @@ import {
         if (col.isDynamic) {
           const tag = document.createElement("span");
           tag.className = "faded-prop-pill-tag";
-          tag.textContent = "Dinamik";
+          tag.textContent = PT.colDynamic;
           pill.appendChild(tag);
         } else {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "faded-prop-pill-remove";
           btn.textContent = "×";
-          btn.setAttribute("aria-label", `${col.name} koleksiyonundan çıkar`);
+          btn.setAttribute("aria-label", PT.colRemoveAria.replace("{name}", col.name));
           btn.addEventListener("click", async () => {
             btn.disabled = true;
             try {
@@ -299,7 +357,7 @@ import {
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "faded-prop-btn faded-prop-add-btn";
-      addBtn.textContent = "+ Koleksiyona ekle";
+      addBtn.textContent = PT.colAdd;
       addBtn.addEventListener("click", e => {
         e.stopPropagation();
         if (addWrap.querySelector(".faded-prop-add-menu")) {
@@ -360,11 +418,11 @@ import {
 
     const title = document.createElement("div");
     title.className = "faded-prop-title";
-    title.textContent = "Özel Arka Plan (GIF / Görsel)";
+    title.textContent = PT.title;
 
     const badge = document.createElement("span");
     badge.className = "faded-prop-bg-badge";
-    badge.textContent = "Özgün Steam arka planı";
+    badge.textContent = PT.original;
 
     head.append(title, badge);
 
@@ -381,14 +439,14 @@ import {
     img.hidden = true;
     const empty = document.createElement("span");
     empty.className = "faded-prop-bg-empty";
-    empty.textContent = "Varsayılan";
+    empty.textContent = PT.defaultLabel;
     preview.append(img, empty);
 
     const descWrap = document.createElement("div");
     descWrap.className = "faded-prop-bg-info";
     const desc = document.createElement("div");
     desc.className = "faded-prop-desc";
-    desc.textContent = "Kütüphane hero alanı için özel görsel veya hareketli GIF kullan.";
+    desc.textContent = PT.desc;
     const status = document.createElement("div");
     status.className = "faded-prop-status";
     status.hidden = true;
@@ -419,10 +477,10 @@ import {
       return b;
     };
 
-    const pickBtn = makeBtn("Arka plan seç", "pick", "faded-prop-btn--primary");
-    const editBtn = makeBtn("Düzenle", "edit");
-    const changeBtn = makeBtn("Değiştir", "change");
-    const removeBtn = makeBtn("Kaldır", "remove", "faded-prop-btn--danger");
+    const pickBtn = makeBtn(PT.btnPick, "pick", "faded-prop-btn--primary");
+    const editBtn = makeBtn(PT.btnEdit, "edit");
+    const changeBtn = makeBtn(PT.btnChange, "change");
+    const removeBtn = makeBtn(PT.btnRemove, "remove", "faded-prop-btn--danger");
     editBtn.hidden = true;
     changeBtn.hidden = true;
     removeBtn.hidden = true;
@@ -437,7 +495,7 @@ import {
         const raw = await dbRequest("readonly", "get", dbKeyFor(targetKey));
         const fullRec = normalizeRecord(raw);
         if (!fullRec || !fullRec.sourceBlob) {
-          setStatus(card, "Özel arka plan kaydı okunamadı.");
+          setStatus(card, PT.errRead);
           return;
         }
         if (closeEditor) { closeEditor(); closeEditor = null; }
@@ -452,7 +510,7 @@ import {
           onRepick: triggerPick,
         });
       } catch (err) {
-        setStatus(card, err?.message || "Düzenleyici açılamadı.");
+        setStatus(card, err?.message || PT.errEditor);
       } finally {
         editBtn.disabled = false;
       }
@@ -465,9 +523,9 @@ import {
         await dbRequest("readwrite", "delete", dbKeyFor(targetKey));
         broadcastHeroChange(targetKey, "removed");
         await refreshBgState(appId);
-        setStatus(card, "Özel arka plan kaldırıldı; özgün görsele dönüldü.");
+        setStatus(card, PT.removed);
       } catch (err) {
-        setStatus(card, err?.message || "Arka plan kaldırılamadı.");
+        setStatus(card, err?.message || PT.errRemove);
       } finally {
         removeBtn.disabled = false;
       }
@@ -477,11 +535,11 @@ import {
       const file = input.files && input.files[0];
       if (!file) return;
       if (file.size > MAX_BYTES) {
-        setStatus(card, "Dosya en fazla 50 MB olabilir.");
+        setStatus(card, PT.errSize);
         return;
       }
       if (file.type && !file.type.startsWith("image/")) {
-        setStatus(card, "Lütfen geçerli bir fotoğraf veya GIF seçin.");
+        setStatus(card, PT.errType);
         return;
       }
       if (closeEditor) { closeEditor(); closeEditor = null; }
@@ -511,7 +569,7 @@ import {
 
     const header = document.createElement("div");
     header.className = "DialogControlsSectionHeader faded-prop-section-header";
-    header.textContent = "KOLEKSİYONLAR";
+    header.textContent = PT.colHeader;
 
     const card = document.createElement("div");
     card.className = "faded-prop-card faded-prop-collections";

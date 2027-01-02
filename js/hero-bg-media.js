@@ -9,6 +9,88 @@ export const CHANNEL_NAME = "faded-hero-gif-sync";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+const EN_HERO = Object.freeze({
+  errUnavailable: "Persistent background storage is unavailable in this Steam view.",
+  errOpenDb: "Could not open background storage.",
+  errBlockedDb: "Background storage is open in another Steam view.",
+  errSaveDb: "Could not save background.",
+  errAbortDb: "Background operation was cancelled.",
+  errReadDims: "Could not read image dimensions.",
+  errTooLarge: "Image is too large (max 12000 × 12000 pixels).",
+  errInvalidImg: "Selected file is not a valid image.",
+  errCanvas: "Could not create canvas.",
+  errCrop: "Could not create cropped image.",
+  errOpenImg: "Could not open image.",
+  title: "Edit Custom Background",
+  close: "Close",
+  modeCrop: "Crop & Resize",
+  modeFull: "Add Full Photo",
+  aspectBanner: "Banner aspect",
+  aspectFree: "Free aspect",
+  selectAll: "Select all",
+  actionCenter: "Center",
+  layoutLabel: "Layout:",
+  fullNatural: "Full size (extend page)",
+  fullCover: "Normal (Cover)",
+  fullBlur: "Blurred edge",
+  fullDark: "Dark edge",
+  fullStretch: "Stretch to fill",
+  sizeLabel: "Selection size",
+  previewLabel: "Library Preview",
+  repick: "Choose another image",
+  cancel: "Cancel",
+  apply: "Apply Background",
+  saving: "Saving…",
+  savedFull: "Full photo applied as background.",
+  savedCrop: "Custom background saved.",
+  saveFailed: "Could not save background.",
+});
+
+let HT = { ...EN_HERO };
+let heroL10nPromise = null;
+function loadHeroL10n(doc = document) {
+  if (heroL10nPromise) return heroL10nPromise;
+  heroL10nPromise = import("./l10n/resolve.js").then((mod) => {
+    if (!mod) return HT;
+    const code = mod.resolveLangCode(doc?.documentElement || document.documentElement) || "en";
+    if (code === "en") return HT;
+    return mod.loadUiPack(code).then((pack) => {
+      if (pack && pack.heroBg) {
+        HT = { ...EN_HERO, ...pack.heroBg };
+        const ov = (doc || document).getElementById("faded-bg-editor-overlay");
+        if (ov) {
+          ov.setAttribute("aria-label", HT.title);
+          const setT = (s, v) => { const e = ov.querySelector(s); if (e) e.textContent = v; };
+          setT(".faded-bg-editor-title", HT.title);
+          const cls = ov.querySelector(".faded-bg-editor-close");
+          if (cls) cls.setAttribute("aria-label", HT.close);
+          setT('[data-mode="crop"]', HT.modeCrop);
+          setT('[data-mode="full"]', HT.modeFull);
+          setT('[data-aspect="banner"]', HT.aspectBanner);
+          setT('[data-aspect="free"]', HT.aspectFree);
+          setT('[data-action="select-all"]', HT.selectAll);
+          setT('[data-action="center"]', HT.actionCenter);
+          setT(".faded-bg-sublabel", HT.layoutLabel);
+          setT('[data-fullstyle="natural"]', HT.fullNatural);
+          setT('[data-fullstyle="cover"]', HT.fullCover);
+          setT('[data-fullstyle="blur"]', HT.fullBlur);
+          setT('[data-fullstyle="dark"]', HT.fullDark);
+          setT('[data-fullstyle="stretch"]', HT.fullStretch);
+          setT(".faded-bg-slider-label", HT.sizeLabel);
+          setT(".faded-bg-preview-label", HT.previewLabel);
+          setT('[data-action="repick"]', HT.repick);
+          setT('[data-action="cancel"]', HT.cancel);
+          const ap = ov.querySelector('[data-action="apply"]');
+          if (ap && !ap.disabled) ap.textContent = HT.apply;
+        }
+      }
+      return HT;
+    });
+  }).catch(() => HT);
+  return heroL10nPromise;
+}
+loadHeroL10n();
+
 export const dbKeyFor = (appKey) => KEY_PREFIX + appKey;
 
 let dbPromise = null;
@@ -17,7 +99,7 @@ export function openDb() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     if (!window.indexedDB) {
-      reject(new Error("Kalıcı arka plan saklama bu Steam görünümünde kullanılamıyor."));
+      reject(new Error(HT.errUnavailable));
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -30,8 +112,8 @@ export function openDb() {
       db.onversionchange = () => { db.close(); dbPromise = null; };
       resolve(db);
     };
-    request.onerror = () => { dbPromise = null; reject(request.error || new Error("Arka plan alanı açılamadı.")); };
-    request.onblocked = () => { dbPromise = null; reject(new Error("Arka plan alanı başka bir Steam görünümünde açık.")); };
+    request.onerror = () => { dbPromise = null; reject(request.error || new Error(HT.errOpenDb)); };
+    request.onblocked = () => { dbPromise = null; reject(new Error(HT.errBlockedDb)); };
   });
   return dbPromise;
 }
@@ -46,10 +128,10 @@ export async function dbRequest(mode, method, key, value) {
       ? store.getAllKeys()
       : (value === undefined ? store[method](key) : store[method](value, key));
     request.onsuccess = () => { result = request.result; };
-    request.onerror = () => reject(request.error || new Error("Arka plan saklanamadı."));
+    request.onerror = () => reject(request.error || new Error(HT.errSaveDb));
     transaction.oncomplete = () => resolve(result);
-    transaction.onerror = () => reject(transaction.error || new Error("Arka plan saklanamadı."));
-    transaction.onabort = () => reject(transaction.error || new Error("Arka plan işlemi iptal edildi."));
+    transaction.onerror = () => reject(transaction.error || new Error(HT.errSaveDb));
+    transaction.onabort = () => reject(transaction.error || new Error(HT.errAbortDb));
   });
 }
 
@@ -70,18 +152,18 @@ export function loadImageMeta(url) {
       const h = image.naturalHeight || 0;
       cleanup();
       if (!w || !h) {
-        reject(new Error("Görsel boyutları okunamadı."));
+        reject(new Error(HT.errReadDims));
         return;
       }
       if (w > 12000 || h > 12000) {
-        reject(new Error("Görsel çok büyük (en fazla 12000 × 12000 piksel)."));
+        reject(new Error(HT.errTooLarge));
         return;
       }
       resolve({ image, width: w, height: h });
     };
     image.onerror = () => {
       cleanup();
-      reject(new Error("Seçilen dosya geçerli bir görsel değil."));
+      reject(new Error(HT.errInvalidImg));
     };
     image.src = url;
   });
@@ -133,7 +215,7 @@ export function normalizeRecord(saved) {
       isGif: !!saved.isGif,
       mode: saved.mode === "full" ? "full" : "crop",
       aspectMode: saved.aspectMode === "free" ? "free" : "banner",
-      fullStyle: saved.fullStyle === "natural" || saved.fullStyle === "dark" || saved.fullStyle === "stretch" || saved.fullStyle === "cover" ? saved.fullStyle : "natural",
+      fullStyle: saved.fullStyle === "natural" || saved.fullStyle === "blur" || saved.fullStyle === "dark" || saved.fullStyle === "stretch" || saved.fullStyle === "cover" ? saved.fullStyle : "natural",
       crop: { x, y, w, h },
       natWidth: Number(saved.natWidth) || 0,
       natHeight: Number(saved.natHeight) || 0,
@@ -171,7 +253,7 @@ export function bakeCroppedImage(image, natW, natH, crop, doc = document) {
       canvas.width = outW;
       canvas.height = outH;
       const ctx = canvas.getContext("2d");
-      if (!ctx) { reject(new Error("Canvas oluşturulamadı.")); return; }
+      if (!ctx) { reject(new Error(HT.errCanvas)); return; }
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
@@ -180,7 +262,7 @@ export function bakeCroppedImage(image, natW, natH, crop, doc = document) {
         canvas.width = 0;
         canvas.height = 0;
         if (blob && blob.size > 0) resolve(blob);
-        else reject(new Error("Kırpılmış görsel oluşturulamadı."));
+        else reject(new Error(HT.errCrop));
       };
       canvas.toBlob(blob => {
         if (blob && blob.size > 0) done(blob);
@@ -209,7 +291,7 @@ export async function openBackgroundEditor({
     meta = await loadImageMeta(tempUrl);
   } catch (error) {
     URL.revokeObjectURL(tempUrl);
-    onStatus?.(error.message || "Görsel açılamadı.");
+    onStatus?.(error.message || HT.errOpenImg);
     return () => {};
   }
 
@@ -233,44 +315,44 @@ export async function openBackgroundEditor({
   overlay.className = "faded-bg-editor-overlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Özel Arka Plan Düzenle");
+  overlay.setAttribute("aria-label", HT.title);
 
   overlay.innerHTML = `
     <div class="faded-bg-editor-modal">
       <div class="faded-bg-editor-head">
         <div class="faded-bg-editor-title-wrap">
-          <h2 class="faded-bg-editor-title">Özel Arka Plan Düzenle</h2>
+          <h2 class="faded-bg-editor-title">${HT.title}</h2>
           <span class="faded-bg-editor-meta">${natW} × ${natH} px${gif ? " · GIF" : ""}</span>
         </div>
-        <button type="button" class="faded-bg-editor-close" aria-label="Kapat">×</button>
+        <button type="button" class="faded-bg-editor-close" aria-label="${HT.close}">×</button>
       </div>
 
       <div class="faded-bg-editor-toolbar">
         <div class="faded-bg-seg" role="tablist">
-          <button type="button" class="faded-bg-seg-btn" role="tab" aria-selected="false" data-mode="crop">Kırp &amp; Boyutlandır</button>
-          <button type="button" class="faded-bg-seg-btn" role="tab" aria-selected="false" data-mode="full">Fotoğrafı Komple Ekle</button>
+          <button type="button" class="faded-bg-seg-btn" role="tab" aria-selected="false" data-mode="crop">${HT.modeCrop}</button>
+          <button type="button" class="faded-bg-seg-btn" role="tab" aria-selected="false" data-mode="full">${HT.modeFull}</button>
         </div>
 
         <div class="faded-bg-subbar" data-sub="crop">
           <div class="faded-bg-pill-group">
-            <button type="button" class="faded-bg-chip" data-aspect="banner">Banner oranı</button>
-            <button type="button" class="faded-bg-chip" data-aspect="free">Serbest boyut</button>
+            <button type="button" class="faded-bg-chip" data-aspect="banner">${HT.aspectBanner}</button>
+            <button type="button" class="faded-bg-chip" data-aspect="free">${HT.aspectFree}</button>
           </div>
           <div class="faded-bg-pill-group">
-            <button type="button" class="faded-bg-chip" data-action="select-all">Tamamını seç</button>
-            <button type="button" class="faded-bg-chip" data-action="center">Ortala</button>
+            <button type="button" class="faded-bg-chip" data-action="select-all">${HT.selectAll}</button>
+            <button type="button" class="faded-bg-chip" data-action="center">${HT.actionCenter}</button>
             <span class="faded-bg-readout"></span>
           </div>
         </div>
 
         <div class="faded-bg-subbar" data-sub="fit">
-          <span class="faded-bg-sublabel">Yerleşim:</span>
+          <span class="faded-bg-sublabel">${HT.layoutLabel}</span>
           <div class="faded-bg-pill-group">
-            <button type="button" class="faded-bg-chip" data-fullstyle="natural">Tam boyut (sayfayı uzat)</button>
-            <button type="button" class="faded-bg-chip" data-fullstyle="cover">Normal (Doldur)</button>
-            <button type="button" class="faded-bg-chip" data-fullstyle="blur">Bulanık kenar</button>
-            <button type="button" class="faded-bg-chip" data-fullstyle="dark">Koyu kenar</button>
-            <button type="button" class="faded-bg-chip" data-fullstyle="stretch">Tam doldur (esnet)</button>
+            <button type="button" class="faded-bg-chip" data-fullstyle="natural">${HT.fullNatural}</button>
+            <button type="button" class="faded-bg-chip" data-fullstyle="cover">${HT.fullCover}</button>
+            <button type="button" class="faded-bg-chip" data-fullstyle="blur">${HT.fullBlur}</button>
+            <button type="button" class="faded-bg-chip" data-fullstyle="dark">${HT.fullDark}</button>
+            <button type="button" class="faded-bg-chip" data-fullstyle="stretch">${HT.fullStretch}</button>
           </div>
         </div>
       </div>
@@ -293,13 +375,13 @@ export async function openBackgroundEditor({
       </div>
 
       <div class="faded-bg-slider-row">
-        <label class="faded-bg-slider-label" for="faded-bg-size-slider">Seçim boyutu</label>
+        <label class="faded-bg-slider-label" for="faded-bg-size-slider">${HT.sizeLabel}</label>
         <input type="range" id="faded-bg-size-slider" class="faded-bg-size-slider" min="15" max="100" step="1" value="100" />
         <span class="faded-bg-size-val">100%</span>
       </div>
 
       <div class="faded-bg-preview-section">
-        <span class="faded-bg-preview-label">Kütüphane Önizleme</span>
+        <span class="faded-bg-preview-label">${HT.previewLabel}</span>
         <div class="faded-bg-preview-banner">
           <img class="faded-bg-preview-backdrop" alt="" draggable="false" />
           <div class="faded-bg-preview-frame">
@@ -309,10 +391,10 @@ export async function openBackgroundEditor({
       </div>
 
       <div class="faded-bg-editor-foot">
-        <button type="button" class="faded-bg-btn faded-bg-btn-ghost" data-action="repick">Farklı görsel seç</button>
+        <button type="button" class="faded-bg-btn faded-bg-btn-ghost" data-action="repick">${HT.repick}</button>
         <div class="faded-bg-foot-right">
-          <button type="button" class="faded-bg-btn faded-bg-btn-ghost" data-action="cancel">İptal</button>
-          <button type="button" class="faded-bg-btn faded-bg-btn-primary" data-action="apply">Arka Planı Uygula</button>
+          <button type="button" class="faded-bg-btn faded-bg-btn-ghost" data-action="cancel">${HT.cancel}</button>
+          <button type="button" class="faded-bg-btn faded-bg-btn-primary" data-action="apply">${HT.apply}</button>
         </div>
       </div>
     </div>
@@ -651,7 +733,7 @@ export async function openBackgroundEditor({
 
   const doApply = async () => {
     applyBtn.disabled = true;
-    applyBtn.textContent = "Kaydediliyor…";
+    applyBtn.textContent = HT.saving;
     try {
       let renderedBlob = null;
       if (!gif && state.mode === "crop") {
@@ -673,11 +755,11 @@ export async function openBackgroundEditor({
       broadcastHeroChange(targetKey, "saved");
       await onSaved?.(record);
       close();
-      onStatus?.(state.mode === "full" ? "Fotoğraf komple arka plan olarak uygulandı." : "Özel arka plan kaydedildi.");
+      onStatus?.(state.mode === "full" ? HT.savedFull : HT.savedCrop);
     } catch (err) {
       applyBtn.disabled = false;
-      applyBtn.textContent = "Arka Planı Uygula";
-      onStatus?.(err?.message || "Arka plan kaydedilemedi.");
+      applyBtn.textContent = HT.apply;
+      onStatus?.(err?.message || HT.saveFailed);
     }
   };
   applyBtn.addEventListener("click", doApply);

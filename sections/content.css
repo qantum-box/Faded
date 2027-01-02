@@ -567,6 +567,7 @@ html.faded-shelves #image_wall #ScreenshotManagementControlsTop :is(.ScreenshotM
     position: relative;
     flex: none;
     overflow: hidden;
+    isolation: isolate;
     height: 100%;
     aspect-ratio: var(--faded-shot-aspect, 16 / 9);
     border-radius: var(--faded-radius-lg);

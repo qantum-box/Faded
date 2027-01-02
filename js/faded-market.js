@@ -33,6 +33,291 @@
   const WATCH_KEY = "faded_market_watchlist_v2";
   const ROLE_ATTR = "data-faded-mkt-role";
   const DEFAULT_PREFS = { ticker: "on", analyzer: "on", compact: false };
+
+  // Dynamic 11-language Market & Trader Tools localization.
+  // English is inline (0 KB extra); all other 10 languages load lazily via js/l10n/market/<code>.js.
+  const EN_MARKET = Object.freeze({
+    defaultGame: "Steam Market",
+    defaultItem: "Item",
+    communityMarket: "Steam Community Market",
+    cardAnTitle: "Load into Live Market Analyzer",
+    cardWatchAdd: "Add to Watchlist",
+    cardWatchRemove: "Remove from Watchlist",
+    toggleOn: "On",
+    toggleOff: "Off",
+    rateUnit: "+{n}/min",
+    kindSold: "SOLD",
+    kindListed: "NEW LISTING",
+    kindPurchased: "PURCHASED",
+    kindBid: "BUY ORDER",
+    dropTitle: "{name} — Click: Live Analyzer / Ctrl+Click: Listing Page",
+    tickerAria: "Live Sold Items and Market Counter",
+    tickerLive: "LIVE SALES",
+    tickerCounterTitle: "Live Steam Market sales flow counter",
+    anAria: "Live Market Analyzer",
+    anHeading: "Live Market Analyzer",
+    anLive: "LIVE • 15s",
+    anPaused: "PAUSED",
+    anSearchPlaceholder: "Search all of Steam Market or paste URL (AK-47, Dreams & Nightmares…)",
+    anSearchGo: "Search",
+    anPinAdd: "☆ Watch",
+    anPinActive: "★ Watching",
+    anPinTitle: "Add / Remove from Watchlist",
+    anPause: "Pause",
+    anResume: "Resume",
+    anOpen: "Open Listing ↗",
+    anHeroEmpty: "Search and select an item above",
+    anKpiAsk: "Lowest Listing",
+    anKpiAskSub: "Instant ask floor",
+    anKpiAskTotal: "{n} total listings",
+    anKpiBid: "Highest Buy Order",
+    anKpiBidSub: "Active buy order",
+    anKpiBidTotal: "{n}+ pending orders",
+    anKpiSpread: "Spread",
+    anKpiSpreadSub: "Bid / ask difference",
+    anKpiSpreadPct: "{pct}% spread ratio",
+    anKpiNet: "Seller Net (85%)",
+    anKpiNetSub: "After 15% Steam fee",
+    anKpiVol: "24h Volume & Median",
+    anKpiVolUnit: "{n} sold",
+    anKpiMedianSub: "Last 24 hours",
+    anColAsks: "Live Listings (Asks)",
+    anColBids: "Buy Orders & Depth",
+    anColEvents: "Live Trade Feed (Buys & Listings)",
+    anFeedReady: "READY",
+    anEmptyAsks: "Select an item above to view sell listings.",
+    anEmptyBids: "Select an item to view buy orders.",
+    anEmptyEvents: "Live trade feed starts once an item is selected.",
+    anEmptyAsksFail: "Could not fetch active sell levels for this item.",
+    anEmptyBidsFail: "Could not fetch active buy orders for this item.",
+    anLoadingAsks: "Loading sell listings…",
+    anLoadingBids: "Loading buy orders…",
+    anLoadingEvents: "Connecting live trade feed…",
+    anSearching: "Searching all of Steam Market…",
+    anNoMatch: "No matching item found.",
+    anNoMatchHint: "No matching market item found. Try a different keyword or listing URL.",
+    anQuickLabel: "Quick Select:",
+    anQuickEmpty: "No watched items yet — search above and pin with ★ Watch.",
+    anSubListings: "{n} listings",
+    anQtyOne: "1 listing",
+    anDemand: "{n} orders (∑ {cum})",
+    evNewListing: "New sell listing",
+    evNewListingAdded: "New sell listing added",
+    evListedBy: "{user} listed",
+    evNewBid: "New buy order",
+    evBidBy: "{user} placed a buy order",
+    evInstantBuy: "Instant purchase",
+    evBoughtBy: "{user} bought",
+    evListingSold: "Listing purchased",
+    evFloorSold: "Floor level purchased",
+    evLowerAsk: "New listing at a lower price",
+    evQtySold: "{n} sold",
+    evHigherBid: "New higher buy order",
+    evLowestAsk: "Lowest active sell listing",
+    evActiveBid: "Active instant buy order",
+    evMedian24: "24h median price ({vol})",
+    evActiveFallback: "active",
+    watchEmpty: "Your watchlist is empty. Search any item above to add it.",
+    watchRowTitle: "Click: Analyze / Open Listing",
+    watchFallback: "Watch",
+    watchDelTitle: "Remove",
+    toolsAria: "Faded Trader Tools",
+    toolsTitle: "Faded Trader Tools — Watchlist & Flip Calculator",
+    toolsKbd: "Quick Search",
+    toolsWearTitle: "Quick Wear & Rarity Filter",
+    wearFN: "Factory New",
+    wearMW: "Minimal Wear",
+    wearFT: "Field-Tested",
+    wearBS: "Battle-Scarred",
+    wearST: "StatTrak™ Items",
+    wearSouvenir: "Souvenir",
+    wearSouvenirTitle: "Souvenir Items",
+    wearCase: "Case",
+    wearCaseTitle: "Cases",
+    wearKnife: "Knife",
+    wearKnifeTitle: "Knives",
+    toolsWatchTitle: "My Watchlist (All Steam Market)",
+    toolsPinCurrent: "+ Add This Item",
+    toolsWatchPlaceholder: "Search any item or paste listing URL…",
+    toolsTickerLabel: "Live Sales Bar (Top)",
+    toolsAnalyzerLabel: "Live Analyzer Terminal",
+    toolsCompactLabel: "Compact View",
+    calcTitle: "Flip Net Profit & Fee (15%)",
+    calcPresetsAria: "Quick Price",
+    calcBuyer: "Sell Price",
+    calcSeller: "You Receive",
+    calcCost: "Buy Cost",
+    calcQty: "Qty (×)",
+    calcBreakeven: "Breakeven Sell Target",
+    calcProfit: "Total Net / Profit",
+    watchSearching: "Searching…",
+    watchNoMatch: "Item not found.",
+    casePriceLabel: "Price",
+    casePriceTitle: "Cheapest market price: {price}{wear} · FN: {fnPrice}",
+    anOrderBook: "Order book",
+    anFeeSub: "Fee: {fee}",
+    anMedianVal: "Median: {val}",
+    anLevels: "{n} levels",
+    anFloor: "FLOOR",
+    toolsAdded: "✓ Added",
+    evQtyListed: "{n} new listings",
+    caseCheapestLabel: "From",
+  });
+
+  let mktLang = "en";
+  let mktLocale = "en-US";
+  let MT = EN_MARKET;
+  const monthFmtCache = new Map();
+
+  function tm(key, vars) {
+    const raw = (MT && MT[key] != null) ? MT[key] : (EN_MARKET[key] ?? key);
+    if (!vars) return raw;
+    return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ""));
+  }
+  window.__fadedMarketTm = tm;
+
+  function formatNum(n) {
+    try { return Number(n).toLocaleString(mktLocale); } catch { return String(n); }
+  }
+
+  function formatMonthShort(enAbbr) {
+    const idx = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 }[String(enAbbr || "").toLowerCase()];
+    if (idx == null) return enAbbr;
+    try {
+      let fmt = monthFmtCache.get(mktLocale);
+      if (!fmt) {
+        fmt = new Intl.DateTimeFormat(mktLocale, { month: "short" });
+        monthFmtCache.set(mktLocale, fmt);
+      }
+      return fmt.format(new Date(2025, idx, 15));
+    } catch {
+      return enAbbr;
+    }
+  }
+
+  function applyMarketL10n() {
+    // 1. Live Ticker
+    const ticker = document.querySelector(".faded-mkt-ticker");
+    if (ticker) {
+      ticker.setAttribute("aria-label", tm("tickerAria"));
+      const lbl = ticker.querySelector(".faded-mkt-ticker-label");
+      if (lbl) lbl.textContent = tm("tickerLive");
+      const cw = ticker.querySelector(".faded-mkt-ticker-counter-wrap");
+      if (cw) cw.title = tm("tickerCounterTitle");
+      renderSoldCounterDOM(false);
+      if (typeof cachedDropFeed !== "undefined" && Array.isArray(cachedDropFeed) && cachedDropFeed.length > 0) {
+        const localized = cachedDropFeed.map((d) => ({
+          ...d,
+          kindLabel: d.kind === "sold" ? tm("kindSold") : tm("kindListed"),
+        }));
+        renderTickerCards(localized);
+      }
+    }
+    // 2. Analyzer Terminal
+    const an = document.getElementById("faded-mkt-analyzer");
+    if (an) {
+      an.setAttribute("aria-label", tm("anAria"));
+      const setT = (sel, val) => { const el = an.querySelector(sel); if (el) el.textContent = val; };
+      setT(".faded-mkt-an-heading", tm("anHeading"));
+      setT("[data-an-status]", analyzerState.paused ? tm("anPaused") : tm("anLive"));
+      const sInp = an.querySelector("[data-an-search]");
+      if (sInp) sInp.placeholder = tm("anSearchPlaceholder");
+      setT("[data-an-go]", tm("anSearchGo"));
+      const pinBtn = an.querySelector("[data-an-pin]");
+      if (pinBtn) pinBtn.title = tm("anPinTitle");
+      setT("[data-an-pause]", analyzerState.paused ? tm("anResume") : tm("anPause"));
+      setT("[data-an-open]", tm("anOpen"));
+      const kpis = an.querySelectorAll(".faded-mkt-an-kpi-label");
+      if (kpis[0]) kpis[0].textContent = tm("anKpiAsk");
+      if (kpis[1]) kpis[1].textContent = tm("anKpiBid");
+      if (kpis[2]) kpis[2].textContent = tm("anKpiSpread");
+      if (kpis[3]) kpis[3].textContent = tm("anKpiNet");
+      if (kpis[4]) kpis[4].textContent = tm("anKpiVol");
+      const heads = an.querySelectorAll(".faded-mkt-an-col-head > span:first-child");
+      if (heads[0]) heads[0].textContent = tm("anColAsks");
+      if (heads[1]) heads[1].textContent = tm("anColBids");
+      if (heads[2]) heads[2].textContent = tm("anColEvents");
+      if (!analyzerState.currentItem) renderAnalyzerIdleState(an);
+      syncPinButtonState();
+      refreshAnalyzerQuickChips();
+    }
+    // 3. Trader Tools orb & panel
+    if (orbEl) {
+      orbEl.setAttribute("aria-label", tm("toolsAria"));
+      orbEl.title = tm("toolsTitle");
+    }
+    if (panelEl) {
+      panelEl.setAttribute("aria-label", tm("toolsAria"));
+      const setP = (sel, val) => { const el = panelEl.querySelector(sel); if (el) el.textContent = val; };
+      const kbd = panelEl.querySelector(".faded-mkt-kbd-hint");
+      if (kbd) kbd.innerHTML = `<kbd>/</kbd> ${escapeHtml(tm("toolsKbd"))}`;
+      const secTitles = panelEl.querySelectorAll(".faded-mkt-panel-sec-title");
+      if (secTitles[0]) secTitles[0].textContent = tm("toolsWearTitle");
+      if (secTitles[1]) secTitles[1].textContent = tm("toolsWatchTitle");
+      const wearMap = {
+        "Factory New": ["wearFN"],
+        "Minimal Wear": ["wearMW"],
+        "Field-Tested": ["wearFT"],
+        "Battle-Scarred": ["wearBS"],
+        "StatTrak": ["wearST"],
+        "Souvenir": ["wearSouvenirTitle", "wearSouvenir"],
+        "Case": ["wearCaseTitle", "wearCase"],
+        "Knife": ["wearKnifeTitle", "wearKnife"],
+      };
+      panelEl.querySelectorAll("[data-fm-wear]").forEach((btn) => {
+        const spec = wearMap[btn.getAttribute("data-fm-wear")];
+        if (!spec) return;
+        btn.title = tm(spec[0]);
+        if (spec[1]) btn.textContent = tm(spec[1]);
+      });
+      setP("[data-fm-pin-current]", tm("toolsPinCurrent"));
+      const wInp = panelEl.querySelector("[data-fm-watch-search]");
+      if (wInp) wInp.placeholder = tm("toolsWatchPlaceholder");
+      const rowLabels = panelEl.querySelectorAll(".faded-mkt-panel-label");
+      if (rowLabels[0]) rowLabels[0].textContent = tm("toolsTickerLabel");
+      if (rowLabels[1]) rowLabels[1].textContent = tm("toolsAnalyzerLabel");
+      if (rowLabels[2]) rowLabels[2].textContent = tm("toolsCompactLabel");
+      setP("[data-fm-ticker]", prefs.ticker !== "off" ? tm("toggleOn") : tm("toggleOff"));
+      setP("[data-fm-analyzer]", prefs.analyzer !== "off" ? tm("toggleOn") : tm("toggleOff"));
+      setP("[data-fm-compact]", prefs.compact ? tm("toggleOn") : tm("toggleOff"));
+      setP(".faded-mkt-calc-title", tm("calcTitle"));
+      const presets = panelEl.querySelector(".faded-mkt-calc-presets");
+      if (presets) presets.setAttribute("aria-label", tm("calcPresetsAria"));
+      setP('label[for="fm-buyer-input"]', tm("calcBuyer"));
+      setP('label[for="fm-seller-input"]', tm("calcSeller"));
+      setP('label[for="fm-cost-input"]', tm("calcCost"));
+      setP('label[for="fm-qty-input"]', tm("calcQty"));
+      const resRows = panelEl.querySelectorAll(".faded-mkt-calc-result-row > span");
+      if (resRows[1]) resRows[1].textContent = tm("calcBreakeven");
+      if (resRows[2]) resRows[2].textContent = tm("calcProfit");
+      renderPanelWatchlist();
+    }
+    // 4. Card overlay tool buttons
+    document.querySelectorAll("[data-fm-card-an]").forEach((b) => { b.title = tm("cardAnTitle"); });
+    document.querySelectorAll("[data-fm-card-watch]").forEach((b) => {
+      b.title = b.classList.contains("is-active") ? tm("cardWatchRemove") : tm("cardWatchAdd");
+    });
+  }
+
+  let marketL10nStarted = false;
+  function initMarketL10n() {
+    if (marketL10nStarted) return;
+    marketL10nStarted = true;
+    import("./l10n/resolve.js").then((mod) => {
+      if (!mod) return;
+      const code = mod.resolveLangCode(document.documentElement) || "en";
+      mktLang = code;
+      mktLocale = mod.getIntlLocale(code) || "en-US";
+      if (code === "en") return;
+      return mod.loadMarketPack(code).then((pack) => {
+        if (pack && typeof pack === "object") {
+          MT = { ...EN_MARKET, ...pack };
+          applyMarketL10n();
+        }
+      });
+    }).catch(() => {});
+  }
+  initMarketL10n();
   const DEFAULT_WATCHLIST = [];
 
   function loadPrefs() {
@@ -134,7 +419,7 @@
       const appid = Number(m[1]);
       const hashName = decodeURIComponent(m[2]);
       if (appid > 0 && hashName) {
-        return { appid, hashName, name: hashName, game: "Steam Pazarı", img: "", price: "" };
+        return { appid, hashName, name: hashName, game: tm("defaultGame"), img: "", price: "" };
       }
     } catch {
       return null;
@@ -150,16 +435,11 @@
     );
   }
 
-  const TR_MONTHS = {
-    jan: "Oca", feb: "Şub", mar: "Mar", apr: "Nis", may: "May", jun: "Haz",
-    jul: "Tem", aug: "Ağu", sep: "Eyl", oct: "Eki", nov: "Kas", dec: "Ara"
-  };
-
   function formatCompactHistoryDate(raw) {
     const clean = String(raw || "").replace(/:\s*\+0$/, "").trim();
     const m = clean.match(/^([A-Za-z]{3})\s+(\d{1,2})\s+\d{4}\s+(\d{1,2})/);
     if (m) {
-      const mon = TR_MONTHS[m[1].toLowerCase()] || m[1];
+      const mon = formatMonthShort(m[1]);
       const day = String(Number(m[2]));
       const hh = String(Number(m[3])).padStart(2, "0");
       return `${day} ${mon} ${hh}:00`;
@@ -561,7 +841,7 @@
       appid,
       hashName: parsed ? parsed.hashName : name,
       name: shorten(name, 42),
-      game: shorten(game || "Steam Pazarı", 26),
+      game: shorten(game || tm("defaultGame"), 26),
       price,
       img: itemImg || resolveDropImage("", appid),
       href: href || (parsed ? `https://steamcommunity.com/market/listings/${parsed.appid}/${encodeURIComponent(parsed.hashName)}` : "")
@@ -578,8 +858,8 @@
     const watched = isWatched(info.appid, info.hashName);
 
     tools.innerHTML = [
-      `<button type="button" class="faded-mkt-card-tool-btn" data-fm-card-an title="Anlık Pazar Analizine Yükle">⚡</button>`,
-      `<button type="button" class="faded-mkt-card-tool-btn${watched ? " is-active" : ""}" data-fm-card-watch title="${watched ? "Takipten Çıkar" : "Takip Listesine Ekle"}">${watched ? "★" : "☆"}</button>`
+      `<button type="button" class="faded-mkt-card-tool-btn" data-fm-card-an title="${escapeHtml(tm("cardAnTitle"))}">⚡</button>`,
+      `<button type="button" class="faded-mkt-card-tool-btn${watched ? " is-active" : ""}" data-fm-card-watch title="${escapeHtml(watched ? tm("cardWatchRemove") : tm("cardWatchAdd"))}">${watched ? "★" : "☆"}</button>`
     ].join("");
 
     tools.addEventListener("pointerdown", (ev) => {
@@ -597,7 +877,7 @@
         const nowWatched = isWatched(fresh.appid, fresh.hashName);
         btn.classList.toggle("is-active", nowWatched);
         btn.textContent = nowWatched ? "★" : "☆";
-        btn.title = nowWatched ? "Takipten Çıkar" : "Takip Listesine Ekle";
+        btn.title = nowWatched ? tm("cardWatchRemove") : tm("cardWatchAdd");
         renderPanelWatchlist();
         refreshAnalyzerQuickChips();
         syncPinButtonState();
@@ -609,7 +889,7 @@
             applyPrefs();
             panelEl?.querySelector?.("[data-fm-analyzer]")?.classList?.add("is-active");
             const anToggle = panelEl?.querySelector?.("[data-fm-analyzer]");
-            if (anToggle) anToggle.textContent = "Açık";
+            if (anToggle) anToggle.textContent = tm("toggleOn");
             buildAnalyzerTerminal();
           }
           selectAnalyzerItem(fresh);
@@ -895,7 +1175,7 @@
           appid,
           hashName,
           name: node.name || node.market_name || desc?.market_name || desc?.name || hashName,
-          game: node.app_name || desc?.app_name || desc?.type || "Steam Pazarı",
+          game: node.app_name || desc?.app_name || desc?.type || tm("defaultGame"),
           price: priceText,
           listings: Number(node.sell_listings || node.quantity || 0),
           img: econImgUrl(desc?.icon_url || node.icon_url || "", "64fx64f"),
@@ -939,7 +1219,7 @@
           appid,
           hashName,
           name: r.name || hashName,
-          game: r.app_name || desc.type || "Steam Pazarı",
+          game: r.app_name || desc.type || tm("defaultGame"),
           price: r.sell_price_text || formatCents(Number(r.sell_price || 0), sym.prefix, sym.suffix),
           listings: Number(r.sell_listings || 0),
           img: econImgUrl(desc.icon_url, "64fx64f"),
@@ -997,7 +1277,7 @@
           if (seen.has(key)) continue;
           seen.add(key);
           const name = link.querySelector(".market_listing_item_name")?.textContent?.trim() || parsed.hashName;
-          const game = link.querySelector(".market_listing_game_name")?.textContent?.trim() || "Steam Pazarı";
+          const game = link.querySelector(".market_listing_game_name")?.textContent?.trim() || tm("defaultGame");
           const price =
             link.querySelector(".normal_price .normal_price, .normal_price, .sale_price")?.textContent?.trim() || "";
           const qtyTxt = link.querySelector(".market_listing_num_listings_qty")?.textContent?.replace(/[^\d]/g, "") || "0";
@@ -1148,6 +1428,7 @@
   let tickerBootTimer = 0;
   let soldTickTimer = 0;
   let tickerBackoffUntil = 0;
+  let recentEndpointDead = false;
   let lastTickerSig = "";
   let prevRecentListingIds = new Set();
   let lastRecentPollAt = 0;
@@ -1194,7 +1475,7 @@
     const rateEl = document.querySelector(".faded-mkt-ticker [data-fm-sold-rate]");
     if (countEl) {
       countEl.textContent = soldCounterState.count > 0
-        ? soldCounterState.count.toLocaleString("tr-TR")
+        ? formatNum(soldCounterState.count)
         : "—";
       if (bump) {
         countEl.classList.remove("is-tick");
@@ -1202,7 +1483,7 @@
       }
     }
     if (rateEl) {
-      rateEl.textContent = `+${Math.max(1, Math.round(soldCounterState.ratePerMin))}/dk`;
+      rateEl.textContent = tm("rateUnit", { n: Math.max(1, Math.round(soldCounterState.ratePerMin)) });
     }
   }
 
@@ -1267,12 +1548,12 @@
         appid: it.appid,
         hashName: it.hashName,
         name: shorten(cleanName, 26),
-        game: shorten(cleanDropText(it.game, "Steam Pazarı"), 20),
+        game: shorten(cleanDropText(it.game, tm("defaultGame")), 20),
         price: cleanDropText(it.price),
         img: resolveDropImage(it.img, it.appid),
         rarity: it.rarity || "",
         kind,
-        kindLabel: kind === "sold" ? "SATILDI" : "YENİ İLAN",
+        kindLabel: kind === "sold" ? tm("kindSold") : tm("kindListed"),
         href: `https://steamcommunity.com/market/listings/${encodeURIComponent(it.appid)}/${encodeURIComponent(it.hashName)}`
       });
     }
@@ -1293,12 +1574,12 @@
           appid: info.appid,
           hashName: info.hashName,
           name: shorten(cleanName, 26),
-          game: shorten(cleanDropText(info.game, "Steam Pazarı"), 20),
+          game: shorten(cleanDropText(info.game, tm("defaultGame")), 20),
           price: cleanDropText(info.price),
           img: resolveDropImage(info.img, info.appid),
           rarity: "",
           kind,
-          kindLabel: kind === "sold" ? "SATILDI" : "YENİ İLAN",
+          kindLabel: kind === "sold" ? tm("kindSold") : tm("kindListed"),
           href: info.href
         });
       }
@@ -1319,7 +1600,7 @@
   }
 
   async function fetchLiveDropsFromSteam() {
-    if (apiFetchInFlight || Date.now() < tickerBackoffUntil) return;
+    if (apiFetchInFlight || recentEndpointDead || Date.now() < tickerBackoffUntil) return;
     apiFetchInFlight = true;
     try {
       const { currency, country, language } = detectCurrencyContext();
@@ -1334,6 +1615,9 @@
         );
         if (res.status === 429) {
           tickerBackoffUntil = Date.now() + 65000;
+        } else if (res.status === 404 || res.status === 410) {
+          recentEndpointDead = true;
+          if (tickerPollTimer) { window.clearInterval(tickerPollTimer); tickerPollTimer = 0; }
         } else if (res.ok) {
           const data = await res.json();
           const assets = data?.assets || {};
@@ -1391,12 +1675,12 @@
               appid: appidNum,
               hashName,
               name: shorten(cleanDropText(name, hashName), 26),
-              game: shorten(cleanDropText(asset.app_name || asset.type, "Steam Pazarı"), 20),
+              game: shorten(cleanDropText(asset.app_name || asset.type, tm("defaultGame")), 20),
               price: formatCents(rawCents, sym.prefix, sym.suffix),
               img: resolveDropImage(asset.icon_url, appidNum, asset.icon_url_large),
               rarity: normalizeHexColor(asset.name_color) || "",
               kind,
-              kindLabel: kind === "sold" ? "SATILDI" : "YENİ İLAN",
+              kindLabel: kind === "sold" ? tm("kindSold") : tm("kindListed"),
               href: `https://steamcommunity.com/market/listings/${encodeURIComponent(aRef.appid)}/${encodeURIComponent(hashName)}`
             });
           }
@@ -1425,8 +1709,8 @@
     const out = [];
     for (let i = 0; i < drops.length; i++) {
       const d = drops[i];
-      const safeName = shorten(cleanDropText(d.name, d.hashName || "Öğe"), 26);
-      const safeGame = shorten(cleanDropText(d.game, "Steam Pazarı"), 20);
+      const safeName = shorten(cleanDropText(d.name, d.hashName || tm("defaultItem")), 26);
+      const safeGame = shorten(cleanDropText(d.game, tm("defaultGame")), 20);
       const safePrice = cleanDropText(d.price, "—");
       const imgUrl = resolveDropImage(d.img, d.appid);
       const fallbackUrl = d.appid ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${Number(d.appid)}/capsule_231x87.jpg` : "";
@@ -1439,7 +1723,7 @@
         `<a class="faded-mkt-drop-card"${styleAttr} href="${escapeHtml(d.href || "#")}" ` +
         `data-fm-drop-appid="${escapeHtml(d.appid)}" data-fm-drop-hash="${escapeHtml(d.hashName)}" ` +
         `data-fm-drop-name="${escapeHtml(safeName)}" data-fm-drop-game="${escapeHtml(safeGame)}" ` +
-        `data-fm-drop-img="${escapeHtml(imgUrl)}" title="${escapeHtml(safeName)} — Tıkla: Anlık Analiz / Ctrl+Tıkla: İlan Sayfası">` +
+        `data-fm-drop-img="${escapeHtml(imgUrl)}" title="${escapeHtml(tm("dropTitle", { name: safeName }))}">` +
         thumbHtml +
         `<span class="faded-mkt-drop-meta">` +
         `  <span class="faded-mkt-drop-top">` +
@@ -1488,14 +1772,14 @@
       const ticker = document.createElement("div");
       ticker.className = "faded-mkt-ticker";
       ticker.setAttribute("role", "region");
-      ticker.setAttribute("aria-label", "Anlık Satılan Öğeler ve Canlı Pazar Sayacı");
+      ticker.setAttribute("aria-label", tm("tickerAria"));
 
       ticker.innerHTML = [
         '<div class="faded-mkt-ticker-badge">',
-        '  <span class="faded-mkt-ticker-live"><span class="faded-mkt-ticker-dot"></span><span class="faded-mkt-ticker-label">CANLI SATIŞ</span></span>',
-        '  <span class="faded-mkt-ticker-counter-wrap" title="Canlı Steam Pazar satış akışı sayacı">',
+        `  <span class="faded-mkt-ticker-live"><span class="faded-mkt-ticker-dot"></span><span class="faded-mkt-ticker-label">${escapeHtml(tm("tickerLive"))}</span></span>`,
+        `  <span class="faded-mkt-ticker-counter-wrap" title="${escapeHtml(tm("tickerCounterTitle"))}">`,
         '    <strong class="faded-mkt-ticker-count" data-fm-sold-count>—</strong>',
-        '    <span class="faded-mkt-ticker-rate" data-fm-sold-rate>+24/dk</span>',
+        `    <span class="faded-mkt-ticker-rate" data-fm-sold-rate>${escapeHtml(tm("rateUnit", { n: 24 }))}</span>`,
         '  </span>',
         '</div>',
         '<div class="faded-mkt-ticker-viewport"><div class="faded-mkt-ticker-track"></div></div>'
@@ -1571,16 +1855,16 @@
     if (!soldTickTimer) scheduleSoldCounterTick();
 
     // Gently poll /market/recent after 1.6s (faster if feed is still empty on a listing page)
-    if (!tickerBootTimer) {
+    if (!tickerBootTimer && !recentEndpointDead) {
       tickerBootTimer = window.setTimeout(() => {
         tickerBootTimer = 0;
-        if (isMarketPage() && prefs.ticker === "on") fetchLiveDropsFromSteam();
+        if (isMarketPage() && prefs.ticker === "on" && !recentEndpointDead) fetchLiveDropsFromSteam();
       }, cachedDropFeed.length ? 2400 : 800);
     }
 
-    if (!tickerPollTimer) {
+    if (!tickerPollTimer && !recentEndpointDead) {
       tickerPollTimer = window.setInterval(() => {
-        if (document.hidden || !isMarketPage() || prefs.ticker === "off") return;
+        if (document.hidden || !isMarketPage() || prefs.ticker === "off" || recentEndpointDead) return;
         fetchLiveDropsFromSteam();
       }, 28000);
     }
@@ -1636,28 +1920,28 @@
     };
     const iconEl = wrap.querySelector("[data-an-icon]");
     if (iconEl) iconEl.innerHTML = "";
-    set("[data-an-name]", "İstediğiniz öğeyi yukarıdan arayıp seçin");
-    set("[data-an-game]", "Steam Topluluk Pazarı");
+    set("[data-an-name]", tm("anHeroEmpty"));
+    set("[data-an-game]", tm("communityMarket"));
     set("[data-an-ask]", "—");
-    set("[data-an-ask-sub]", "Anlık satış tabanı");
+    set("[data-an-ask-sub]", tm("anKpiAskSub"));
     set("[data-an-bid]", "—");
-    set("[data-an-bid-sub]", "Aktif alış emri");
+    set("[data-an-bid-sub]", tm("anKpiBidSub"));
     set("[data-an-spread]", "—");
-    set("[data-an-spread-sub]", "Alış / satış farkı");
+    set("[data-an-spread-sub]", tm("anKpiSpreadSub"));
     set("[data-an-net]", "—");
-    set("[data-an-net-sub]", "%15 kesinti sonrası");
+    set("[data-an-net-sub]", tm("anKpiNetSub"));
     set("[data-an-vol]", "—");
-    set("[data-an-median]", "Son 24 saat");
+    set("[data-an-median]", tm("anKpiMedianSub"));
     set("[data-an-asks-count]", "—");
     set("[data-an-bids-count]", "—");
-    set("[data-an-feed-time]", "HAZIR");
+    set("[data-an-feed-time]", tm("anFeedReady"));
 
     const asksEl = wrap.querySelector("[data-an-asks]");
     const bidsEl = wrap.querySelector("[data-an-bids]");
     const eventsEl = wrap.querySelector("[data-an-events]");
-    if (asksEl) asksEl.innerHTML = '<div class="faded-mkt-an-empty">Satış ilanlarını görmek için yukarıdan bir öğe seçin.</div>';
-    if (bidsEl) bidsEl.innerHTML = '<div class="faded-mkt-an-empty">Alım taleplerini görmek için bir öğe seçin.</div>';
-    if (eventsEl) eventsEl.innerHTML = '<div class="faded-mkt-an-empty">Canlı işlem akışı öğe seçildiğinde başlar.</div>';
+    if (asksEl) asksEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyAsks"))}</div>`;
+    if (bidsEl) bidsEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyBids"))}</div>`;
+    if (eventsEl) eventsEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyEvents"))}</div>`;
   }
 
   function syncAnalyzerHeaderDOM() {
@@ -1675,7 +1959,7 @@
     const iconEl = wrap.querySelector("[data-an-icon]");
     const openEl = wrap.querySelector("[data-an-open]");
     if (nameEl) nameEl.textContent = cur.name || cur.hashName;
-    if (gameEl) gameEl.textContent = cur.game || "Steam Pazarı";
+    if (gameEl) gameEl.textContent = cur.game || tm("defaultGame");
     if (iconEl) {
       iconEl.innerHTML = cur.img ? `<img src="${escapeHtml(cur.img)}" alt="" />` : "";
     }
@@ -1723,23 +2007,23 @@
     wrap.id = "faded-mkt-analyzer";
     wrap.className = "faded-mkt-analyzer";
     wrap.hidden = prefs.analyzer === "off";
-    wrap.setAttribute("aria-label", "Anlık Pazar Analizi");
+    wrap.setAttribute("aria-label", tm("anAria"));
 
     wrap.innerHTML = [
       '<div class="faded-mkt-an-top">',
       '  <div class="faded-mkt-an-brand">',
-      '    <span class="faded-mkt-an-live-pill" data-an-pill><span class="faded-mkt-ticker-dot"></span><span data-an-status>CANLI • 15sn</span></span>',
-      '    <h2 class="faded-mkt-an-heading">Anlık Pazar Analizi</h2>',
+      `    <span class="faded-mkt-an-live-pill" data-an-pill><span class="faded-mkt-ticker-dot"></span><span data-an-status>${escapeHtml(tm("anLive"))}</span></span>`,
+      `    <h2 class="faded-mkt-an-heading">${escapeHtml(tm("anHeading"))}</h2>`,
       "  </div>",
       '  <div class="faded-mkt-an-search-wrap">',
-      '    <input type="text" class="faded-mkt-an-search-input" data-an-search placeholder="Tüm Steam Pazarında ara veya URL yapıştır (AK-47, Rüyalar ve Kâbuslar, Rust…)" autocomplete="off" />',
-      '    <button type="button" class="faded-mkt-an-search-go" data-an-go>Ara</button>',
+      `    <input type="text" class="faded-mkt-an-search-input" data-an-search placeholder="${escapeHtml(tm("anSearchPlaceholder"))}" autocomplete="off" />`,
+      `    <button type="button" class="faded-mkt-an-search-go" data-an-go>${escapeHtml(tm("anSearchGo"))}</button>`,
       '    <div class="faded-mkt-an-suggest" data-an-suggest></div>',
       "  </div>",
       '  <div class="faded-mkt-an-actions">',
-      '    <button type="button" class="faded-mkt-an-btn" data-an-pin title="Takip Listesine Ekle / Çıkar">☆ Takibe Al</button>',
-      '    <button type="button" class="faded-mkt-an-btn" data-an-pause>Duraklat</button>',
-      '    <a class="faded-mkt-an-btn" data-an-open href="https://steamcommunity.com/market/">İlana Git ↗</a>',
+      `    <button type="button" class="faded-mkt-an-btn" data-an-pin title="${escapeHtml(tm("anPinTitle"))}">${escapeHtml(tm("anPinAdd"))}</button>`,
+      `    <button type="button" class="faded-mkt-an-btn" data-an-pause>${escapeHtml(tm("anPause"))}</button>`,
+      `    <a class="faded-mkt-an-btn" data-an-open href="https://steamcommunity.com/market/">${escapeHtml(tm("anOpen"))}</a>`,
       "  </div>",
       "</div>",
       '<div class="faded-mkt-an-chips" data-an-chips></div>',
@@ -1747,48 +2031,48 @@
       '  <div class="faded-mkt-an-hero-item">',
       '    <div class="faded-mkt-an-hero-icon" data-an-icon></div>',
       '    <div class="faded-mkt-an-hero-text">',
-      '      <div class="faded-mkt-an-hero-name" data-an-name>İstediğiniz öğeyi yukarıdan arayıp seçin</div>',
-      '      <div class="faded-mkt-an-hero-game" data-an-game>Steam Topluluk Pazarı</div>',
+      `      <div class="faded-mkt-an-hero-name" data-an-name>${escapeHtml(tm("anHeroEmpty"))}</div>`,
+      `      <div class="faded-mkt-an-hero-game" data-an-game>${escapeHtml(tm("communityMarket"))}</div>`,
       "    </div>",
       "  </div>",
       '  <div class="faded-mkt-an-kpi">',
-      '    <span class="faded-mkt-an-kpi-label">En Düşük İlan</span>',
+      `    <span class="faded-mkt-an-kpi-label">${escapeHtml(tm("anKpiAsk"))}</span>`,
       '    <span class="faded-mkt-an-kpi-val is-ask" data-an-ask>—</span>',
-      '    <span class="faded-mkt-an-kpi-sub" data-an-ask-sub>Anlık satış tabanı</span>',
+      `    <span class="faded-mkt-an-kpi-sub" data-an-ask-sub>${escapeHtml(tm("anKpiAskSub"))}</span>`,
       "  </div>",
       '  <div class="faded-mkt-an-kpi">',
-      '    <span class="faded-mkt-an-kpi-label">En Yüksek Alım</span>',
+      `    <span class="faded-mkt-an-kpi-label">${escapeHtml(tm("anKpiBid"))}</span>`,
       '    <span class="faded-mkt-an-kpi-val is-bid" data-an-bid>—</span>',
-      '    <span class="faded-mkt-an-kpi-sub" data-an-bid-sub>Aktif alış emri</span>',
+      `    <span class="faded-mkt-an-kpi-sub" data-an-bid-sub>${escapeHtml(tm("anKpiBidSub"))}</span>`,
       "  </div>",
       '  <div class="faded-mkt-an-kpi">',
-      '    <span class="faded-mkt-an-kpi-label">Makas (Spread)</span>',
+      `    <span class="faded-mkt-an-kpi-label">${escapeHtml(tm("anKpiSpread"))}</span>`,
       '    <span class="faded-mkt-an-kpi-val" data-an-spread>—</span>',
-      '    <span class="faded-mkt-an-kpi-sub" data-an-spread-sub>Alış / satış farkı</span>',
+      `    <span class="faded-mkt-an-kpi-sub" data-an-spread-sub>${escapeHtml(tm("anKpiSpreadSub"))}</span>`,
       "  </div>",
       '  <div class="faded-mkt-an-kpi">',
-      '    <span class="faded-mkt-an-kpi-label">Satıcı Net (%85)</span>',
+      `    <span class="faded-mkt-an-kpi-label">${escapeHtml(tm("anKpiNet"))}</span>`,
       '    <span class="faded-mkt-an-kpi-val" data-an-net>—</span>',
-      '    <span class="faded-mkt-an-kpi-sub" data-an-net-sub>%15 kesinti sonrası</span>',
+      `    <span class="faded-mkt-an-kpi-sub" data-an-net-sub>${escapeHtml(tm("anKpiNetSub"))}</span>`,
       "  </div>",
       '  <div class="faded-mkt-an-kpi">',
-      '    <span class="faded-mkt-an-kpi-label">24s Hacim & Medyan</span>',
+      `    <span class="faded-mkt-an-kpi-label">${escapeHtml(tm("anKpiVol"))}</span>`,
       '    <span class="faded-mkt-an-kpi-val" data-an-vol>—</span>',
-      '    <span class="faded-mkt-an-kpi-sub" data-an-median>Son 24 saat</span>',
+      `    <span class="faded-mkt-an-kpi-sub" data-an-median>${escapeHtml(tm("anKpiMedianSub"))}</span>`,
       "  </div>",
       "</div>",
       '<div class="faded-mkt-an-columns">',
       '  <div class="faded-mkt-an-col">',
-      '    <div class="faded-mkt-an-col-head"><span>Anlık İlana Koymalar (Satış)</span><span data-an-asks-count>—</span></div>',
-      '    <div class="faded-mkt-an-list" data-an-asks><div class="faded-mkt-an-empty">Satış ilanlarını görmek için yukarıdan bir öğe seçin.</div></div>',
+      `    <div class="faded-mkt-an-col-head"><span>${escapeHtml(tm("anColAsks"))}</span><span data-an-asks-count>—</span></div>`,
+      `    <div class="faded-mkt-an-list" data-an-asks><div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyAsks"))}</div></div>`,
       "  </div>",
       '  <div class="faded-mkt-an-col">',
-      '    <div class="faded-mkt-an-col-head"><span>Alım Talepleri & Derinlik</span><span data-an-bids-count>—</span></div>',
-      '    <div class="faded-mkt-an-list" data-an-bids><div class="faded-mkt-an-empty">Alım taleplerini görmek için bir öğe seçin.</div></div>',
+      `    <div class="faded-mkt-an-col-head"><span>${escapeHtml(tm("anColBids"))}</span><span data-an-bids-count>—</span></div>`,
+      `    <div class="faded-mkt-an-list" data-an-bids><div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyBids"))}</div></div>`,
       "  </div>",
       '  <div class="faded-mkt-an-col">',
-      '    <div class="faded-mkt-an-col-head"><span>Canlı İşlem Akışı (Alım & İlan)</span><span data-an-feed-time>HAZIR</span></div>',
-      '    <div class="faded-mkt-an-list" data-an-events><div class="faded-mkt-an-empty">Canlı işlem akışı öğe seçildiğinde başlar.</div></div>',
+      `    <div class="faded-mkt-an-col-head"><span>${escapeHtml(tm("anColEvents"))}</span><span data-an-feed-time>${escapeHtml(tm("anFeedReady"))}</span></div>`,
+      `    <div class="faded-mkt-an-list" data-an-events><div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyEvents"))}</div></div>`,
       "  </div>",
       "</div>"
     ].join("");
@@ -1839,12 +2123,12 @@
 
   function renderSuggestDropdown(suggestEl, items, emptyText) {
     if (!items.length) {
-      suggestEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(emptyText || "Eşleşen öğe bulunamadı.")}</div>`;
+      suggestEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(emptyText || tm("anNoMatch"))}</div>`;
       suggestEl.classList.add("is-open");
       return;
     }
     suggestEl.innerHTML = items.map((r, idx) => {
-      const sub = r.listings ? `${r.game} • ${r.listings.toLocaleString("tr-TR")} ilan` : r.game;
+      const sub = r.listings ? `${r.game} • ${tm("anSubListings", { n: formatNum(r.listings) })}` : r.game;
       return (
         `<button type="button" class="faded-mkt-an-suggest-item" data-s-idx="${idx}" ` +
         `data-s-appid="${escapeHtml(r.appid)}" data-s-hash="${escapeHtml(r.hashName)}" ` +
@@ -1891,7 +2175,7 @@
       }
 
       const seq = ++searchSeq;
-      suggestEl.innerHTML = '<div class="faded-mkt-an-empty">Tüm Steam Pazarı taranıyor…</div>';
+      suggestEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anSearching"))}</div>`;
       suggestEl.classList.add("is-open");
 
       const results = await searchAllSteamMarketItems(q);
@@ -1904,7 +2188,7 @@
         selectAnalyzerItem(results[0]);
         return;
       }
-      renderSuggestDropdown(suggestEl, results, "Eşleşen pazar öğesi bulunamadı. Farklı bir kelime veya ilan URL'si deneyin.");
+      renderSuggestDropdown(suggestEl, results, tm("anNoMatchHint"));
     }
 
     searchInp.addEventListener("input", () => {
@@ -1952,7 +2236,7 @@
       const appid = Number(btn.getAttribute("data-s-appid") || 730);
       const hashName = btn.getAttribute("data-s-hash") || "";
       const name = btn.getAttribute("data-s-name") || hashName;
-      const game = btn.getAttribute("data-s-game") || "Steam Pazarı";
+      const game = btn.getAttribute("data-s-game") || tm("defaultGame");
       const img = btn.getAttribute("data-s-img") || "";
       const price = btn.getAttribute("data-s-price") || "";
       suggestEl.classList.remove("is-open");
@@ -1971,10 +2255,10 @@
 
     pauseBtn.addEventListener("click", () => {
       analyzerState.paused = !analyzerState.paused;
-      pauseBtn.textContent = analyzerState.paused ? "Devam Et" : "Duraklat";
+      pauseBtn.textContent = analyzerState.paused ? tm("anResume") : tm("anPause");
       pauseBtn.classList.toggle("is-active", analyzerState.paused);
       pillEl.classList.toggle("is-paused", analyzerState.paused);
-      statusEl.textContent = analyzerState.paused ? "DURAKLATILDI" : "CANLI • 15sn";
+      statusEl.textContent = analyzerState.paused ? tm("anPaused") : tm("anLive");
       if (!analyzerState.paused && analyzerState.currentItem) {
         pollAnalyzerItem(false);
       }
@@ -1995,7 +2279,7 @@
       const appid = Number(chip.getAttribute("data-c-appid") || 730);
       const hashName = chip.getAttribute("data-c-hash") || "";
       const name = chip.getAttribute("data-c-name") || hashName;
-      const game = chip.getAttribute("data-c-game") || "Steam Pazarı";
+      const game = chip.getAttribute("data-c-game") || tm("defaultGame");
       const img = chip.getAttribute("data-c-img") || "";
       if (hashName) selectAnalyzerItem({ appid, hashName, name, game, img });
     });
@@ -2015,7 +2299,7 @@
         appid: Number(item.appid) || 730,
         hashName: item.hashName,
         name: shorten(item.name || item.hashName, 36),
-        game: item.game || "Steam Pazarı",
+        game: item.game || tm("defaultGame"),
         img: item.img || "",
         price: item.price || ""
       });
@@ -2035,12 +2319,12 @@
     if (!pinBtn) return;
     if (!analyzerState.currentItem) {
       pinBtn.classList.remove("is-active");
-      pinBtn.textContent = "☆ Takibe Al";
+      pinBtn.textContent = tm("anPinAdd");
       return;
     }
     const watched = isWatched(analyzerState.currentItem.appid, analyzerState.currentItem.hashName);
     pinBtn.classList.toggle("is-active", watched);
-    pinBtn.textContent = watched ? "★ Takipte" : "☆ Takibe Al";
+    pinBtn.textContent = watched ? tm("anPinActive") : tm("anPinAdd");
   }
 
   // Strictly user-followed watchlist items ONLY — zero random or feed items
@@ -2050,8 +2334,8 @@
 
     if (!watchlist.length) {
       chipsBox.innerHTML =
-        '<span class="faded-mkt-an-chip-label">Hızlı Seçim:</span>' +
-        '<span class="faded-mkt-an-chip-empty">Henüz takip edilen öğe yok — yukarıdan arayıp ★ Takibe Al ile sabitleyebilirsiniz.</span>';
+        `<span class="faded-mkt-an-chip-label">${escapeHtml(tm("anQuickLabel"))}</span>` +
+        `<span class="faded-mkt-an-chip-empty">${escapeHtml(tm("anQuickEmpty"))}</span>`;
       return;
     }
 
@@ -2067,7 +2351,7 @@
       );
     }).join("");
 
-    chipsBox.innerHTML = `<span class="faded-mkt-an-chip-label">Hızlı Seçim:</span>${chipsHtml}`;
+    chipsBox.innerHTML = `<span class="faded-mkt-an-chip-label">${escapeHtml(tm("anQuickLabel"))}</span>${chipsHtml}`;
   }
 
   function findMetaInSsrObject(node, meta, depth = 0) {
@@ -2156,7 +2440,7 @@
       appid: Number(item.appid) || 730,
       hashName: item.hashName,
       name: item.name || item.hashName,
-      game: item.game || "Steam Pazarı",
+      game: item.game || tm("defaultGame"),
       img: item.img || "",
       price: item.price || ""
     };
@@ -2173,9 +2457,9 @@
       const asksEl = wrap.querySelector("[data-an-asks]");
       const bidsEl = wrap.querySelector("[data-an-bids]");
       const eventsEl = wrap.querySelector("[data-an-events]");
-      if (asksEl) asksEl.innerHTML = '<div class="faded-mkt-an-empty">Satış ilanları yükleniyor…</div>';
-      if (bidsEl) bidsEl.innerHTML = '<div class="faded-mkt-an-empty">Alım emirleri yükleniyor…</div>';
-      if (eventsEl) eventsEl.innerHTML = '<div class="faded-mkt-an-empty">Canlı işlem akışı bağlanıyor…</div>';
+      if (asksEl) asksEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anLoadingAsks"))}</div>`;
+      if (bidsEl) bidsEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anLoadingBids"))}</div>`;
+      if (eventsEl) eventsEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anLoadingEvents"))}</div>`;
     }
 
     syncAnalyzerHeaderDOM();
@@ -2198,7 +2482,7 @@
         analyzerState.seenActivitySigs.delete(first);
       }
     }
-    const label = kind === "sold" ? "SATIN ALINDI" : (kind === "bid" ? "ALIM TALEBİ" : "YENİ İLAN");
+    const label = kind === "sold" ? tm("kindPurchased") : (kind === "bid" ? tm("kindBid") : tm("kindListed"));
     analyzerState.events.unshift({
       kind,
       label,
@@ -2286,18 +2570,18 @@
         const priceText = entry.price || "";
         const persona = entry.persona_buyer || entry.persona_seller || "";
         let kind = "listed";
-        let detail = "Yeni satış ilanı";
+        let detail = tm("evNewListing");
         if (typeStr.includes("BUYORDER") && !typeStr.includes("CANCEL")) {
           kind = "bid";
-          detail = persona ? `${persona} alım emri verdi` : "Yeni alım talebi";
+          detail = persona ? tm("evBidBy", { user: persona }) : tm("evNewBid");
         } else if (typeStr.includes("PURCHASE") || typeStr.includes("SOLD") || entry.persona_buyer) {
           kind = "sold";
-          detail = persona ? `${persona} satın aldı` : "Anlık satın alım";
+          detail = persona ? tm("evBoughtBy", { user: persona }) : tm("evInstantBuy");
         } else if (typeStr.includes("CANCEL")) {
           continue;
         } else {
           kind = "listed";
-          detail = persona ? `${persona} ilana koydu` : "Yeni satış ilanı";
+          detail = persona ? tm("evListedBy", { user: persona }) : tm("evNewListing");
         }
         const sig = `obj|${typeStr}|${priceText}|${persona}|${tsBase}|${i}`;
         const before = analyzerState.events.length;
@@ -2350,7 +2634,7 @@
       if (meta) {
         if (!cur.img && meta.icon) cur.img = meta.icon;
         if (meta.name && cur.name === cur.hashName) cur.name = meta.name;
-        if (meta.game && (!cur.game || cur.game === "Steam Pazarı")) cur.game = meta.game;
+        if (meta.game && (!cur.game || cur.game === tm("defaultGame") || cur.game === "Steam Pazarı")) cur.game = meta.game;
         syncAnalyzerHeaderDOM();
       }
 
@@ -2466,11 +2750,11 @@
     if (!isInitial && analyzerState.prevListings.size > 0 && currListingMap.size > 0) {
       analyzerState.prevListings.forEach((oldPrice, oldId) => {
         if (!currListingMap.has(oldId)) {
-          pushAnalyzerEvent("sold", oldPrice, "İlan satın alındı");
+          pushAnalyzerEvent("sold", oldPrice, tm("evListingSold"));
         }
       });
       asks.forEach((a) => {
-        if (a.isNew) pushAnalyzerEvent("listed", a.priceText, "Yeni satış ilanı eklendi");
+        if (a.isNew) pushAnalyzerEvent("listed", a.priceText, tm("evNewListingAdded"));
       });
     }
     if (currListingMap.size > 0) analyzerState.prevListings = currListingMap;
@@ -2552,19 +2836,19 @@
     // Diff-based commodity alerts if order-book changed between polls
     if (!isInitial && currListingMap.size === 0 && lowestAskCents > 0) {
       if (analyzerState.prevFloorCents && lowestAskCents > analyzerState.prevFloorCents) {
-        pushAnalyzerEvent("sold", formatCents(analyzerState.prevFloorCents, sym.prefix, sym.suffix), "Taban kademe satın alındı");
+        pushAnalyzerEvent("sold", formatCents(analyzerState.prevFloorCents, sym.prefix, sym.suffix), tm("evFloorSold"));
       } else if (analyzerState.prevFloorCents && lowestAskCents < analyzerState.prevFloorCents) {
-        pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), "Daha düşük fiyattan yeni ilan");
+        pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), tm("evLowerAsk"));
       } else if (floorQty !== null && analyzerState.prevFloorQty !== null && floorQty !== analyzerState.prevFloorQty) {
         const diff = floorQty - analyzerState.prevFloorQty;
         if (diff < 0) {
-          pushAnalyzerEvent("sold", formatCents(lowestAskCents, sym.prefix, sym.suffix), `${Math.abs(diff)} adet satın alındı`);
+          pushAnalyzerEvent("sold", formatCents(lowestAskCents, sym.prefix, sym.suffix), tm("evQtySold", { n: Math.abs(diff) }));
         } else if (diff > 0) {
-          pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), `${diff} yeni ilan koyuldu`);
+          pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), tm("evQtyListed", { n: diff }));
         }
       }
       if (analyzerState.prevBidCents && highestBidCents > analyzerState.prevBidCents) {
-        pushAnalyzerEvent("bid", formatCents(highestBidCents, sym.prefix, sym.suffix), "Yeni yüksek alım talebi");
+        pushAnalyzerEvent("bid", formatCents(highestBidCents, sym.prefix, sym.suffix), tm("evHigherBid"));
       }
     }
     analyzerState.prevFloorCents = lowestAskCents || analyzerState.prevFloorCents;
@@ -2580,7 +2864,7 @@
         pushAnalyzerEvent(
           "sold",
           formatCents(cents, sym.prefix, sym.suffix),
-          `${volStr || "1"} adet satıldı`,
+          tm("evQtySold", { n: volStr || "1" }),
           formatCompactHistoryDate(dateStr)
         );
       }
@@ -2589,15 +2873,15 @@
     // Guaranteed snapshot event if still empty
     if (isInitial && analyzerState.events.length === 0) {
       if (lowestAskCents > 0) {
-        pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), "En düşük aktif satış ilanı");
+        pushAnalyzerEvent("listed", formatCents(lowestAskCents, sym.prefix, sym.suffix), tm("evLowestAsk"));
       } else if (overviewData?.lowest_price) {
-        pushAnalyzerEvent("listed", overviewData.lowest_price, "En düşük aktif satış ilanı");
+        pushAnalyzerEvent("listed", overviewData.lowest_price, tm("evLowestAsk"));
       }
       if (highestBidCents > 0) {
-        pushAnalyzerEvent("bid", formatCents(highestBidCents, sym.prefix, sym.suffix), "Aktif anlık alım talebi");
+        pushAnalyzerEvent("bid", formatCents(highestBidCents, sym.prefix, sym.suffix), tm("evActiveBid"));
       }
       if (overviewData?.median_price) {
-        pushAnalyzerEvent("sold", overviewData.median_price, `24s gerçekleşen medyan (${overviewData.volume || "aktif"})`);
+        pushAnalyzerEvent("sold", overviewData.median_price, tm("evMedian24", { vol: overviewData.volume || tm("evActiveFallback") }));
       }
     }
 
@@ -2612,14 +2896,14 @@
     const totalSellCount = Number(listingData?.total_count || (sellGraph.length > 0 ? sellGraph[sellGraph.length - 1][1] : 0));
     wrap.querySelector("[data-an-ask]").textContent = askText;
     wrap.querySelector("[data-an-ask-sub]").textContent = totalSellCount > 0
-      ? `${totalSellCount.toLocaleString("tr-TR")} toplam ilan`
-      : "Anlık satış tabanı";
+      ? tm("anKpiAskTotal", { n: formatNum(totalSellCount) })
+      : tm("anKpiAskSub");
 
     wrap.querySelector("[data-an-bid]").textContent = bidText;
     const totalBidCount = bidLevels.length > 0 ? bidLevels[bidLevels.length - 1].cumQty : 0;
     wrap.querySelector("[data-an-bid-sub]").textContent = totalBidCount > 0
-      ? `${totalBidCount.toLocaleString("tr-TR")}+ bekleyen talep`
-      : "Emir defteri";
+      ? tm("anKpiBidTotal", { n: formatNum(totalBidCount) })
+      : tm("anOrderBook");
 
     const effAsk = lowestAskCents > 0 ? lowestAskCents / 100 : parseNumericPrice(askText);
     const effBid = highestBidCents > 0 ? highestBidCents / 100 : NaN;
@@ -2628,16 +2912,16 @@
       const diff = Math.max(0, effAsk - effBid);
       const pct = (diff / effAsk) * 100;
       wrap.querySelector("[data-an-spread]").textContent = formatCents(Math.round(diff * 100), sym.prefix, sym.suffix);
-      wrap.querySelector("[data-an-spread-sub]").textContent = `%${pct.toFixed(1)} makas oranı`;
+      wrap.querySelector("[data-an-spread-sub]").textContent = tm("anKpiSpreadPct", { pct: pct.toFixed(1) });
     } else {
       wrap.querySelector("[data-an-spread]").textContent = "—";
-      wrap.querySelector("[data-an-spread-sub]").textContent = "Alış / satış farkı";
+      wrap.querySelector("[data-an-spread-sub]").textContent = tm("anKpiSpreadSub");
     }
 
     if (Number.isFinite(effAsk) && effAsk > 0) {
       const net = calcFromBuyer(effAsk);
       wrap.querySelector("[data-an-net]").textContent = formatCents(Math.round(net.seller * 100), sym.prefix, sym.suffix);
-      wrap.querySelector("[data-an-net-sub]").textContent = `Kesinti: ${formatCents(Math.round((net.steamFee + net.gameFee) * 100), sym.prefix, sym.suffix)}`;
+      wrap.querySelector("[data-an-net-sub]").textContent = tm("anFeeSub", { fee: formatCents(Math.round((net.steamFee + net.gameFee) * 100), sym.prefix, sym.suffix) });
       const wItem = watchlist.find(w => Number(w.appid) === Number(cur.appid) && w.hashName === cur.hashName);
       if (wItem && wItem.price !== askText) {
         wItem.price = askText;
@@ -2648,22 +2932,22 @@
       wrap.querySelector("[data-an-net]").textContent = "—";
     }
 
-    wrap.querySelector("[data-an-vol]").textContent = overviewData?.volume ? `${overviewData.volume} adet` : "—";
+    wrap.querySelector("[data-an-vol]").textContent = overviewData?.volume ? tm("anKpiVolUnit", { n: overviewData.volume }) : "—";
     wrap.querySelector("[data-an-median]").textContent = overviewData?.median_price
-      ? `Medyan: ${overviewData.median_price}`
-      : "Son 24 saat";
+      ? tm("anMedianVal", { val: overviewData.median_price })
+      : tm("anKpiMedianSub");
 
     // Column 1: Live Asks
     const asksEl = wrap.querySelector("[data-an-asks]");
     const asksCountEl = wrap.querySelector("[data-an-asks-count]");
-    asksCountEl.textContent = asks.length ? `${asks.length} kademe` : "—";
+    asksCountEl.textContent = asks.length ? tm("anLevels", { n: asks.length }) : "—";
     if (asks.length > 0) {
       const maxAskQty = Math.max(...asks.map(a => a.qty), 1);
       const baseCents = asks[0].cents;
       asksEl.innerHTML = asks.slice(0, 10).map((a) => {
         const diffPct = baseCents > 0 ? ((a.cents - baseCents) / baseCents) * 100 : 0;
-        const diffLabel = diffPct <= 0.05 ? "TABAN" : `+%${diffPct.toFixed(1)}`;
-        const qtyLabel = a.qty > 1 ? `${a.qty.toLocaleString("tr-TR")} ilan` : (a.netText ? `Net: ${a.netText}` : "1 ilan");
+        const diffLabel = diffPct <= 0.05 ? tm("anFloor") : `+${diffPct.toFixed(1)}%`;
+        const qtyLabel = a.qty > 1 ? tm("anSubListings", { n: formatNum(a.qty) }) : (a.netText ? `Net: ${a.netText}` : tm("anQtyOne"));
         const depthPct = Math.min(100, Math.round((a.qty / maxAskQty) * 100));
         return (
           `<div class="faded-mkt-an-row${a.isNew ? " is-new" : ""}">` +
@@ -2674,7 +2958,7 @@
         );
       }).join("");
     } else {
-      asksEl.innerHTML = '<div class="faded-mkt-an-empty">Bu öğe için aktif satış kademesi alınamadı.</div>';
+      asksEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyAsksFail"))}</div>`;
     }
 
     // Column 2: Buy Orders Depth
@@ -2682,20 +2966,20 @@
     const bidsCountEl = wrap.querySelector("[data-an-bids-count]");
     if (bidLevels.length > 0) {
       const maxCum = Math.max(...bidLevels.map(l => l.cumQty), 1);
-      bidsCountEl.textContent = `${bidLevels.length} kademe`;
+      bidsCountEl.textContent = tm("anLevels", { n: bidLevels.length });
       bidsEl.innerHTML = bidLevels.map((l) => {
         const depth = Math.min(100, Math.round((l.cumQty / maxCum) * 100));
         return (
           `<div class="faded-mkt-an-row">` +
           `<span class="faded-mkt-an-depth-bar" style="--depth:${depth}%"></span>` +
           `<span class="faded-mkt-an-price" style="color:var(--fm-buy)">${escapeHtml(l.priceText)}</span>` +
-          `<span class="faded-mkt-an-dim">${escapeHtml(l.qty.toLocaleString("tr-TR"))} talep (∑ ${escapeHtml(l.cumQty.toLocaleString("tr-TR"))})</span>` +
+          `<span class="faded-mkt-an-dim">${escapeHtml(tm("anDemand", { n: formatNum(l.qty), cum: formatNum(l.cumQty) }))}</span>` +
           `</div>`
         );
       }).join("");
     } else {
       bidsCountEl.textContent = "—";
-      bidsEl.innerHTML = '<div class="faded-mkt-an-empty">Bu öğe için aktif alım emri bulunamadı.</div>';
+      bidsEl.innerHTML = `<div class="faded-mkt-an-empty">${escapeHtml(tm("anEmptyBidsFail"))}</div>`;
     }
 
     // Column 3: Live Events Stream
@@ -2770,7 +3054,7 @@
       const askNodes = document.querySelectorAll("#market_commodity_forsale .market_commodity_orders_header_promote, .market_listing_price_with_fee");
       const price = (askNodes[1] || askNodes[0])?.textContent?.trim() || "";
       const img = document.querySelector(".market_listing_largeimage img, #CommunityTemplate img[src*='economy/image']")?.src || "";
-      return { appid: parsed.appid, hashName: parsed.hashName, name: title, game: "Steam Pazarı", price, img };
+      return { appid: parsed.appid, hashName: parsed.hashName, name: title, game: tm("defaultGame"), price, img };
     }
     if (analyzerState.currentItem) {
       const askTxt = document.querySelector("#faded-mkt-analyzer [data-an-ask]")?.textContent || "";
@@ -2783,14 +3067,14 @@
     const box = panelEl?.querySelector("[data-fm-watchlist]");
     if (!box) return;
     if (!watchlist.length) {
-      box.innerHTML = '<div class="faded-mkt-an-empty" style="padding:6px">Takip listeniz boş. Yukarıdan herhangi bir öğe arayıp ekleyin.</div>';
+      box.innerHTML = `<div class="faded-mkt-an-empty" style="padding:6px">${escapeHtml(tm("watchEmpty"))}</div>`;
       return;
     }
     box.innerHTML = watchlist.map((w, idx) => (
       `<div class="faded-mkt-watch-item">` +
-      `  <button type="button" class="faded-mkt-watch-btn" data-fm-watch-idx="${idx}" title="Tıkla: Analiz Et / İlana Git">${escapeHtml(shorten(w.name || w.hashName, 26))}</button>` +
-      `  <span class="faded-mkt-watch-price">${escapeHtml(w.price || "İzle")}</span>` +
-      `  <button type="button" class="faded-mkt-watch-del" data-fm-watch-del="${idx}" title="Kaldır">×</button>` +
+      `  <button type="button" class="faded-mkt-watch-btn" data-fm-watch-idx="${idx}" title="${escapeHtml(tm("watchRowTitle"))}">${escapeHtml(shorten(w.name || w.hashName, 26))}</button>` +
+      `  <span class="faded-mkt-watch-price">${escapeHtml(w.price || tm("watchFallback"))}</span>` +
+      `  <button type="button" class="faded-mkt-watch-del" data-fm-watch-del="${idx}" title="${escapeHtml(tm("watchDelTitle"))}">×</button>` +
       `</div>`
     )).join("");
   }
@@ -2810,61 +3094,61 @@
     const orb = document.createElement("button");
     orb.type = "button";
     orb.className = "faded-mkt-orb";
-    orb.setAttribute("aria-label", "Faded Trader Araçları");
+    orb.setAttribute("aria-label", tm("toolsAria"));
     orb.setAttribute("aria-expanded", "false");
-    orb.title = "Faded Trader Araçları — Takip Listesi & Al-Sat Hesaplayıcı";
+    orb.title = tm("toolsTitle");
     orb.innerHTML = '<span class="faded-mkt-orb-core" aria-hidden="true"></span>';
 
     const panel = document.createElement("div");
     panel.className = "faded-mkt-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Faded Trader Araçları");
+    panel.setAttribute("aria-label", tm("toolsAria"));
     panel.setAttribute("aria-hidden", "true");
 
     panel.innerHTML = [
       '<div class="faded-mkt-panel-head">',
       '  <span class="faded-mkt-panel-title">FADED TRADER TOOLS</span>',
-      '  <span class="faded-mkt-kbd-hint"><kbd>/</kbd> Hızlı Ara</span>',
+      `  <span class="faded-mkt-kbd-hint"><kbd>/</kbd> ${escapeHtml(tm("toolsKbd"))}</span>`,
       "</div>",
       '<div class="faded-mkt-panel-section">',
-      '  <div class="faded-mkt-panel-sec-head"><span class="faded-mkt-panel-sec-title">Hızlı Aşınma & Nadirlik Filtresi</span></div>',
+      `  <div class="faded-mkt-panel-sec-head"><span class="faded-mkt-panel-sec-title">${escapeHtml(tm("toolsWearTitle"))}</span></div>`,
       '  <div class="faded-mkt-wear-grid">',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Factory New" title="Fabrikadan Yeni Çıkmış">FN</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Minimal Wear" title="Az Aşınmış">MW</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Field-Tested" title="Görevde Kullanılmış">FT</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Battle-Scarred" title="Savaş Görmüş">BS</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="StatTrak" title="StatTrak™ Öğeler">ST™</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Souvenir" title="Hatıra Öğeler">Hatıra</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Case" title="Kasalar">Kasa</button>',
-      '    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Knife" title="Bıçaklar">Bıçak</button>',
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Factory New" title="${escapeHtml(tm("wearFN"))}">FN</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Minimal Wear" title="${escapeHtml(tm("wearMW"))}">MW</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Field-Tested" title="${escapeHtml(tm("wearFT"))}">FT</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Battle-Scarred" title="${escapeHtml(tm("wearBS"))}">BS</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="StatTrak" title="${escapeHtml(tm("wearST"))}">ST™</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Souvenir" title="${escapeHtml(tm("wearSouvenirTitle"))}">${escapeHtml(tm("wearSouvenir"))}</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Case" title="${escapeHtml(tm("wearCaseTitle"))}">${escapeHtml(tm("wearCase"))}</button>`,
+      `    <button type="button" class="faded-mkt-wear-chip" data-fm-wear="Knife" title="${escapeHtml(tm("wearKnifeTitle"))}">${escapeHtml(tm("wearKnife"))}</button>`,
       "  </div>",
       "</div>",
       '<div class="faded-mkt-panel-section">',
       '  <div class="faded-mkt-panel-sec-head">',
-      '    <span class="faded-mkt-panel-sec-title">Takip Listem (Tüm Steam Pazarı)</span>',
-      '    <button type="button" class="faded-mkt-pin-add" data-fm-pin-current>+ Bu Öğeyi Ekle</button>',
+      `    <span class="faded-mkt-panel-sec-title">${escapeHtml(tm("toolsWatchTitle"))}</span>`,
+      `    <button type="button" class="faded-mkt-pin-add" data-fm-pin-current>${escapeHtml(tm("toolsPinCurrent"))}</button>`,
       "  </div>",
       '  <div class="faded-mkt-watch-add-wrap">',
-      '    <input type="text" class="faded-mkt-watch-search" data-fm-watch-search placeholder="Herhangi bir öğe ara veya ilan URL yapıştır…" autocomplete="off" />',
+      `    <input type="text" class="faded-mkt-watch-search" data-fm-watch-search placeholder="${escapeHtml(tm("toolsWatchPlaceholder"))}" autocomplete="off" />`,
       '    <div class="faded-mkt-watch-suggest" data-fm-watch-suggest></div>',
       "  </div>",
       '  <div class="faded-mkt-watch-list" data-fm-watchlist></div>',
       "</div>",
       '<div class="faded-mkt-panel-row">',
-      '  <span class="faded-mkt-panel-label">Canlı Satış Barı (Üst)</span>',
-      '  <button type="button" class="faded-mkt-panel-toggle" data-fm-ticker>Kapalı</button>',
+      `  <span class="faded-mkt-panel-label">${escapeHtml(tm("toolsTickerLabel"))}</span>`,
+      `  <button type="button" class="faded-mkt-panel-toggle" data-fm-ticker>${escapeHtml(tm("toggleOff"))}</button>`,
       "</div>",
       '<div class="faded-mkt-panel-row">',
-      '  <span class="faded-mkt-panel-label">Anlık Analiz Terminali</span>',
-      '  <button type="button" class="faded-mkt-panel-toggle" data-fm-analyzer>Kapalı</button>',
+      `  <span class="faded-mkt-panel-label">${escapeHtml(tm("toolsAnalyzerLabel"))}</span>`,
+      `  <button type="button" class="faded-mkt-panel-toggle" data-fm-analyzer>${escapeHtml(tm("toggleOff"))}</button>`,
       "</div>",
       '<div class="faded-mkt-panel-row">',
-      '  <span class="faded-mkt-panel-label">Kompakt Görünüm</span>',
-      '  <button type="button" class="faded-mkt-panel-toggle" data-fm-compact>Kapalı</button>',
+      `  <span class="faded-mkt-panel-label">${escapeHtml(tm("toolsCompactLabel"))}</span>`,
+      `  <button type="button" class="faded-mkt-panel-toggle" data-fm-compact>${escapeHtml(tm("toggleOff"))}</button>`,
       "</div>",
       '<div class="faded-mkt-calc-box">',
-      '  <div class="faded-mkt-calc-title">Al-Sat Net Kâr & Komisyon (%15)</div>',
-      '  <div class="faded-mkt-calc-presets" role="group" aria-label="Hızlı Fiyat">',
+      `  <div class="faded-mkt-calc-title">${escapeHtml(tm("calcTitle"))}</div>`,
+      `  <div class="faded-mkt-calc-presets" role="group" aria-label="${escapeHtml(tm("calcPresetsAria"))}">`,
       '    <button type="button" class="faded-mkt-preset-chip" data-fm-preset="10">10</button>',
       '    <button type="button" class="faded-mkt-preset-chip" data-fm-preset="50">50</button>',
       '    <button type="button" class="faded-mkt-preset-chip" data-fm-preset="100">100</button>',
@@ -2872,26 +3156,26 @@
       "  </div>",
       '  <div class="faded-mkt-calc-grid-2">',
       '    <div class="faded-mkt-calc-field">',
-      '      <label for="fm-buyer-input">Satış Fiyatı</label>',
+      `      <label for="fm-buyer-input">${escapeHtml(tm("calcBuyer"))}</label>`,
       '      <input id="fm-buyer-input" class="faded-mkt-calc-input" type="number" min="0" step="0.01" value="100.00" />',
       "    </div>",
       '    <div class="faded-mkt-calc-field">',
-      '      <label for="fm-seller-input">Eline Geçen</label>',
+      `      <label for="fm-seller-input">${escapeHtml(tm("calcSeller"))}</label>`,
       '      <input id="fm-seller-input" class="faded-mkt-calc-input" type="number" min="0" step="0.01" value="86.96" />',
       "    </div>",
       '    <div class="faded-mkt-calc-field">',
-      '      <label for="fm-cost-input">Alış Maliyeti</label>',
+      `      <label for="fm-cost-input">${escapeHtml(tm("calcCost"))}</label>`,
       '      <input id="fm-cost-input" class="faded-mkt-calc-input" type="number" min="0" step="0.01" placeholder="80.00" />',
       "    </div>",
       '    <div class="faded-mkt-calc-field">',
-      '      <label for="fm-qty-input">Adet (×)</label>',
+      `      <label for="fm-qty-input">${escapeHtml(tm("calcQty"))}</label>`,
       '      <input id="fm-qty-input" class="faded-mkt-calc-input" type="number" min="1" step="1" value="1" />',
       "    </div>",
       "  </div>",
       '  <div class="faded-mkt-calc-result">',
-      '    <div class="faded-mkt-calc-result-row"><span>Steam (%5) + Oyun (%10)</span><strong data-fm-total-fee>13.04</strong></div>',
-      '    <div class="faded-mkt-calc-result-row"><span>Başabaş Satış Hedefi</span><strong data-fm-breakeven>115.00</strong></div>',
-      '    <div class="faded-mkt-calc-result-row faded-mkt-calc-total"><span>Toplam Net / Kâr</span><strong data-fm-profit>86.96</strong></div>',
+      '    <div class="faded-mkt-calc-result-row"><span>Steam (5%) + Game (10%)</span><strong data-fm-total-fee>13.04</strong></div>',
+      `    <div class="faded-mkt-calc-result-row"><span>${escapeHtml(tm("calcBreakeven"))}</span><strong data-fm-breakeven>115.00</strong></div>`,
+      `    <div class="faded-mkt-calc-result-row faded-mkt-calc-total"><span>${escapeHtml(tm("calcProfit"))}</span><strong data-fm-profit>86.96</strong></div>`,
       "  </div>",
       "</div>"
     ].join("");
@@ -2934,7 +3218,7 @@
       }
 
       const seq = ++watchSearchSeq;
-      watchSuggestEl.innerHTML = '<div class="faded-mkt-an-empty" style="padding:8px">Aranıyor…</div>';
+      watchSuggestEl.innerHTML = `<div class="faded-mkt-an-empty" style="padding:8px">${escapeHtml(tm("watchSearching"))}</div>`;
       watchSuggestEl.classList.add("is-open");
 
       const items = await searchAllSteamMarketItems(q);
@@ -2948,7 +3232,7 @@
         if (isMarketHomePage() && prefs.analyzer !== "off") selectAnalyzerItem(items[0]);
         return;
       }
-      renderSuggestDropdown(watchSuggestEl, items, "Öğe bulunamadı.");
+      renderSuggestDropdown(watchSuggestEl, items, tm("watchNoMatch"));
     }
 
     watchSearchInp.addEventListener("input", () => {
@@ -2980,7 +3264,7 @@
         appid: Number(btn.getAttribute("data-s-appid") || 730),
         hashName: btn.getAttribute("data-s-hash") || "",
         name: btn.getAttribute("data-s-name") || "",
-        game: btn.getAttribute("data-s-game") || "Steam Pazarı",
+        game: btn.getAttribute("data-s-game") || tm("defaultGame"),
         img: btn.getAttribute("data-s-img") || "",
         price: btn.getAttribute("data-s-price") || ""
       };
@@ -3037,15 +3321,15 @@
     function syncState() {
       const tickerOn = prefs.ticker !== "off";
       tickerBtn.classList.toggle("is-active", tickerOn);
-      tickerBtn.textContent = tickerOn ? "Açık" : "Kapalı";
+      tickerBtn.textContent = tickerOn ? tm("toggleOn") : tm("toggleOff");
 
       const anOn = prefs.analyzer !== "off";
       analyzerBtn.classList.toggle("is-active", anOn);
-      analyzerBtn.textContent = anOn ? "Açık" : "Kapalı";
+      analyzerBtn.textContent = anOn ? tm("toggleOn") : tm("toggleOff");
 
       const compactOn = Boolean(prefs.compact);
       compactBtn.classList.toggle("is-active", compactOn);
-      compactBtn.textContent = compactOn ? "Açık" : "Kapalı";
+      compactBtn.textContent = compactOn ? tm("toggleOn") : tm("toggleOff");
     }
 
     syncState();
@@ -3077,8 +3361,8 @@
           renderPanelWatchlist();
           refreshAnalyzerQuickChips();
           syncPinButtonState();
-          btn.textContent = "✓ Eklendi";
-          window.setTimeout(() => { btn.textContent = "+ Bu Öğeyi Ekle"; }, 1400);
+          btn.textContent = tm("toolsAdded");
+          window.setTimeout(() => { btn.textContent = tm("toolsPinCurrent"); }, 1400);
         } else {
           watchSearchInp.focus();
         }
@@ -3366,9 +3650,9 @@
       if (isMarketMultiBuyPage()) return;
       if (prefs.ticker === "on") {
         if (!soldTickTimer) scheduleSoldCounterTick();
-        if (!tickerPollTimer) {
+        if (!tickerPollTimer && !recentEndpointDead) {
           tickerPollTimer = window.setInterval(() => {
-            if (document.hidden || !isMarketPage() || prefs.ticker === "off") return;
+            if (document.hidden || !isMarketPage() || prefs.ticker === "off" || recentEndpointDead) return;
             fetchLiveDropsFromSteam();
           }, 28000);
         }
@@ -3488,6 +3772,20 @@
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+  const FALLBACK_TM_V8 = {
+    casePriceLabel: "Price",
+    casePriceTitle: "Cheapest market price: {price}{wear} · FN: {fnPrice}",
+    caseCheapestLabel: "From"
+  };
+  const tm = (key, vars) => {
+    try {
+      if (typeof window.__fadedMarketTm === "function") return window.__fadedMarketTm(key, vars);
+    } catch {}
+    const raw = FALLBACK_TM_V8[key] ?? key;
+    if (!vars) return raw;
+    return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ""));
+  };
+
   // Bright, readable CS2 rarity palette tuned for dark Faded surfaces
   const BRIGHT_RARITY = {
     "4b69ff": "#6382ff", // Mil-Spec / Askeri Sinif (Mavi)
@@ -3589,7 +3887,7 @@
     let best = null;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      if (n.closest && n.closest(".faded-case-price-row, [data-faded-case-hide='1']")) continue;
+      if (n.closest && n.closest(".faded-case-price-row, [data-faded-case-hide='1'], .fd-mc-root, [data-fd-mc-root]")) continue;
       const t = (n.textContent || "").replace(/\s+/g, " ").trim();
       if (!t || t.length > 76 || !re.test(t)) continue;
       if (!best || best.contains(n)) best = n;
@@ -3712,6 +4010,13 @@
     return null;
   }
 
+  const capMap = (map, max) => {
+    while (map.size > max) {
+      const first = map.keys().next().value;
+      if (first === undefined) break;
+      map.delete(first);
+    }
+  };
   const routeCaseSsrCache = new Map();
 
   // Parse Steam React #valve-ssr-data, window.SSR.renderContext, cached route SSR, and legacy window.g_rgAssets
@@ -3760,24 +4065,43 @@
     return out;
   }
 
-  // 30-minute localStorage price cache (avoids repeat requests & HTTP 429)
+  // Stale-while-revalidate localStorage price cache (fresh 60 min, stale display 24 h)
   const PRICE_CACHE_KEY = "faded_case_prices_v4";
-  const PRICE_TTL = 30 * 60 * 1000;
+  const PRICE_FRESH_TTL = 60 * 60 * 1000;
+  const PRICE_STALE_TTL = 24 * 60 * 60 * 1000;
+  let saveCacheTimer = 0;
+  let pendingCacheRef = null;
   function loadPriceCache() {
     try {
       const obj = JSON.parse(localStorage.getItem(PRICE_CACHE_KEY) || "{}");
       const now = Date.now(), clean = {};
       for (const [k, v] of Object.entries(obj)) {
-        if (v && now - (v.t || 0) < PRICE_TTL) clean[k] = v;
+        if (v && v.price && typeof v.t === "number" && now - v.t >= 0 && now - v.t < PRICE_STALE_TTL) {
+          clean[k] = v;
+        }
       }
       return clean;
     } catch { return {}; }
   }
-  function savePriceCache(cache) {
+  function flushPriceCache() {
+    if (saveCacheTimer) { clearTimeout(saveCacheTimer); saveCacheTimer = 0; }
+    if (!pendingCacheRef) return;
+    const cache = pendingCacheRef;
+    pendingCacheRef = null;
     try {
       const entries = Object.entries(cache).slice(-300);
       localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
     } catch {}
+  }
+  function savePriceCacheDebounced(cache) {
+    pendingCacheRef = cache;
+    if (saveCacheTimer) return;
+    saveCacheTimer = setTimeout(flushPriceCache, 120);
+  }
+  function isPriceFresh(rec) {
+    if (!rec || !rec.price || typeof rec.t !== "number") return false;
+    const age = Date.now() - rec.t;
+    return age >= 0 && age < PRICE_FRESH_TTL;
   }
 
   function detectCurrency() {
@@ -3812,41 +4136,69 @@
   }
 
   let pricesInFlightKey = "";
+  const inFlightPriceOverview = new Map();
   const CASE_WAIT = ms => new Promise(r => setTimeout(r, ms));
   const isOpaqueBucketId = s => /^G?[0-9A-F]{12,}$/i.test(String(s || "").trim());
+
+  function fetchPriceOverviewDeduped(appid, cur, qHash) {
+    const key = `${cur}|${appid}|${qHash}`;
+    const existing = inFlightPriceOverview.get(key);
+    if (existing) return existing;
+    const p = (async () => {
+      const url = `https://steamcommunity.com/market/priceoverview/?appid=${encodeURIComponent(appid)}&currency=${cur}&market_hash_name=${encodeURIComponent(qHash)}`;
+      const res = await fetch(url, { credentials: "omit" });
+      if (res.status === 429) return { status: 429, price: "" };
+      if (!res.ok) return { status: res.status, price: "" };
+      const d = await res.json().catch(() => null);
+      const price = (d && d.success && (d.lowest_price || d.median_price)) ? String(d.lowest_price || d.median_price) : "";
+      return { status: res.status, price };
+    })().catch(() => ({ status: 0, price: "" }))
+      .finally(() => { inFlightPriceOverview.delete(key); });
+    inFlightPriceOverview.set(key, p);
+    return p;
+  }
 
   async function hydrateCasePrices(cards, ssr) {
     if (!cards.length) return;
     const routeKey = location.pathname + "|" + cards.length;
     const cache = loadPriceCache();
     const cur = detectCurrency();
-    const paintBadge = (card, info) => {
+    const paintBadge = (card, info, item) => {
+      if (!info || !info.price) return;
       const row = card.querySelector(".faded-case-price-row");
-      if (!row || !info || !info.price) return;
-      card.dataset.fadedPriceDone = "1";
-      row.innerHTML = `<span class="faded-case-price-label">En ucuz</span><span class="faded-case-price-val"><strong>${escHtml(info.price)}</strong>${info.wear ? `<span class="faded-case-wear">${escHtml(info.wear)}</span>` : ""}</span>`;
-      if (info.fnPrice && info.fnPrice !== info.price) {
-        row.title = `En ucuz pazar fiyat\u0131: ${info.price}${info.wear ? " (" + info.wear + ")" : ""} \u00b7 FN: ${info.fnPrice}`;
+      if (row) {
+        card.dataset.fadedPriceDone = "1";
+        row.innerHTML = `<span class="faded-case-price-label">${escHtml(tm("caseCheapestLabel"))}</span><span class="faded-case-price-val"><strong>${escHtml(info.price)}</strong>${info.wear ? `<span class="faded-case-wear">${escHtml(info.wear)}</span>` : ""}</span>`;
+        if (info.fnPrice && info.fnPrice !== info.price) {
+          row.title = tm("casePriceTitle", { price: info.price, wear: info.wear ? " (" + info.wear + ")" : "", fnPrice: info.fnPrice });
+        }
+      }
+      if (item && window.FadedMarketContentsV2 && typeof window.FadedMarketContentsV2.setPrice === "function") {
+        const keys = [item.hashName, item.baseHash, item.bucketId, item.titleKey].filter(Boolean);
+        for (const k of keys) window.FadedMarketContentsV2.setPrice(k, info.price, info.wear || "");
       }
     };
-    const paintEmpty = card => {
+    const paintEmpty = (card, item) => {
+      if (item && (item.hasStale || card.dataset.fadedPriceDone === "1")) return;
       const row = card.querySelector(".faded-case-price-row");
-      if (row) row.innerHTML = `<span class="faded-case-price-label">Fiyat</span><span class="faded-case-price-val"><strong>\u2014</strong></span>`;
+      if (row) row.innerHTML = `<span class="faded-case-price-label">${escHtml(tm("casePriceLabel"))}</span><span class="faded-case-price-val"><strong>\u2014</strong></span>`;
     };
-
-    if (pricesInFlightKey === routeKey) return;
 
     const unresolved = [];
     for (const item of cards) {
-      if (item.card.dataset.fadedPriceDone === "1") continue;
       const ck = `${cur}|${item.baseHash || item.hashName || item.bucketId || item.titleKey}`;
-      if (cache[ck]) {
-        paintBadge(item.card, cache[ck]);
+      const hit = cache[ck] || (item.bucketId ? cache[`${cur}|${item.bucketId}`] : null);
+      if (hit) {
+        // Stale-while-revalidate: 0 ms paint even if stale (<= 24h)
+        paintBadge(item.card, hit, item);
+        if (isPriceFresh(hit)) continue;
+        unresolved.push({ ...item, cacheKey: ck, hasStale: true });
       } else {
-        unresolved.push({ ...item, cacheKey: ck });
+        unresolved.push({ ...item, cacheKey: ck, hasStale: false });
       }
     }
     if (!unresolved.length) return;
+    if (pricesInFlightKey === routeKey) return;
     pricesInFlightKey = routeKey;
 
     try {
@@ -3866,94 +4218,81 @@
             item.baseHash = stripWear(m.hashName);
             item.appid = m.appid || item.appid;
             item.cacheKey = `${cur}|${item.baseHash || item.hashName}`;
-            if (cache[item.cacheKey]) {
-              paintBadge(item.card, cache[item.cacheKey]);
-              item._done = true;
+            const hit = cache[item.cacheKey];
+            if (hit) {
+              paintBadge(item.card, hit, item);
+              item.hasStale = true;
+              if (isPriceFresh(hit)) item._done = true;
             }
           }
         }
       }
 
-      // Polite cached sequential /market/priceoverview/ queue using real English market_hash_name
-      // (Valve's new React Market uses opaque G... bucket IDs in hrefs and returns 404 on
-      // /market/search/render/). Queries (Field-Tested) first for CS2 weapon skins (1 call covers
-      // ~90% of items), then falls back to exact hash / Minimal Wear / Well-Worn / Factory New.
-      let consecutive429 = 0;
-      let idx = 0;
-      for (const item of unresolved) {
-        if (item._done) continue;
-        if (location.pathname + "|" + cards.length !== routeKey) break;
-        const realHash = (item.hashName && !isOpaqueBucketId(item.hashName)) ? item.hashName : "";
-        if (!realHash) {
-          paintEmpty(item.card);
-          continue;
-        }
-        if (consecutive429 >= 3) {
-          paintEmpty(item.card);
-          continue;
-        }
+      const workQueue = unresolved.filter(it => !it._done);
+      if (!workQueue.length) return;
 
-        const base = stripWear(realHash);
-        const isWeaponWearSkin = item.appid === "730" && /\((?:Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)\s*$/i.test(realHash);
-        const queries = [];
-        const addQ = q => { if (q && !queries.includes(q)) queries.push(q); };
-        if (isWeaponWearSkin) {
-          addQ(`${base} (Field-Tested)`);
-          addQ(realHash);
-          addQ(`${base} (Minimal Wear)`);
-          addQ(`${base} (Well-Worn)`);
-        } else {
-          addQ(realHash);
-        }
+      // Fast bounded parallel /market/priceoverview/ queue (concurrency = 4, 90 ms launch stagger,
+      // credentials: "omit", in-flight dedupe, immediate stop on HTTP 429 preserving stale prices).
+      const CONCURRENCY = 4;
+      const STAGGER_MS = 90;
+      let cursor = 0;
+      let rateLimited = false;
+      let launchIdx = 0;
 
-        let resolved = false;
-        for (const qHash of queries) {
-          if (location.pathname + "|" + cards.length !== routeKey) break;
-          let hit429 = false;
-          for (let attempt = 0; attempt < 3; attempt++) {
-            try {
-              const url = `https://steamcommunity.com/market/priceoverview/?appid=${encodeURIComponent(item.appid)}&currency=${cur}&market_hash_name=${encodeURIComponent(qHash)}`;
-              const res = await fetch(url, {
-                credentials: "same-origin",
-                referrer: location.href,
-                headers: { "X-Requested-With": "XMLHttpRequest" }
-              });
-              if (res.status === 429) {
-                hit429 = true;
-                await CASE_WAIT(attempt === 0 ? 3200 : attempt === 1 ? 6200 : 9500);
-                continue;
-              }
-              hit429 = false;
-              consecutive429 = 0;
-              if (res.ok) {
-                const d = await res.json();
-                const price = d?.lowest_price || d?.median_price || "";
-                if (d?.success && price) {
-                  const rec = { price, wear: wearShort(qHash), fnPrice: "", t: Date.now() };
-                  cache[item.cacheKey] = rec;
-                  if (item.bucketId) cache[`${cur}|${item.bucketId}`] = rec;
-                  savePriceCache(cache);
-                  paintBadge(item.card, rec);
-                  resolved = true;
-                }
-              }
+      const worker = async () => {
+        while (!rateLimited && location.pathname + "|" + cards.length === routeKey) {
+          const i = cursor++;
+          if (i >= workQueue.length) break;
+          const item = workQueue[i];
+          const realHash = (item.hashName && !isOpaqueBucketId(item.hashName)) ? item.hashName : "";
+          if (!realHash) {
+            paintEmpty(item.card, item);
+            continue;
+          }
+
+          const delay = (launchIdx++) * STAGGER_MS;
+          if (delay > 0 && launchIdx <= CONCURRENCY) await CASE_WAIT(delay);
+          if (rateLimited || location.pathname + "|" + cards.length !== routeKey) break;
+
+          const base = stripWear(realHash);
+          const isWeaponWearSkin = item.appid === "730" && /\((?:Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)\s*$/i.test(realHash);
+          const queries = [];
+          const addQ = q => { if (q && !queries.includes(q)) queries.push(q); };
+          if (isWeaponWearSkin) {
+            addQ(`${base} (Field-Tested)`);
+            addQ(realHash);
+            addQ(`${base} (Minimal Wear)`);
+          } else {
+            addQ(realHash);
+          }
+
+          let resolved = false;
+          for (const qHash of queries) {
+            if (rateLimited || location.pathname + "|" + cards.length !== routeKey) break;
+            const out = await fetchPriceOverviewDeduped(item.appid, cur, qHash);
+            if (out.status === 429) {
+              rateLimited = true;
               break;
-            } catch {
+            }
+            if (out.price) {
+              const rec = { price: out.price, wear: wearShort(qHash), fnPrice: "", t: Date.now() };
+              cache[item.cacheKey] = rec;
+              if (item.bucketId) cache[`${cur}|${item.bucketId}`] = rec;
+              savePriceCacheDebounced(cache);
+              paintBadge(item.card, rec, item);
+              resolved = true;
               break;
             }
           }
-          if (hit429) {
-            consecutive429++;
-            break;
-          }
-          if (resolved) break;
-          await CASE_WAIT(400);
+          if (!resolved && !rateLimited) paintEmpty(item.card, item);
         }
-        if (!resolved) paintEmpty(item.card);
-        idx++;
-        await CASE_WAIT(idx < 4 ? 320 : 540);
-      }
+      };
+
+      const workers = [];
+      for (let w = 0; w < Math.min(CONCURRENCY, workQueue.length); w++) workers.push(worker());
+      await Promise.all(workers);
     } finally {
+      flushPriceCache();
       if (pricesInFlightKey === routeKey) pricesInFlightKey = "";
     }
   }
@@ -3969,15 +4308,12 @@
     const contentsHeading = rootScope.querySelector("[data-faded-case-heading='1']") || findDeepestHeading(rootScope, CONTENTS_HEAD_RE);
     const descHeading = findDeepestHeading(rootScope, DESC_HEAD_RE);
 
-    // A) "Olası İçerik:" -> renamed cleanly to "İçerik" and floated directly below
-    //    the top Case Hero via CSS flex order (zero React DOM reparenting).
+    // A) Mark the Possible Contents heading via attribute only (never mutate React text nodes)
+    //    and float the section directly below the top Case Hero via CSS flex order.
     const foundCards = [];
     let activeCaseGrid = null;
     if (contentsHeading) {
       contentsHeading.setAttribute("data-faded-case-heading", "1");
-      if ((contentsHeading.textContent || "").trim() !== "\u0130\u00e7erik") {
-        contentsHeading.textContent = "\u0130\u00e7erik";
-      }
 
       let grid = null;
       const candidatePools = [
@@ -3989,7 +4325,12 @@
       for (const c of candidatePools) {
         if (seenPool.has(c)) continue;
         seenPool.add(c);
-        const kids = [...c.children].filter(ch => ch.querySelector && ch.querySelector('img[src*="/economy/image/"]'));
+        if (c.closest && c.closest(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]")) continue;
+        const kids = [...c.children].filter(ch =>
+          !ch.matches?.(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]") &&
+          !(ch.closest && ch.closest(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]")) &&
+          ch.querySelector && ch.querySelector('img[src*="/economy/image/"]')
+        );
         if (kids.length >= 2) { grid = c; break; }
       }
       if (grid) {
@@ -4015,7 +4356,11 @@
           }
         }
 
-        const kids = [...grid.children].filter(ch => ch.querySelector && ch.querySelector('img[src*="/economy/image/"]'));
+        const kids = [...grid.children].filter(ch =>
+          !ch.matches?.(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]") &&
+          !(ch.closest && ch.closest(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]")) &&
+          ch.querySelector && ch.querySelector('img[src*="/economy/image/"]')
+        );
         for (const card of kids) {
           const img = card.querySelector('img[src*="/economy/image/"]');
           const link = card.matches("a[href*='/market/listings/']") ? card : card.querySelector("a[href*='/market/listings/']");
@@ -4116,7 +4461,7 @@
           if (!card.querySelector(".faded-case-price-row")) {
             const pRow = document.createElement("div");
             pRow.className = "faded-case-price-row";
-            pRow.innerHTML = `<span class="faded-case-price-label">En ucuz</span><span class="faded-case-price-val"><strong>\u2026</strong></span>`;
+            pRow.innerHTML = `<span class="faded-case-price-label">${escHtml(tm("caseCheapestLabel"))}</span><span class="faded-case-price-val"><strong>\u2026</strong></span>`;
             bodyHost.appendChild(pRow);
           }
 
@@ -4231,24 +4576,29 @@
           }
 
           // Render "ya da Son Derece Nadir Özel Bir Eşya!" as a dedicated Gold Showcase Card in the grid
-          if (rareText && !activeCaseGrid.querySelector("[data-faded-case-rare-card='1']")) {
+          if (rareText) {
             const cleanRareTitle = rareText.replace(/^(?:ya da|or an?)\s+/i, "").trim() || rareText;
-            const rareCard = document.createElement("div");
-            rareCard.className = "faded-case-rare-card";
-            rareCard.setAttribute("data-faded-case-rare-card", "1");
-            rareCard.style.setProperty("--case-rarity", "#ffd54f");
-            rareCard.innerHTML =
-              '<div class="faded-case-rare-stage" aria-hidden="true">' +
-              '  <svg class="faded-case-rare-star" viewBox="0 0 64 64" width="52" height="52">' +
-              '    <path fill="currentColor" d="M32 6l7.3 15.1 16.7 2.3-12.1 11.7 2.9 16.6L32 43.8 17.2 51.7l2.9-16.6L8 23.4l16.7-2.3z"/>' +
-              '  </svg>' +
-              '</div>' +
-              '<div class="faded-case-rare-body">' +
-              `  <div class="faded-case-rare-title">${escHtml(cleanRareTitle)}</div>` +
-              '  <div class="faded-case-rare-sub">Alt\u0131n Nadirlik \u00b7 \u00d6zel E\u015fya</div>' +
-              '  <div class="faded-case-price-row"><span class="faded-case-price-label">\u015eans</span><span class="faded-case-price-val"><strong class="faded-case-rare-tag">\u2605 \u00c7ok Nadir</strong></span></div>' +
-              '</div>';
-            activeCaseGrid.appendChild(rareCard);
+            if (window.FadedMarketContentsV2 && typeof window.FadedMarketContentsV2.setRareCard === "function") {
+              window.FadedMarketContentsV2.setRareCard(cleanRareTitle);
+            }
+            if (!activeCaseGrid.querySelector("[data-faded-case-rare-card='1']")) {
+              const rareCard = document.createElement("div");
+              rareCard.className = "faded-case-rare-card";
+              rareCard.setAttribute("data-faded-case-rare-card", "1");
+              rareCard.style.setProperty("--case-rarity", "#ffd54f");
+              rareCard.innerHTML =
+                '<div class="faded-case-rare-stage" aria-hidden="true">' +
+                '  <svg class="faded-case-rare-star" viewBox="0 0 64 64" width="52" height="52">' +
+                '    <path fill="currentColor" d="M32 6l7.3 15.1 16.7 2.3-12.1 11.7 2.9 16.6L32 43.8 17.2 51.7l2.9-16.6L8 23.4l16.7-2.3z"/>' +
+                '  </svg>' +
+                '</div>' +
+                '<div class="faded-case-rare-body">' +
+                `  <div class="faded-case-rare-title">${escHtml(cleanRareTitle)}</div>` +
+                '  <div class="faded-case-rare-sub">Alt\u0131n Nadirlik \u00b7 \u00d6zel E\u015fya</div>' +
+                '  <div class="faded-case-price-row"><span class="faded-case-price-label">\u015eans</span><span class="faded-case-price-val"><strong class="faded-case-rare-tag">\u2605 \u00c7ok Nadir</strong></span></div>' +
+                '</div>';
+              activeCaseGrid.appendChild(rareCard);
+            }
           }
         } else {
           // Legacy container without visual card grid: keep clean vertical rarity-styled rows
@@ -4310,6 +4660,7 @@
       });
       // 3. Listing rows without inline color
       document.querySelectorAll(".market_listing_item_name, .market_listing_item_name a").forEach(el => {
+        if (el.closest && el.closest(".fd-mc-root, .fd-mc-card, [data-fd-mc-root]")) return;
         if (el.style.color) return;
         const c = colorFromText(el.textContent);
         if (c) el.style.color = c;
@@ -4324,7 +4675,7 @@
   let t = 0;
   let mo = null;
   const bootTimers = [];
-  const OWN_MKT_UI = ".faded-case-price-row, .faded-case-rare-card, .faded-mkt-ticker, .faded-mkt-analyzer, .faded-mkt-panel, .faded-mkt-orb, .faded-mkt-card-tools, .faded-url-capsule";
+  const OWN_MKT_UI = ".faded-case-price-row, .faded-case-rare-card, .faded-mkt-ticker, .faded-mkt-analyzer, .faded-mkt-panel, .faded-mkt-orb, .faded-mkt-card-tools, .faded-url-capsule, .fd-mc-root, .fd-mc-card, [data-fd-mc-root]";
   const scheduleApplyAll = () => {
     if (document.hidden || t) return;
     t = setTimeout(() => { t = 0; if (!document.hidden) applyAll(); }, 300);
@@ -4353,7 +4704,8 @@
       });
       mo.observe(document.body, { childList: true, subtree: true });
     }
-    bootTimers.push(setTimeout(applyAll, 240));
+    bootTimers.push(setTimeout(applyAll, 40));
+    bootTimers.push(setTimeout(applyAll, 450));
     bootTimers.push(setTimeout(applyAll, 1100));
   };
   if (isHydratedV8()) {
@@ -4366,14 +4718,42 @@
     };
     bootTimers.push(setTimeout(waitH, 40));
   }
-  const onPopstateV8 = () => { pricesInFlightKey = ""; bootTimers.push(setTimeout(applyAll, 300)); };
-  window.addEventListener("popstate", onPopstateV8);
+  let lastPathV8 = location.pathname;
+  const onRouteV8 = () => {
+    const nextPath = location.pathname;
+    if (nextPath === lastPathV8) return;
+    lastPathV8 = nextPath;
+    pricesInFlightKey = "";
+    if (nextPath.includes("/market/listings/")) {
+      bootTimers.push(setTimeout(applyAll, 80));
+      bootTimers.push(setTimeout(applyAll, 450));
+      bootTimers.push(setTimeout(applyAll, 1100));
+    }
+  };
+  const origPushV8 = history.pushState;
+  const origReplaceV8 = history.replaceState;
+  const wrappedPushV8 = function (...args) {
+    const ret = origPushV8.apply(this, args);
+    queueMicrotask(onRouteV8);
+    return ret;
+  };
+  const wrappedReplaceV8 = function (...args) {
+    const ret = origReplaceV8.apply(this, args);
+    queueMicrotask(onRouteV8);
+    return ret;
+  };
+  history.pushState = wrappedPushV8;
+  history.replaceState = wrappedReplaceV8;
+  window.addEventListener("popstate", onRouteV8);
   window.addEventListener("pagehide", () => {
+    flushPriceCache();
     while (bootTimers.length) clearTimeout(bootTimers.pop());
     if (window.__fadedMarketOnBodyMut === scheduleApplyAll) delete window.__fadedMarketOnBodyMut;
     mo?.disconnect();
     mo = null;
     if (t) { clearTimeout(t); t = 0; }
-    window.removeEventListener("popstate", onPopstateV8);
+    window.removeEventListener("popstate", onRouteV8);
+    if (history.pushState === wrappedPushV8) history.pushState = origPushV8;
+    if (history.replaceState === wrappedReplaceV8) history.replaceState = origReplaceV8;
   }, { once: true });
 })();

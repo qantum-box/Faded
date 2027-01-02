@@ -23,7 +23,23 @@
    -------------------------------------------------------------------------- */
 
 html {
-    background-color: var(--faded-bg-deep);
+    background-color: var(--faded-bg-base, #101115);
+}
+
+/* Guarantee alpha=1 opaque surface on top-level Steam, Friends, Modal & WebKit
+   windows so Wayland/Hyprland compositors never bleed wallpaper/blur through.
+   Comma-separated (not merged in :is()) so build-fast-css.mjs keeps each
+   window's own root rule per target bundle; sits beneath #gd-art & gradients. */
+html.MillenniumWindow_MainSteamWindow,
+html.gd-desktop,
+html.friendsui-container,
+html.MillenniumWindow_FriendsList,
+html.MillenniumWindow_FriendChatWindow,
+html.MillenniumWindow_SteamBrowser,
+html.ModalDialogPopup {
+    background-color: var(--faded-bg-base, #101115) !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
 }
 
 body {
@@ -82,7 +98,8 @@ body::after {
    -------------------------------------------------------------------------- */
 
 html.ModalDialogPopup:has(> body.OverlayPopupBody) {
-    background: var(--faded-transparent);
+    background: transparent !important;
+    background-color: transparent !important;
 }
 
 html.ModalDialogPopup:has(> body.OverlayPopupBody)::before,
@@ -92,9 +109,12 @@ html.ModalDialogPopup:has(> body.OverlayPopupBody) body::after {
     content: none;
 }
 
+html:root.HoverPopup,
 html.HoverPopup,
+html:root.HoverPopup body,
 html.HoverPopup body {
     background: transparent !important;
+    background-color: transparent !important;
     background-image: none !important;
 }
 

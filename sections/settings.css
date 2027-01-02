@@ -31,10 +31,10 @@
    ========================================================================== */
 
 html.ModalDialogPopup body.DesktopUI,
-html.ModalDialogPopup #popup_target {
+html.ModalDialogPopup body:not(.OverlayPopupBody) #popup_target {
     background:
         radial-gradient(72% 45% at 8% 0%, color-mix(in oklab, var(--gd-accent, var(--faded-accent)) 12%, transparent), transparent 72%),
-        rgb(11 13 20 / 0.98);
+        rgb(11 13 20);
     color: var(--faded-fg);
 }
 
@@ -56,8 +56,8 @@ html.ModalDialogPopup .PagedSettingsDialog .PagedSettingsDialog_PageListColumn {
     padding: 12px 10px 16px;
     background: linear-gradient(
         168deg,
-        color-mix(in oklab, rgb(12 14 21 / 0.94) 92%, var(--gd-accent, var(--faded-accent))) 0%,
-        rgb(12 14 21 / 0.92) 100%
+        color-mix(in oklab, rgb(12 14 21) 92%, var(--gd-accent, var(--faded-accent))) 0%,
+        rgb(12 14 21) 100%
     );
     border-right: 1px solid rgb(from var(--faded-ink) r g b / 0.08);
     box-shadow: none;
@@ -172,7 +172,7 @@ html.ModalDialogPopup .PagedSettingsDialog .PagedSettingsDialog_PageContent {
     padding: 20px 24px 24px;
     background:
         radial-gradient(75% 42% at 88% 0%, color-mix(in oklab, var(--gd-accent-2, var(--gd-accent, var(--faded-accent))) 10%, transparent), transparent 74%),
-        rgb(15 17 24 / 0.94);
+        rgb(15 17 24);
     box-shadow: none;
 }
 
@@ -824,7 +824,7 @@ html :is(.PagedSettingsDialog, .AppProperties.PagedSettingsDialog .DialogBody) .
 
 /* Notes & Media / Recordings Manager popups inside .ModalDialogPopup */
 html.ModalDialogPopup .w1pZZfyDmDk-.ModalDialogBody {
-    background: rgb(12 14 21 / 0.96);
+    background: rgb(12 14 21);
     color: var(--faded-fg);
     font-family: var(--faded-font-ui);
 }

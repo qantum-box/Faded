@@ -45,18 +45,11 @@ html.faded-color-flat.faded-on-web.faded-web-neutral body.DesktopUI::before {
 html.faded-color-flat body.DesktopUI::after,
 html.faded-color-flat body.DesktopUI > #gd-art,
 html.faded-color-flat body.DesktopUI > #gd-art-prev,
-html.faded-color-flat:not(.faded-on-web) body.DesktopUI > #faded-topbar-media,
-html.faded-color-flat:not(.faded-topbar-has-media) body.DesktopUI > #faded-topbar-media {
+html.faded-color-flat body.DesktopUI > #faded-topbar-media {
     display: none !important;
     opacity: 0 !important;
     background-image: none !important;
     filter: none !important;
-}
-
-/* Wallpapered profiles in Flat (Minimalist) mode keep seamless #faded-topbar-media
-   behind the transparent TopBar, using matte --faded-bg-base behind cutout areas */
-html.faded-color-flat.faded-on-web.faded-topbar-has-media body.DesktopUI > #faded-topbar-media {
-    background-color: var(--faded-bg-base) !important;
 }
 
 html.faded-color-flat.faded-profile-seamless {

@@ -10,6 +10,10 @@
     --faded-covers-mode: zoom;
 }
 
+html:root .Draggable.HoversEnabled .LibraryItemBox {
+    isolation: isolate;
+}
+
 html:root .Draggable.HoversEnabled .LibraryItemBox:hover {
     transform: scale(var(--faded-hold-s));
     box-shadow: var(--faded-shadow-cover-hover);

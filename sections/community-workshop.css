@@ -41,8 +41,35 @@ html #BG_top_workshop::before {
     color: var(--faded-fg);
 }
 
-html[lang="tr"] #BG_top_workshop::before {
+html:is([lang="tr"], [data-faded-lang="tr"]) #BG_top_workshop::before {
     content: "STEAM ATÖLYE";
+}
+html:is([lang="ru"], [data-faded-lang="ru"]) #BG_top_workshop::before {
+    content: "МАСТЕРСКАЯ STEAM";
+}
+html:is([lang="zh-CN"], [lang="zh-cn"], [data-faded-lang="zh-CN"]) #BG_top_workshop::before {
+    content: "STEAM 创意工坊";
+}
+html:is([lang="es"], [data-faded-lang="es"]) #BG_top_workshop::before {
+    content: "STEAM WORKSHOP";
+}
+html:is([lang="pt-BR"], [lang="pt-br"], [data-faded-lang="pt-BR"]) #BG_top_workshop::before {
+    content: "OFICINA STEAM";
+}
+html:is([lang="de"], [data-faded-lang="de"]) #BG_top_workshop::before {
+    content: "STEAM-WORKSHOP";
+}
+html:is([lang="ja"], [data-faded-lang="ja"]) #BG_top_workshop::before {
+    content: "STEAM ワークショップ";
+}
+html:is([lang="fr"], [data-faded-lang="fr"]) #BG_top_workshop::before {
+    content: "WORKSHOP STEAM";
+}
+html:is([lang="ko"], [data-faded-lang="ko"]) #BG_top_workshop::before {
+    content: "STEAM 창작마당";
+}
+html:is([lang="pl"], [data-faded-lang="pl"]) #BG_top_workshop::before {
+    content: "WARSZTAT STEAM";
 }
 
 html #BG_top_workshop ~ #ig_bottom {

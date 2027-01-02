@@ -202,14 +202,24 @@
     const bar = document.querySelector(".searchbar");
     if (!bar) return;
 
-    const langCode = cssVar("--faded-lang").replace(/["']/g, "").toLowerCase();
-    const isTr = langCode === "tr";
-    const isRu = langCode === "ru";
-    const labels = isTr
-      ? { list: "Liste görünümü", grid: "Izgara görünümü" }
-      : isRu
-        ? { list: "Список", grid: "Сетка" }
-        : { list: "List view", grid: "Grid view" };
+    const labels = { list: "List view", grid: "Grid view" };
+    const syncLabels = () => {
+      const lBtn = bar.querySelector('[data-mode="list"]');
+      const gBtn = bar.querySelector('[data-mode="grid"]');
+      if (lBtn) { lBtn.title = labels.list; lBtn.setAttribute("aria-label", labels.list); }
+      if (gBtn) { gBtn.title = labels.grid; gBtn.setAttribute("aria-label", labels.grid); }
+    };
+    import("./l10n/resolve.js").then((mod) => {
+      if (!mod) return;
+      const code = mod.resolveLangCode(document.documentElement) || "en";
+      if (code === "en") return;
+      return mod.loadUiPack(code).then((pack) => {
+        if (pack && pack.storeSearch) {
+          Object.assign(labels, pack.storeSearch);
+          syncLabels();
+        }
+      });
+    }).catch(() => {});
 
     const makeIcon = (mode) => {
       const svg = document.createElementNS(SVG_NS, "svg");

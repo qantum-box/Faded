@@ -39,7 +39,7 @@
    -------------------------------------------------------------------------- */
 
 html.faded-profile-seamless {
-    background-color: var(--faded-bg-deep, #050608) !important;
+    background-color: var(--faded-bg-base, #101115) !important;
 }
 
 html.faded-profile-seamless::before {
@@ -198,6 +198,41 @@ html .profile_page :is(
     .profile_header_actions
 ) {
     overflow: visible !important;
+}
+
+/* Light profile background contrast guard (0 blur, matte scrim on header only;
+   dark profiles never receive .faded-profile-light-bg so they stay 100% unchanged). */
+html.faded-profile-light-bg .profile_page .profile_header_bg_texture {
+    position: relative;
+}
+
+html.faded-profile-light-bg .profile_page .profile_header_bg_texture::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: var(--faded-radius-lg, 10px);
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(16, 17, 21, 0.74) 0%, rgba(16, 17, 21, 0.62) 100%);
+}
+
+html.faded-profile-light-bg .profile_page .profile_header_bg_texture > * {
+    position: relative;
+    z-index: 1;
+}
+
+html.faded-profile-light-bg .profile_page .profile_header :is(
+    .persona_name,
+    .actual_persona_name,
+    .header_real_name,
+    .profile_summary,
+    .profile_header_summary,
+    .profile_header_badgeinfo,
+    .persona_level,
+    .friendPlayerLevelNum
+) {
+    color: #f5f3f0 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 html .profile_page .profile_content {

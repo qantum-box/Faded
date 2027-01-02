@@ -1,3 +1,9 @@
+import {
+  DEFAULT_TOPBAR_SCRIM_STOPS,
+  computeCoverTopStripRect,
+  decideTitlebarContrast,
+} from './titlebar-contrast-core.js';
+
 /* ╔══════════════════════════════════════════════════════════════════════════╗
    ║  Faded — runtime                                                    ║
    ║                                                                          ║
@@ -54,12 +60,20 @@
   };
 
   let sharedCanvas = null, sharedCtx = null;
+  let tbSampleCanvas = null, tbSampleCtx = null;
+  const TB_SAMPLE_W = 64, TB_SAMPLE_H = 12;
   const releaseSamplingCanvas = () => {
     if (sharedCanvas) {
       sharedCanvas.width = 0;
       sharedCanvas.height = 0;
       sharedCanvas = null;
       sharedCtx = null;
+    }
+    if (tbSampleCanvas) {
+      tbSampleCanvas.width = 0;
+      tbSampleCanvas.height = 0;
+      tbSampleCanvas = null;
+      tbSampleCtx = null;
     }
   };
   const accentFrom = img => {
@@ -160,7 +174,131 @@
   const topbarMediaEl = document.createElement('div');
   topbarMediaEl.id = 'faded-topbar-media';
   let topbarMediaKey = '';
+  let tbContrastSeq = 0;
+  let tbStripCache = null;
   const routeMediaCache = new Map();
+  const isFlatColorModeNow = () => (
+    root.classList.contains('faded-color-flat')
+    || (typeof cachedCssOpts === 'object' && cachedCssOpts !== null
+      ? cachedCssOpts.colorMode === 'flat'
+      : getComputedStyle(root).getPropertyValue('--faded-color-mode').trim().replace(/["']/g, '').toLowerCase() === 'flat')
+  );
+  const readTopbarExtraDimAlpha = () => {
+    const raw = (typeof cachedCssOpts === 'object' && cachedCssOpts !== null && cachedCssOpts.topbarScrimOpacity !== undefined
+      ? cachedCssOpts.topbarScrimOpacity
+      : getComputedStyle(root).getPropertyValue('--faded-topbar-scrim-opacity').trim()) || '';
+    if (!raw) return 0;
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return (raw.endsWith('%') || n > 1) ? Math.min(1, n / 100) : Math.min(1, n);
+  };
+  const applyTitlebarContrastMode = mode => {
+    root.classList.toggle('faded-titlebar-light', mode === 'light');
+    root.classList.toggle('faded-titlebar-scrim', mode === 'scrim');
+  };
+  const activeProfileAccentHex = () => {
+    if (typeof webScreenPick === 'object' && webScreenPick && webScreenPick.pair && webScreenPick.pair[0]) {
+      return webScreenPick.pair[0];
+    }
+    if (typeof profilePick === 'object' && profilePick && profilePick[0]) return profilePick[0];
+    return state.accent || '';
+  };
+  const recomputeTitlebarContrast = () => {
+    if (!isMain || !onWebPage() || !root.classList.contains('faded-topbar-has-media') || isFlatColorModeNow()) {
+      applyTitlebarContrastMode('dark');
+      return 'dark';
+    }
+    if (!tbStripCache) return 'dark';
+    const res = decideTitlebarContrast({
+      hasProfileMedia: true,
+      isFlatMode: false,
+      pixels: tbStripCache.pixels,
+      width: tbStripCache.width,
+      height: tbStripCache.height,
+      tainted: tbStripCache.tainted,
+      fallbackAccent: tbStripCache.fallbackAccent || activeProfileAccentHex(),
+      scrimStops: DEFAULT_TOPBAR_SCRIM_STOPS,
+      extraDimAlpha: readTopbarExtraDimAlpha(),
+      overlayRgb: [16, 17, 21],
+    });
+    applyTitlebarContrastMode(res.mode);
+    return res.mode;
+  };
+  const applyTaintedTopbarFallback = (key, accentHex) => {
+    if (!isMain || key !== topbarMediaKey || isFlatColorModeNow() || !onWebPage()) return;
+    tbStripCache = {
+      key,
+      pixels: null,
+      width: 0,
+      height: 0,
+      tainted: true,
+      fallbackAccent: accentHex || activeProfileAccentHex(),
+    };
+    recomputeTitlebarContrast();
+  };
+  const sampleTopbarSource = (el, key, media) => {
+    if (!isMain || !el || key !== topbarMediaKey || isFlatColorModeNow() || !onWebPage()) return false;
+    const isVid = el.tagName === 'VIDEO';
+    const srcW = isVid ? (el.videoWidth || 0) : (el.naturalWidth || 0);
+    const srcH = isVid ? (el.videoHeight || 0) : (el.naturalHeight || 0);
+    if (!(srcW > 0 && srcH > 0)) return false;
+    const viewW = (media && media.clientW) || window.innerWidth || 1920;
+    const viewH = (media && media.clientH) || window.innerHeight || 1032;
+    const topbarH = (typeof knownTopBarH === 'number' && knownTopBarH > 20)
+      ? knownTopBarH
+      : (parseFloat(getComputedStyle(root).getPropertyValue('--faded-topbar-h')) || 82);
+    const rect = computeCoverTopStripRect(srcW, srcH, viewW, viewH, topbarH);
+    if (!tbSampleCanvas) {
+      tbSampleCanvas = document.createElement('canvas');
+      tbSampleCanvas.width = TB_SAMPLE_W;
+      tbSampleCanvas.height = TB_SAMPLE_H;
+      tbSampleCtx = tbSampleCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    if (!tbSampleCtx) return false;
+    tbSampleCtx.clearRect(0, 0, TB_SAMPLE_W, TB_SAMPLE_H);
+    try {
+      tbSampleCtx.drawImage(el, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, TB_SAMPLE_W, TB_SAMPLE_H);
+      const data = tbSampleCtx.getImageData(0, 0, TB_SAMPLE_W, TB_SAMPLE_H).data;
+      let hasOpaque = false;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 8) { hasOpaque = true; break; }
+      }
+      if (!hasOpaque) return false;
+      tbStripCache = {
+        key,
+        pixels: new Uint8ClampedArray(data),
+        width: TB_SAMPLE_W,
+        height: TB_SAMPLE_H,
+        tainted: false,
+        fallbackAccent: activeProfileAccentHex(),
+      };
+      recomputeTitlebarContrast();
+      return true;
+    } catch (e) {
+      tbSampleCanvas = null;
+      tbSampleCtx = null;
+      applyTaintedTopbarFallback(key);
+      return false;
+    }
+  };
+  const sampleTopbarPosterUrl = (url, key, media) => {
+    if (!isMain || !url || key !== topbarMediaKey || isFlatColorModeNow() || !onWebPage()) return;
+    const seq = ++tbContrastSeq;
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = () => {
+      probe.onload = probe.onerror = null;
+      if (seq !== tbContrastSeq || key !== topbarMediaKey) return;
+      sampleTopbarSource(probe, key, media);
+    };
+    probe.onerror = () => {
+      probe.onload = probe.onerror = null;
+      if (seq !== tbContrastSeq || key !== topbarMediaKey || tbStripCache) return;
+      applyTaintedTopbarFallback(key);
+    };
+    probe.src = url;
+  };
   const isSafeMediaUrl = u => typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 2048;
   const parseMediaPayload = data => {
     if (!data || data.bgMode !== 'profile-media') return null;
@@ -227,6 +365,9 @@
     }
   };
   const clearTopbarMedia = () => {
+    tbContrastSeq++;
+    tbStripCache = null;
+    applyTitlebarContrastMode('dark');
     if (!topbarMediaKey && !topbarMediaEl.childElementCount && !root.classList.contains('faded-topbar-has-media')) return;
     topbarMediaKey = '';
     root.classList.remove('faded-topbar-has-media');
@@ -282,7 +423,7 @@
     }
   };
   const syncTopbarMedia = media => {
-    if (!isMain || !media || !onWebPage()) {
+    if (!isMain || !media || !onWebPage() || isFlatColorModeNow()) {
       clearTopbarMedia();
       return;
     }
@@ -291,36 +432,68 @@
       topbarMediaEl.classList.add('on');
       applyTopbarMediaFlags(media);
       if (media.kind === 'animated') syncTopbarVideoTime(media.currentTime, media.sentAt, false);
+      if (tbStripCache && tbStripCache.key === topbarMediaKey) recomputeTitlebarContrast();
+      else {
+        const ch = topbarMediaEl.firstElementChild;
+        if (ch && !sampleTopbarSource(ch, topbarMediaKey, media) && media.poster) {
+          sampleTopbarPosterUrl(media.poster, topbarMediaKey, media);
+        }
+      }
       return;
     }
     clearTopbarMedia();
     topbarMediaKey = media.key || '';
+    const activeKey = topbarMediaKey;
     root.classList.add('faded-topbar-has-media');
     applyTopbarMediaFlags(media);
     if (media.kind === 'animated') {
       const v = document.createElement('video');
+      v.crossOrigin = 'anonymous';
       v.muted = true;
       v.defaultMuted = true;
       v.loop = true;
       v.playsInline = true;
       v.autoplay = !document.hidden;
       v.preload = 'auto';
+      v.setAttribute('crossorigin', 'anonymous');
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
       v.setAttribute('loop', '');
       if (media.poster) v.poster = media.poster;
+      let lastSource = null;
       if (media.webm) {
         const s = document.createElement('source');
         s.src = media.webm;
         s.type = 'video/webm';
         v.appendChild(s);
+        lastSource = s;
       }
       if (media.mp4) {
         const s = document.createElement('source');
         s.src = media.mp4;
         s.type = 'video/mp4';
         v.appendChild(s);
+        lastSource = s;
       }
+      const onCorsVideoFail = () => {
+        if (!v.isConnected || !v.hasAttribute('crossorigin')) return;
+        v.removeAttribute('crossorigin');
+        v.crossOrigin = null;
+        try { v.load(); } catch (e) {}
+        if (!document.hidden) {
+          try { const p = v.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {}
+        }
+        if (!tbStripCache) applyTaintedTopbarFallback(activeKey);
+      };
+      if (lastSource) lastSource.addEventListener('error', onCorsVideoFail, { once: true });
+      const sampleVideoFrame = () => {
+        if (activeKey !== topbarMediaKey) return;
+        if (!sampleTopbarSource(v, activeKey, media) && !tbStripCache && !media.poster) {
+          applyTaintedTopbarFallback(activeKey);
+        }
+      };
+      v.addEventListener('loadeddata', sampleVideoFrame, { once: true });
+      v.addEventListener('playing', sampleVideoFrame, { once: true });
       const initT = media.currentTime;
       const initAt = media.sentAt;
       if (typeof initT === 'number' && Number.isFinite(initT)) {
@@ -328,17 +501,38 @@
       }
       topbarMediaEl.appendChild(v);
       topbarMediaEl.classList.add('on');
+      if (media.poster) sampleTopbarPosterUrl(media.poster, activeKey, media);
       if (!document.hidden) {
         try { const p = v.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {}
       }
     } else if (media.kind === 'static' && media.img) {
       const im = document.createElement('img');
+      im.crossOrigin = 'anonymous';
       im.decoding = 'async';
       im.referrerPolicy = 'no-referrer';
       im.alt = '';
+      im.addEventListener('load', () => {
+        if (activeKey !== topbarMediaKey) return;
+        if (!im.hasAttribute('crossorigin')) {
+          applyTaintedTopbarFallback(activeKey);
+          return;
+        }
+        sampleTopbarSource(im, activeKey, media);
+      });
+      im.addEventListener('error', () => {
+        if (activeKey !== topbarMediaKey) return;
+        if (im.hasAttribute('crossorigin')) {
+          im.removeAttribute('crossorigin');
+          im.crossOrigin = null;
+          im.src = media.img;
+          return;
+        }
+        applyTaintedTopbarFallback(activeKey);
+      });
       im.src = media.img;
       topbarMediaEl.appendChild(im);
       topbarMediaEl.classList.add('on');
+      if (im.complete && im.naturalWidth > 0) sampleTopbarSource(im, activeKey, media);
     } else {
       clearTopbarMedia();
     }
@@ -359,6 +553,7 @@
   // live per-frame CSS filter:blur() shader passes during crossfades.
   const fadedCache = window.__fadedCache || null;   // js/faded-cache.js: shared 200 MB LRU budget
   const blurredArt = fadedCache ? fadedCache.store('blur') : new Map();   // src -> pre-blurred 320x180 ImageBitmap | canvas
+  const BLUR_PERSIST_PREFIX = 'v2:';              // versioned key for baked #gd-art blur cache only (never touches custom hero DB)
   const artJobs = new Map();      // src -> { ctrl, promise }
   const isGifUrl = src => /\.gif(?:$|[?#])/i.test(src || '');
 
@@ -384,7 +579,7 @@
     if (!ctx) return null;
     ctx.fillStyle = '#080a11';
     ctx.fillRect(0, 0, ART_W, ART_H);
-    ctx.filter = 'blur(8px) saturate(1.62) brightness(0.76)';
+    ctx.filter = 'blur(8px) saturate(1.16) brightness(0.56)';
     const pad = 18;
     const iw = bmp.naturalWidth || bmp.width || ART_W;
     const ih = bmp.naturalHeight || bmp.height || ART_H;
@@ -484,7 +679,7 @@
           let blurred = blurredArt.get(src) || null;
           if (!blurred && job.needBlur) {
             const baked = await bakeBlurredArt(bmp, blob => {
-              if (fadedCache && fadedCache.persist) fadedCache.persist.put(src, { blob, picked: picked || null });
+              if (fadedCache && fadedCache.persist) fadedCache.persist.put(BLUR_PERSIST_PREFIX + src, { blob, picked: picked || null });
             });
             if (baked) blurred = rememberBlurred(src, baked.image);
           }
@@ -496,7 +691,7 @@
       job.promise = (async () => {
         // Persistent compressed copy first: tiny decode, no network, no blur pass
         if (job.needBlur && fadedCache && fadedCache.persist && typeof createImageBitmap === 'function') {
-          const hit = await fadedCache.persist.get(src);
+          const hit = await fadedCache.persist.get(BLUR_PERSIST_PREFIX + src);
           if (hit && hit.blob && !ctrl.signal.aborted) {
             try {
               const bmp = await createImageBitmap(hit.blob);
@@ -550,6 +745,8 @@
     cachedCssOpts = {
       accentLock: g('--gd-accent-lock') === '1',
       fadeStatic: g('--gd-fade-static') === '1',
+      colorMode: g('--faded-color-mode').replace(/["']/g, '').toLowerCase(),
+      topbarScrimOpacity: g('--faded-topbar-scrim-opacity'),
       accentStyle: g('--gd-accent-style'),
       fadedMotion: g('--faded-motion'),
       gdMotion: g('--gd-motion'),
@@ -576,7 +773,22 @@
     };
     return cachedCssOpts;
   };
-  addEventListener('faded-visual-setting', e => { readCssOpts(true); if (e?.detail?.key === 'Language') syncHomeGreeting(false); soon(); });
+  addEventListener('faded-visual-setting', e => {
+    readCssOpts(true);
+    if (e?.detail?.key === 'Language') syncHomeGreeting(false);
+    if (isMain) {
+      if (isFlatColorModeNow() || !onWebPage()) {
+        clearTopbarMedia();
+      } else if (tbStripCache) {
+        recomputeTitlebarContrast();
+      } else if (!topbarMediaEl.childElementCount) {
+        const activeKey = activeBrowserHost() + webRoute();
+        const m = (webScreenPick && webScreenPick.media) || routeMediaCache.get(activeKey);
+        if (m) syncTopbarMedia(m);
+      }
+    }
+    soon();
+  });
   const bootTime = performance.now();
 
   // switch «Accent colour → Fixed» (css/options/accent-fixed.css): the art stops
@@ -953,7 +1165,7 @@
     }
     return maps >= 8 && named === 0;
   };
-  const NAMES_HELP = 'https://github.com/qantum-box/Faded';
+  const NAMES_HELP = 'https://github.com/qantum_box/Faded';
   const NAMES_EN = ['Faded cannot reach this window.', 'Steam\'s readable class names did not load. That part is Millennium\'s: exit Steam fully and start it again.', 'What else to try', 'Dismiss'];
   const namesNote = () => {
     if (!document.body || document.getElementById('gd-names-note')) return;
@@ -1564,6 +1776,9 @@
     }
     webScreenPick = { route, host: data.host || host, pair, media };
     pendingScreenPick = null;
+    if (tbStripCache && tbStripCache.tainted) {
+      tbStripCache.fallbackAccent = pair[0];
+    }
     syncTopbarMedia(media);
     postTopbarMetricsToBrowser();
     if (accentLocked()) return;
@@ -1865,7 +2080,7 @@
         hero.addEventListener('load', () => soon(true, true), { once: true });
       }
       if (fadedCache && fadedCache.persist && !blurredArt.has(src)) {
-        fadedCache.persist.get(src).then(hit => {
+        fadedCache.persist.get(BLUR_PERSIST_PREFIX + src).then(hit => {
           if (hit && hit.blob && typeof createImageBitmap === 'function') {
             createImageBitmap(hit.blob).then(bmp => {
               if (!picks.has(src)) { picks.set(src, hit.picked === undefined ? null : hit.picked); capMap(picks, 120); }
@@ -2354,10 +2569,11 @@
 
   /* ═════════════ the home header ═════════════ */
 
-  // switch «Theme language» (options/lang-tr.css sets --faded-lang / --gd-lang); Turkish by default
+  // switch «Theme language» (resolved across all 11 languages via js/l10n/resolve.js; English fallback)
   const locale = () => {
+    if (greetingCode && WORDS[greetingCode]) return greetingCode;
     const lang = readCssOpts().lang;
-    return WORDS[lang] ? lang : 'tr';
+    return WORDS[lang] ? lang : 'en';
   };
   // `sub` is the small second line under each number (switch «Home numbers: second line»);
   // `ago` is how long since a game was played, after the hours on the Big Picture chip
@@ -2482,7 +2698,62 @@
         if (greetingLoadingCode === code) greetingLoadingCode = '';
         const arr = pack && Array.isArray(pack.homeGreeting) && pack.homeGreeting.length === 4 ? pack.homeGreeting : null;
         if (arr) greetingPacks.set(code, arr);
-        if (greetingCode === code) updateGreetingDom();
+        if (pack && pack.libraryWords) {
+          const lw = pack.libraryWords;
+          const tpl = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? String(v[k]) : ''));
+          WORDS[code] = {
+            ...WORDS.en,
+            cont: lw.cont, recent: lw.recent, play: lw.play, stop: lw.stop, cancel: lw.cancel, install: lw.install,
+            games: lw.games, hours: lw.hours, disk: lw.disk, twoWeeks: lw.twoWeeks, unplayed: lw.unplayed, perfect: lw.perfect,
+            today: lw.today, yday: lw.yday, inGame: lw.inGame, inTwoWeeks: lw.inTwoWeeks, min: lw.min, h: lw.h,
+            twoWeeksFmt: t => tpl(lw.twoWeeksFmt, { t }),
+            slOpen: lw.slOpen, slClose: lw.slClose,
+            bpm: { played: lw.bpmPlayed, last: lw.bpmLast, ach: lw.bpmAch },
+            ach: (n, of) => tpl(lw.achFmt, { n, of }),
+            sub: {
+              games: n => tpl(lw.subGames, { n }),
+              inGames: n => tpl(lw.subInGames, { n }),
+              share: n => tpl(lw.subShare, { n }),
+              average: n => tpl(lw.subAverage, { n }),
+              drives: n => tpl(lw.subDrives, { n }),
+            },
+            ago: {
+              never: lw.agoNever,
+              min: n => tpl(lw.agoMin, { n }),
+              h: n => tpl(lw.agoH, { n }),
+              days: n => tpl(lw.agoDays, { n }),
+              months: n => tpl(lw.agoMonths, { n }),
+              years: n => tpl(lw.agoYears, { n }),
+            },
+          };
+        }
+        if (pack && pack.libraryTopQuick && Array.isArray(TOP_QUICK_SPECS)) {
+          const tq = pack.libraryTopQuick;
+          if (TOP_QUICK_SPECS[0]?.labels && tq.addGame) TOP_QUICK_SPECS[0].labels[code] = tq.addGame;
+          if (TOP_QUICK_SPECS[1]?.labels && tq.downloads) TOP_QUICK_SPECS[1].labels[code] = tq.downloads;
+          if (TOP_QUICK_SPECS[2]?.labels && tq.friends) TOP_QUICK_SPECS[2].labels[code] = tq.friends;
+          for (const spec of TOP_QUICK_SPECS) {
+            const btn = document.querySelector(`.${spec.wrapCls} button, .${spec.cls}`);
+            const lbl = spec.labels?.[code];
+            if (btn && lbl) { btn.title = lbl; btn.setAttribute('aria-label', lbl); }
+          }
+        }
+        if (greetingCode === code) {
+          updateGreetingDom();
+          const wNow = WORDS[code];
+          if (wNow) {
+            const contLbl = document.querySelector('.gd-home .gd-cont-kicker, .gd-home .gd-cont h2');
+            if (contLbl) contLbl.textContent = wNow.cont;
+            const recLbl = document.querySelector('.gd-home .gd-recent h2');
+            if (recLbl) recLbl.textContent = wNow.recent;
+            const slBtn = document.querySelector('.gd-sl-toggle');
+            if (slBtn) {
+              const closed = root.classList.contains('gd-sl-closed');
+              slBtn.title = closed ? wNow.slOpen : wNow.slClose;
+              slBtn.setAttribute('aria-label', slBtn.title);
+            }
+          }
+        }
       }).catch(() => {
         if (greetingLoadingCode === code) greetingLoadingCode = '';
       });
@@ -4173,7 +4444,7 @@
     const activeWebRoute = onWebNow ? webRoute() : '';
     const activeWebHost = onWebNow ? activeBrowserHost() : '';
     const activeWebKey = onWebNow ? (activeWebHost + activeWebRoute) : '';
-    if (!onWebNow) {
+    if (!onWebNow || isFlatColorModeNow()) {
       pendingTopbarMedia = null;
       clearTopbarMedia();
     }

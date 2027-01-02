@@ -23,14 +23,37 @@ html .newmodal_background {
     backdrop-filter: none !important;
 }
 
-html .newmodal,
-html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) {
+html .newmodal {
     position: relative;
     display: flex !important;
     flex-direction: column !important;
     box-sizing: border-box;
-    max-width: min(640px, calc(100vw - 48px)) !important;
     max-height: calc(100vh - 64px) !important;
+    overflow: hidden;
+    border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
+    border-radius: 16px;
+    background: rgb(12 14 21 / 0.96);
+    box-shadow: 0 24px 56px -14px rgb(0 0 0 / 0.84);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html:not(.faded-market) .newmodal:not(.screenshot_popup_modal) {
+    max-width: min(640px, calc(100vw - 48px)) !important;
+}
+
+html .newmodal.screenshot_popup_modal {
+    max-width: calc(100vw - 48px) !important;
+    max-height: calc(100vh - 48px) !important;
+}
+
+/* Keep Steam's native absolute positioning & full width on community #modalContent.modal_frame */
+html #modalContent.modal_frame:not([style*="display: none"]):not([style*="display:none"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box;
+    max-width: calc(100vw - 48px) !important;
+    max-height: calc(100vh - 48px) !important;
     overflow: hidden;
     border: 1px solid rgb(from var(--faded-ink) r g b / 0.10);
     border-radius: 16px;

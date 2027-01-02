@@ -307,6 +307,7 @@ html body.v6 .carousel__slider-tray {
    these are many. */
 html body.v6 :is(a.sale_capsule, a.content_hub_capsule_ctn) {
     border-radius: var(--faded-radius-lg);
+    isolation: isolate;
     box-shadow: var(--faded-shadow-cover);
     transition:
         transform var(--faded-dur-base) var(--faded-ease),
@@ -320,6 +321,8 @@ html body.v6 :is(a.sale_capsule, a.content_hub_capsule_ctn):hover {
 
 html body.v6 a.sale_capsule .capsule_image_ctn {
     overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
 }
 
 html body.v6 :is(a.sale_capsule .capsule_image_ctn, a.content_hub_capsule_ctn)::after {
@@ -631,6 +634,7 @@ html body.v6 #module_discounts_and_events .carousel__slider {
 
 html body.v6 #module_discounts_and_events .carousel__inner-slide a {
     overflow: hidden;
+    isolation: isolate;
     border-radius: var(--faded-radius-lg);
     background: var(--faded-bg-elevated);
     box-shadow: var(--faded-shadow-cover);
@@ -917,11 +921,18 @@ html body.v6 #content_more .home_content > h2 .header_inline {
 
 html body.v6 #content_more a.home_content_item {
     overflow: hidden;
+    isolation: isolate;
     border-radius: var(--faded-radius-lg);
     box-shadow: var(--faded-shadow-cover);
     transition:
         transform var(--faded-dur-base) var(--faded-ease),
         box-shadow var(--faded-dur-base) var(--faded-ease);
+}
+
+html body.v6 #content_more a.home_content_item .capsule_image_ctn {
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
 }
 
 html body.v6 #content_more a.home_content_item:hover {

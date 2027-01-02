@@ -50,6 +50,7 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
     enterName: "Enter a game name first.",
     searching: "Searching web artwork for “{term}”…",
     foundCount: "{n} images found. Pick yours, then press Save.",
+    noExactMatch: "{n} related results found, but no exact match — choose manually.",
     notFound: "No automatic results — pick your own file on the right.",
     enterNameExe: "Please enter both game name and .exe path.",
     adding: "Adding game to Steam library…",
@@ -58,6 +59,10 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
     selectExisting: "Select a non-Steam game from the list.",
     applying: "Downloading and saving artwork…",
     doneSaved: "Done! {n} artwork file(s) saved.",
+    savePartial: "{ok}/{total} saved. Failed: {failed}",
+    iconNeedsPath: "Icon (requires local file path)",
+    errDownload: "download failed",
+    errSave: "save failed",
     doneAdded: "Game added to library!",
     failed: "Operation failed.",
     imgErr: "Failed to download image",
@@ -108,7 +113,7 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
     return (idx >= 0 ? p.slice(idx + 1) : p).replace(/\.exe$/i, "").replace(/[_-]+/g, " ").trim();
   };
 
-  async function urlToPngBase64(url, maxW, maxH, square = false) {
+  async function urlToPngBase64(url, maxW, maxH, fit = false) {
     let bmp = null;
     try {
       const res = await fetch(url, { credentials: "omit" });
@@ -128,12 +133,25 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
       const iw = bmp.naturalWidth || bmp.width || 1;
       const ih = bmp.naturalHeight || bmp.height || 1;
       let cw, ch, sx = 0, sy = 0, sw = iw, sh = ih;
-      if (square) {
+      if (fit === true || fit === "square") {
         const side = Math.min(iw, ih);
         sx = Math.round((iw - side) / 2);
         sy = Math.round((ih - side) / 2);
         sw = sh = side;
         cw = ch = Math.min(maxW, side);
+      } else if (fit === "cover") {
+        const srcRatio = iw / ih;
+        const dstRatio = maxW / maxH;
+        if (srcRatio > dstRatio) {
+          sw = Math.round(ih * dstRatio);
+          sx = Math.round((iw - sw) / 2);
+        } else if (srcRatio < dstRatio) {
+          sh = Math.round(iw / dstRatio);
+          sy = Math.round((ih - sh) / 2);
+        }
+        const scale = Math.min(1, maxW / sw, maxH / sh);
+        cw = Math.max(1, Math.round(sw * scale));
+        ch = Math.max(1, Math.round(sh * scale));
       } else {
         const scale = Math.min(1, maxW / iw, maxH / ih);
         cw = Math.max(1, Math.round(iw * scale));
@@ -159,70 +177,240 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
     finally { URL.revokeObjectURL(u); }
   }
 
-  // Zero-API-key parallel web search: Steam Store + iTunes 512px Icons + Wikipedia Key Art
+  // ── Title normalization & strict relevance scoring ──────────────────────────
+  const ROMAN_MAP = Object.freeze({ ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10" });
+  const STOPWORDS = new Set(["the", "of", "a", "an", "and", "for", "to", "in", "on", "game", "edition", "pc", "windows"]);
+  const NOISE_RE = /\b(soundtrack|ost|artbook|art\s+book|asmr|guide|wiki|companion|wallpaper|demo|trailer|music\s+of|pre-release|list\s+of|franchise|series|season\s+pass|dlc|expansion|content\s+pack|upgrade\s+pack)\b/i;
+  const HARD_NOISE_RE = /\b(guide|wiki|companion|wallpaper|music\s+of|pre-release|list\s+of|franchise|series|asmr)\b/i;
+
+  function parseTitle(raw) {
+    const clean = String(raw || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[™®©]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const rawTokens = clean ? clean.split(/\s+/).map((t, idx) => {
+      if (t in ROMAN_MAP && (t !== "v" || idx > 0) && (t !== "x" || idx > 0)) return ROMAN_MAP[t];
+      return t;
+    }) : [];
+    const norm = rawTokens.join(" ");
+    const tokens = rawTokens.filter(t => t && !STOPWORDS.has(t));
+    const numbers = tokens.filter(t => /^\d+$/.test(t));
+    return { norm, tokens, numbers };
+  }
+
+  function scoreCandidate(query, title, meta = {}) {
+    const q = parseTitle(query);
+    const c = parseTitle(title);
+    if (!q.norm || !c.norm) return { score: 0, tier: "reject" };
+
+    const qSet = new Set(q.tokens);
+    const cSet = new Set(c.tokens);
+    const noiseInQuery = NOISE_RE.test(query);
+    const hasNoise = !noiseInQuery && NOISE_RE.test(title);
+    const hasHardNoise = !noiseInQuery && (HARD_NOISE_RE.test(title) || HARD_NOISE_RE.test(meta.desc || ""));
+
+    if (hasHardNoise) return { score: 0, tier: "reject" };
+    if (meta.source === "App Store" && meta.genre && meta.genre !== "Games") {
+      return { score: 0, tier: "reject" };
+    }
+
+    // Sequel/number check: every explicit number in query must exist in candidate.
+    for (const num of q.numbers) {
+      if (!cSet.has(num)) return { score: 0, tier: "reject" };
+    }
+    const extraNumber = c.numbers.some(num => !qSet.has(num));
+
+    let hits = 0;
+    for (const t of qSet) {
+      if (cSet.has(t)) hits++;
+    }
+    const qCount = Math.max(1, qSet.size);
+    const cCount = Math.max(1, cSet.size);
+    const coverage = hits / qCount;
+    const precision = hits / cCount;
+
+    // Multi-word queries must match at least 2 significant tokens (eliminates single-word accidents).
+    if (qSet.size >= 2 && hits < 2) return { score: 0, tier: "reject" };
+    if (coverage < 0.75) return { score: 0, tier: "reject" };
+
+    // Wikipedia fallback requires full query match and high precision.
+    if (meta.source === "Wikipedia" && (coverage < 1 || precision < 0.6)) {
+      return { score: 0, tier: "reject" };
+    }
+
+    const rawScore = coverage * 0.68 + precision * 0.32;
+    const score = hasNoise ? Math.min(rawScore * 0.5, 0.44) : rawScore;
+
+    if (!hasNoise && !extraNumber && (q.norm === c.norm || (coverage === 1 && precision === 1))) {
+      return { score: 1, tier: "exact" };
+    }
+    if (!hasNoise && !extraNumber && coverage === 1 && precision >= 0.65) {
+      return { score, tier: "high" };
+    }
+    // Non-Steam extra/soundtrack or mismatched sequel numbers never auto-select.
+    return { score, tier: "partial" };
+  }
+
+  const TIER_RANK = Object.freeze({ exact: 3, high: 2, partial: 1 });
+  const SOURCE_RANK = Object.freeze({ Steam: 3, "App Store": 2, Wikipedia: 1 });
+
+  function sortCandidates(arr) {
+    arr.sort((a, b) =>
+      (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0)
+      || (SOURCE_RANK[b.source] || 0) - (SOURCE_RANK[a.source] || 0)
+      || (b.score || 0) - (a.score || 0)
+      || (b.assetRank || 0) - (a.assetRank || 0)
+    );
+    return arr;
+  }
+
+  // Zero-API-key, CORS-safe PC-first web search (credentials: "omit" on every request):
+  //   1) Steam App ID via Wikidata (P1733) + CheapShark -> official shared.steamstatic.com CDN
+  //   2) Apple iTunes (Games only, strictly filtered) -> secondary icon/cover/screenshot fallback
+  //   3) Wikipedia (strict exact/high match only) -> last-resort fallback
+  // Note: store.steampowered.com/api/storesearch/ is CORS-blocked from steamloopback.host in CEF.
   async function searchWebArt(query) {
     const q = String(query || "").trim();
     if (!q) return { covers: [], heroes: [], icons: [] };
     const covers = [], heroes = [], icons = [];
     const seen = new Set();
-    const pushUniq = (arr, item) => {
-      if (!item.url || seen.has(arr === icons ? "i:" + item.url : item.url)) return;
-      seen.add(arr === icons ? "i:" + item.url : item.url);
+    const seenSteamIds = new Set();
+
+    const pushUniq = (arr, bucketKey, item) => {
+      const key = bucketKey + ":" + item.url;
+      if (!item.url || seen.has(key)) return;
+      seen.add(key);
       arr.push(item);
     };
 
+    const pushSteamApp = (rawId, rawTitle, matchInfo) => {
+      const id = String(rawId || "").trim();
+      if (!/^\d+$/.test(id) || seenSteamIds.has(id)) return;
+      seenSteamIds.add(id);
+      const title = String(rawTitle || q).trim();
+      const cdn = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
+      const base = { title, source: "Steam", score: matchInfo.score, tier: matchInfo.tier, label: `${title} · Steam` };
+      pushUniq(heroes, "h", { ...base, url: `${cdn}/library_hero.jpg`, assetRank: 3 });
+      pushUniq(heroes, "h", { ...base, url: `${cdn}/header.jpg`, assetRank: 2 });
+      pushUniq(covers, "c", { ...base, url: `${cdn}/library_600x900.jpg`, assetRank: 3 });
+      pushUniq(covers, "c", { ...base, url: `${cdn}/header.jpg`, assetRank: 2 });
+      pushUniq(icons, "i", { ...base, url: `${cdn}/header.jpg`, assetRank: 3 });
+      pushUniq(icons, "i", { ...base, url: `${cdn}/capsule_231x87.jpg`, assetRank: 1 });
+    };
+
     const jobs = [
-      // 1) Steam Store Search
-      fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=english&cc=US`, { credentials: "omit" })
+      // 1a) Wikidata P1733 (Steam App ID) — CORS origin=*, reliable for PC / indie / F2P games
+      (async () => {
+        const sr = await fetch(
+          `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&format=json&origin=*&limit=6`,
+          { credentials: "omit" }
+        );
+        if (!sr.ok) return;
+        const sData = await sr.json();
+        const searchItems = Array.isArray(sData?.search) ? sData.search : [];
+        if (!searchItems.length) return;
+        const fallbackMeta = new Map();
+        const ids = [];
+        for (const it of searchItems) {
+          if (!it?.id) continue;
+          ids.push(it.id);
+          fallbackMeta.set(it.id, {
+            label: it.display?.label?.value || it.label || "",
+            desc: it.display?.description?.value || it.description || "",
+          });
+        }
+        if (!ids.length) return;
+        const er = await fetch(
+          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(ids.join("|"))}&props=labels|descriptions|claims&languages=en&format=json&origin=*`,
+          { credentials: "omit" }
+        );
+        if (!er.ok) return;
+        const eData = await er.json();
+        const entities = eData?.entities || {};
+        for (const id of ids) {
+          const ent = entities[id];
+          const steamId = ent?.claims?.P1733?.[0]?.mainsnak?.datavalue?.value;
+          if (!steamId) continue;
+          const fb = fallbackMeta.get(id) || {};
+          const title = ent?.labels?.en?.value || fb.label || "";
+          const desc = ent?.descriptions?.en?.value || fb.desc || "";
+          const match = scoreCandidate(q, title, { source: "Steam", desc });
+          if (match.tier === "reject") continue;
+          pushSteamApp(steamId, title, match);
+        }
+      })().catch(() => {}),
+
+      // 1b) CheapShark — CORS-open PC catalog supplement for paid Steam App IDs
+      fetch(
+        `https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(q)}&limit=6`,
+        { credentials: "omit" }
+      )
         .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          for (const it of (data?.items || []).slice(0, 4)) {
-            const id = it.id;
-            const cdn = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
-            pushUniq(covers, { url: `${cdn}/library_600x900.jpg`, label: it.name + " (Steam Kapak)" });
-            pushUniq(heroes, { url: `${cdn}/library_hero.jpg`, label: it.name + " (Steam Hero)" });
-            if (it.tiny_image) {
-              const bigHdr = String(it.tiny_image).replace(/capsule_231x87/i, "header");
-              pushUniq(heroes, { url: bigHdr, label: it.name + " (Header)" });
-              pushUniq(icons, { url: it.tiny_image, label: it.name + " (Steam)" });
-            }
+        .then(list => {
+          if (!Array.isArray(list)) return;
+          for (const it of list) {
+            if (!it?.steamAppID || !it?.external) continue;
+            const match = scoreCandidate(q, it.external, { source: "Steam" });
+            if (match.tier === "reject") continue;
+            pushSteamApp(it.steamAppID, it.external, match);
           }
         }).catch(() => {}),
 
-      // 2) Apple iTunes Software Search
-      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=software&limit=6`, { credentials: "omit" })
+      // 2) Apple iTunes Software Search (Games only, strictly title-matched)
+      fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=software&limit=6`,
+        { credentials: "omit" }
+      )
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           for (const it of (data?.results || []).slice(0, 6)) {
-            const icon512 = it.artworkUrl512 || (it.artworkUrl100 ? it.artworkUrl100.replace(/100x100bb/i, "512x512bb") : "");
+            const title = String(it?.trackName || "").trim();
+            const match = scoreCandidate(q, title, { source: "App Store", genre: it?.primaryGenreName || "" });
+            if (match.tier === "reject") continue;
+            const base = { title, source: "App Store", score: match.score, tier: match.tier, label: `${title} · App Store` };
+            const icon512 = it.artworkUrl512 || (it.artworkUrl100 ? String(it.artworkUrl100).replace(/100x100bb/i, "512x512bb") : "");
             if (icon512) {
-              pushUniq(icons, { url: icon512, label: it.trackName + " (512px İkon)" });
-              pushUniq(covers, { url: icon512, label: it.trackName + " (Kare Kapak)" });
+              pushUniq(icons, "i", { ...base, url: icon512, assetRank: 2 });
+              pushUniq(covers, "c", { ...base, url: icon512, assetRank: 1 });
             }
             for (const sc of (it.screenshotUrls || []).slice(0, 2)) {
               const hi = String(sc).replace(/\d+x\d+bb/i, "1280x720bb");
-              pushUniq(heroes, { url: hi, label: it.trackName + " (Ekran Görüntüsü)" });
+              pushUniq(heroes, "h", { ...base, url: hi, assetRank: 1 });
             }
           }
         }).catch(() => {}),
 
-      // 3) Wikipedia REST / MediaWiki API
-      fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q + " video game")}&gsrlimit=6&prop=pageimages&piprop=original|thumbnail&pithumbsize=1000&format=json&origin=*`, { credentials: "omit" })
+      // 3) Wikipedia MediaWiki API (strict match fallback only)
+      fetch(
+        `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q + " video game")}&gsrlimit=6&prop=pageimages&piprop=original|thumbnail&pithumbsize=1000&format=json&origin=*`,
+        { credentials: "omit" }
+      )
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           const pages = Object.values(data?.query?.pages || {});
           for (const p of pages) {
             const src = p.original?.source || p.thumbnail?.source;
             if (!src || /\.svg(?:$|\?)/i.test(src)) continue;
-            pushUniq(covers, { url: src, label: p.title + " (Wiki)" });
-            pushUniq(heroes, { url: src, label: p.title + " (Wiki)" });
-            pushUniq(icons, { url: p.thumbnail?.source || src, label: p.title + " (Wiki)" });
+            const title = String(p?.title || "").trim();
+            const match = scoreCandidate(q, title, { source: "Wikipedia" });
+            if (match.tier === "reject") continue;
+            const base = { title, source: "Wikipedia", score: match.score, tier: match.tier, label: `${title} · Wikipedia` };
+            pushUniq(covers, "c", { ...base, url: src, assetRank: 0 });
+            pushUniq(heroes, "h", { ...base, url: src, assetRank: 0 });
+            pushUniq(icons, "i", { ...base, url: p.thumbnail?.source || src, assetRank: 0 });
           }
         }).catch(() => {}),
     ];
 
     await Promise.allSettled(jobs);
-    return { covers: covers.slice(0, 10), heroes: heroes.slice(0, 10), icons: icons.slice(0, 10) };
+    return {
+      covers: sortCandidates(covers).slice(0, 10),
+      heroes: sortCandidates(heroes).slice(0, 10),
+      icons: sortCandidates(icons).slice(0, 10),
+    };
   }
 
   async function applySteamArtwork(appid, { cover, hero, icon }) {
@@ -232,32 +420,59 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
       throw new Error(T.artApiErr);
     }
     const id = Number(appid);
-    const setOne = async (source, assetType, maxW, maxH, square) => {
-      if (!source) return false;
-      const b64 = source instanceof File
-        ? await fileToPngBase64(source, maxW, maxH, square)
-        : await urlToPngBase64(source, maxW, maxH, square);
-      try { if (typeof apps.ClearCustomArtworkForApp === "function") await apps.ClearCustomArtworkForApp(id, assetType); } catch {}
-      await apps.SetCustomArtworkForApp(id, b64, "png", assetType);
+    const setOne = async (source, assetType, maxW, maxH, square, slotLabel) => {
+      let b64;
+      try {
+        b64 = source instanceof File
+          ? await fileToPngBase64(source, maxW, maxH, square)
+          : await urlToPngBase64(source, maxW, maxH, square);
+      } catch {
+        throw new Error(`${slotLabel} (${T.errDownload})`);
+      }
+      try {
+        try { if (typeof apps.ClearCustomArtworkForApp === "function") await apps.ClearCustomArtworkForApp(id, assetType); } catch {}
+        await apps.SetCustomArtworkForApp(id, b64, "png", assetType);
+      } catch {
+        throw new Error(`${slotLabel} (${T.errSave})`);
+      }
       return true;
     };
-    let applied = 0;
+    let ok = 0;
+    let total = 0;
+    const failed = [];
     if (cover) {
-      if (await setOne(cover, 0, 600, 900, false)) applied++;
-      try { await setOne(cover, 3, 920, 430, false); } catch {}
+      total++;
+      try {
+        await setOne(cover, 0, 600, 900, false, T.resCover);
+        ok++;
+      } catch (err) {
+        failed.push(err?.message || `${T.resCover} (${T.errSave})`);
+      }
+      try { await setOne(cover, 3, 920, 430, false, T.resCover); } catch {}
     }
     if (hero) {
-      if (await setOne(hero, 1, 1920, 1080, false)) applied++;
+      total++;
+      try {
+        await setOne(hero, 1, 1920, 620, "cover", T.resHero);
+        ok++;
+      } catch (err) {
+        failed.push(err?.message || `${T.resHero} (${T.errSave})`);
+      }
     }
     if (icon) {
-      if (await setOne(icon, 4, 256, 256, true)) applied++;
+      total++;
+      // Steam's SetCustomArtworkForApp does not support eAssetType 4 (icons);
+      // Steam expects SteamClient.Apps.SetShortcutIcon(appid, absoluteFilePath).
+      failed.push(T.iconNeedsPath);
     }
-    try {
-      const ov = o.appStore.GetAppOverviewByAppID(id);
-      if (ov) ov.rt_custom_image_mtime = Math.floor(Date.now() / 1000);
-    } catch {}
-    try { window.dispatchEvent(new CustomEvent("faded-hero-gif-change")); } catch {}
-    return applied;
+    if (ok > 0) {
+      try {
+        const ov = o.appStore.GetAppOverviewByAppID(id);
+        if (ov) ov.rt_custom_image_mtime = Math.floor(Date.now() / 1000);
+      } catch {}
+      try { window.dispatchEvent(new CustomEvent("faded-hero-gif-change")); } catch {}
+    }
+    return { ok, total, failed };
   }
 
   function resetRootScroll() {
@@ -554,43 +769,91 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
       if (badge) badge.textContent = String(host.querySelectorAll(".faded-ns-thumb").length);
     };
 
-    const renderList = (kind, items) => {
+    let searchSeq = 0;
+
+    const renderList = (kind, items, mySeq) => {
       const host = q(`[data-ns-list="${kind}"]`);
       host.replaceChildren();
-      if (!(state[kind] instanceof File)) {
-        clearSlot(kind, false);
-      }
+      const autoCandidates = items.filter(it => it.tier === "exact" || it.tier === "high");
+      const hasTrusted = autoCandidates.length > 0;
+      const lockedByFile = state[kind] instanceof File;
+      let userInteracted = false;
+      let autoApplied = false;
+      let autoIdx = 0;
+      const loadedBtns = new Set();
+      const autoBtns = [];
+
+      const applyAutoCandidate = () => {
+        if (mySeq !== searchSeq || lockedByFile || state[kind] instanceof File || userInteracted || autoApplied) return;
+        while (autoIdx < autoBtns.length) {
+          const entry = autoBtns[autoIdx];
+          if (!entry.alive) { autoIdx++; continue; }
+          if (!loadedBtns.has(entry.btn)) return; // Wait for higher-priority candidate to finish loading or error
+          autoApplied = true;
+          host.querySelectorAll(".faded-ns-thumb.is-selected").forEach(b => b.classList.remove("is-selected"));
+          entry.btn.classList.add("is-selected");
+          selectUrl(kind, entry.item.url);
+          return;
+        }
+      };
+
       if (!items.length) {
         host.innerHTML = `<div class="faded-ns-empty">${esc(T.emptyNoRes)}</div>`;
         updateResCount(kind);
-        return;
+        return false;
       }
-      items.forEach((it, idx) => {
+
+      items.forEach((it) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "faded-ns-thumb";
-        btn.title = it.label || "";
+        btn.title = it.label || it.title || "";
+        btn.dataset.source = it.source || "";
+        btn.dataset.tier = it.tier || "";
+
+        const media = document.createElement("span");
+        media.className = "faded-ns-thumb-media";
+        const isTrusted = it.tier === "exact" || it.tier === "high";
         const img = document.createElement("img");
-        img.alt = "";
-        img.loading = "lazy";
-        img.src = it.url;
-        img.onerror = () => {
-          btn.remove();
-          updateResCount(kind);
-          if (state[kind] === it.url) {
-            const first = host.querySelector(".faded-ns-thumb");
-            if (first) {
-              first.click();
-            } else {
-              clearSlot(kind, false);
-              if (!host.children.length) {
-                host.innerHTML = `<div class="faded-ns-empty">${esc(T.emptyLoadErr)}</div>`;
-              }
-            }
+        img.alt = it.title || "";
+        img.loading = isTrusted ? "eager" : "lazy";
+        media.append(img);
+
+        const cap = document.createElement("span");
+        cap.className = "faded-ns-thumb-cap";
+        cap.textContent = it.label || it.title || "";
+
+        const entry = isTrusted ? { btn, item: it, alive: true } : null;
+        if (entry) autoBtns.push(entry);
+
+        img.onload = () => {
+          if (mySeq !== searchSeq || !btn.isConnected) return;
+          if (img.naturalWidth > 0) {
+            loadedBtns.add(btn);
+            if (entry) applyAutoCandidate();
+          } else {
+            img.onerror?.();
           }
         };
-        btn.append(img);
+        img.onerror = () => {
+          if (entry) entry.alive = false;
+          const wasSelected = btn.classList.contains("is-selected");
+          btn.remove();
+          updateResCount(kind);
+          if (!host.children.length) {
+            host.innerHTML = `<div class="faded-ns-empty">${esc(T.emptyLoadErr)}</div>`;
+          }
+          if (entry && !autoApplied) {
+            applyAutoCandidate();
+          } else if (wasSelected && state[kind] === it.url && !(state[kind] instanceof File)) {
+            autoApplied = false;
+            applyAutoCandidate();
+          }
+        };
+
+        btn.append(media, cap);
         btn.addEventListener("click", () => {
+          userInteracted = true;
           const already = btn.classList.contains("is-selected");
           host.querySelectorAll(".faded-ns-thumb").forEach(b => b.classList.remove("is-selected"));
           if (already) {
@@ -601,12 +864,10 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
           selectUrl(kind, it.url);
         });
         host.append(btn);
-        if (idx === 0 && !(state[kind] instanceof File)) {
-          btn.classList.add("is-selected");
-          selectUrl(kind, it.url);
-        }
+        img.src = it.url;
       });
       updateResCount(kind);
+      return hasTrusted;
     };
 
     overlay.querySelectorAll("[data-ns-file]").forEach(inp => {
@@ -628,18 +889,25 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
     const doSearch = async () => {
       const term = (queryIn.value || nameIn.value || "").trim();
       if (!term) { setStatus(T.enterName, "warn"); return; }
+      const mySeq = ++searchSeq;
       setStatus(formatTpl(T.searching, { term }));
       const res = await searchWebArt(term);
+      if (mySeq !== searchSeq || !overlay.isConnected) return;
       resultsEl.hidden = false;
-      renderList("hero", res.heroes);
-      renderList("cover", res.covers);
-      renderList("icon", res.icons);
+      const heroTrusted = renderList("hero", res.heroes, mySeq);
+      const coverTrusted = renderList("cover", res.covers, mySeq);
+      const iconTrusted = renderList("icon", res.icons, mySeq);
       const preferred = res.heroes.length ? "hero" : (res.covers.length ? "cover" : "icon");
       switchResTab(preferred);
       const total = res.icons.length + res.covers.length + res.heroes.length;
-      setStatus(total
-        ? formatTpl(T.foundCount, { n: total })
-        : T.notFound, total ? "ok" : "warn");
+      const anyTrusted = heroTrusted || coverTrusted || iconTrusted;
+      if (!total) {
+        setStatus(T.notFound, "warn");
+      } else if (!anyTrusted) {
+        setStatus(formatTpl(T.noExactMatch, { n: total }), "warn");
+      } else {
+        setStatus(formatTpl(T.foundCount, { n: total }), "ok");
+      }
     };
     q('[data-ns="search"]').addEventListener("click", doSearch);
     queryIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
@@ -686,8 +954,13 @@ import { resolveLangCode, loadUiPack, formatTpl } from "./l10n/resolve.js";
 
         if (state.icon || state.cover || state.hero) {
           setStatus(T.applying);
-          const n = await applySteamArtwork(appid, { cover: state.cover, hero: state.hero, icon: state.icon });
-          setStatus(formatTpl(T.doneSaved, { n }), "ok");
+          const result = await applySteamArtwork(appid, { cover: state.cover, hero: state.hero, icon: state.icon });
+          if (result.failed.length > 0) {
+            setStatus(formatTpl(T.savePartial, { ok: result.ok, total: result.total, failed: result.failed.join(", ") }), "warn");
+            saveBtn.disabled = false;
+            return;
+          }
+          setStatus(formatTpl(T.doneSaved, { n: result.ok }), "ok");
         } else {
           setStatus(T.doneAdded, "ok");
         }
